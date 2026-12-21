@@ -1,6 +1,6 @@
 # An unsigned predicate under two x86-64 calling conventions
 
-This experiment asks whether a recipient can check the entire body of a small native function against an independently specified requirement. The recipient chooses both the argument register and the limit. The [compiler census and pair comparison](census/README.md) cover 432 unsigned cases and 24 signed controls. The [plan](PLAN.md) separates those observations from emulation and processor tests.
+This experiment asks whether a recipient can check the entire body of a small native function against an independently specified requirement. The recipient chooses both the argument register and the limit. The [compiler census and pair comparison](census/README.md) cover 432 unsigned cases and 24 signed controls. The [processor study](processor/README.md) covers 27 fixed bodies, including correct numerical results paired with unintended register and memory changes. The [plan](PLAN.md) separates these tests from emulation.
 
 [Specification](SPEC.md) · [Encodings](shapes.txt) · [Recognizer](recognize.rs) · [Controls](controls.tsv) · [Companion proof rule](https://github.com/KirtusJ/Splendida/blob/6c30a24da389e5b0eed995f6f697e4f60953debb/docs/threshold.md)
 
