@@ -1,0 +1,5 @@
+abi	distance	total	extents	byte_equal	both_accepted	bytes_differ_among_accepted	directions	errors
+sysv	0	1554	1554	1049	595	0	1190	0
+sysv	1	1872	1872	0	600	600	1200	0
+win64	0	1554	1554	1065	595	0	1190	0
+win64	1	1872	1872	0	600	600	1200	0
