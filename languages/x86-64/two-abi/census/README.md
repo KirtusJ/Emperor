@@ -63,3 +63,16 @@ cmp "$out/extents.tsv" extents.tsv
 ```
 
 Different toolchains may produce different bytes. Preserve those separately. To classify a fresh table, use a disposable source copy with that table in place of `extents.tsv`, rebuild the checker and capture its standard output and standard error separately. The distributed report compares both streams byte for byte with the published decision and pair tables. A changed measurement should remain visible.
+
+## Optional kernel replay
+
+With [Splendida at cda43a1](https://github.com/KirtusJ/Splendida/tree/cda43a1117392db486483a6fc644e0ee1eab4232), build the [threshold record module](https://github.com/KirtusJ/Splendida/blob/cda43a1117392db486483a6fc644e0ee1eab4232/proof/lean/Threshold.md) once. From this directory run
+
+```sh
+(cd "$SPLENDIDA/proof/lean" && lake build Splendida.ThresholdRecord)
+python3 -IBSO replay.py "$SPLENDIDA"
+```
+
+[The producer](replay.py) reconstructs all 912 individual queries (two per cell, including controls) and 4,780 directed queries on the eligible pairs. It binds the actual measured bytes, argument register, exact limit and complete decision. Repeated uses share a literal proof. Of the **230 distinct obligations**, 174 excluded both grammars, 20 established a different argument register, 20 established full normal-case correctness and 16 established a least numerical disagreement. All 230 passed the literal Lean 4.19.0 kernel replay. All 5,692 uses were accounted for. A replay success for an exclusion still excludes that function.
+
+The proof concerns the literal judgment in the specified instruction model. The object reader, construction of the corpus, multiplicities, toolchains, operating system and correspondence with physical execution remain outside the theorem. Replaying concrete judgments does not establish correctness of the Rust implementation on unseen input.
