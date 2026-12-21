@@ -118,8 +118,8 @@ impl<'a> Typed<'a> {
 // Reviewed literals. Keep them independent of the four checked files.
 // Save the table pointer first. Only the low seed byte is supplied by the ABI.
 // The first branch guards both input and table before either data load.
-const WIN: &[u8] = &[0x4d, 0x89, 0xcb, 0x49, 0x89, 0xc9, 0x41, 0x0f, 0xb6, 0xc8];
-const SYS: &[u8] = &[
+pub(super) const WIN: &[u8] = &[0x4d, 0x89, 0xcb, 0x49, 0x89, 0xc9, 0x41, 0x0f, 0xb6, 0xc8];
+pub(super) const SYS: &[u8] = &[
     0x49, 0x89, 0xcb, 0x49, 0x89, 0xf9, 0x0f, 0xb6, 0xca, 0x89, 0xf2,
 ];
 const NIBBLES: &[u8] = &[
@@ -132,7 +132,19 @@ const OCTETS: &[u8] = &[
     0xc3, 0x49, 0xd3, 0xe8, 0x44, 0x89, 0xc1, 0x41, 0x0f, 0xba, 0xe0, 0x06, 0x83, 0xd0, 0x00, 0x49,
     0xff, 0xc1, 0xff, 0xca, 0x75, 0xe3, 0xc1, 0xe9, 0x03, 0x83, 0xe1, 0x07,
 ];
-const PACK: &[u8] = &[0x48, 0xc1, 0xe1, 0x20, 0x48, 0x09, 0xc8, 0xc3];
+pub(super) const PACK: &[u8] = &[0x48, 0xc1, 0xe1, 0x20, 0x48, 0x09, 0xc8, 0xc3];
+
+pub(super) fn data_shape(layout: Layout, data: &[u8]) -> Result<(), Fault> {
+    if data.len() != layout.bytes() {
+        return Err(Fault::DataLength);
+    }
+    if layout == Layout::P64 {
+        if let Some(i) = data.iter().position(|b| b & 0x87 != 0) {
+            return Err(Fault::Reserved(i));
+        }
+    }
+    Ok(())
+}
 
 /// No interpretation of a policy here. A different P32 data bit can
 /// change the computation while preserving this type.
@@ -160,14 +172,7 @@ pub fn check<'a>(
     {
         return Err(Fault::CodeByte(i));
     }
-    if data.len() != layout.bytes() {
-        return Err(Fault::DataLength);
-    }
-    if layout == Layout::P64 {
-        if let Some(i) = data.iter().position(|b| b & 0x87 != 0) {
-            return Err(Fault::Reserved(i));
-        }
-    }
+    data_shape(layout, data)?;
     Ok(Typed {
         abi,
         layout,

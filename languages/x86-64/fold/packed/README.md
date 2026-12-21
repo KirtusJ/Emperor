@@ -2,11 +2,11 @@
 
 Use this profile for a deterministic byte counter with at most eight control states and one event per byte. A receiver chooses a transition table in FT01. The same four short native functions serve every policy in this class. Each call reads both a byte slice and a separate immutable table. The host owns both lifetimes.
 
-[Design and transfer criteria](STUDY.md) · [Static checker](../src/packed.rs) · [Rust binding](binding.rs) · [Independent proof](https://github.com/KirtusJ/Splendida/blob/fdeefa9812a6b6262f88d3b6ce31890731db91e5/docs/packed.md) · [Validation](VALIDATION.md) · [Costs](RESULTS.md) · [Tuned Rust comparison](CONTROL.md#result) · [Source review example](whitespace/README.md)
+[Design and transfer criteria](STUDY.md) · [Static checker](../src/packed.rs) · [Rust binding](binding.rs) · [Independent proof](https://github.com/KirtusJ/Splendida/blob/fdeefa9812a6b6262f88d3b6ce31890731db91e5/docs/packed.md) · [Validation](VALIDATION.md) · [Costs](RESULTS.md) · [Tuned Rust comparison](CONTROL.md#result) · [Source review example](whitespace/README.md) · [Optional BMI2 loop](grouped/README.md)
 
 ## Try a count
 
-Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/fdeefa9812a6b6262f88d3b6ce31890731db91e5) at `fdeefa9812a6`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
+Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/6441bcfa420d5efbfc71664ca4caaa559f46da3e) at `6441bcfa420d`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
 
 ```sh
 set -eu

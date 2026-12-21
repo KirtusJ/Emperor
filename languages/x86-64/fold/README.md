@@ -6,7 +6,7 @@ A program reads one immutable byte at a time, carries a byte of state and counts
 
 [ER01](REGISTER.md) keeps the same call and result types, adds three operations on packed register constants and uses a separate loop envelope. It requires explicit selection. The [Unicode scalar counter](applications/utf8/README.md) includes a desktop reader and a measured comparison with Rust. A [mail inventory reader](applications/mbox/README.md) uses the same profile and verifier for an independently selected task.
 
-[P32 and P64](packed/README.md) use a fourth argument for a read-only data table. Each layout fixes the loop, restricts the carry to three bits and changes the authorized reads. The [reader](packed/reader.rs) checks the policy and the actual linked bytes before processing input.
+[P32 and P64](packed/README.md) use a fourth argument for a read-only data table. Each layout fixes the loop, restricts the carry to three bits and changes the authorized reads. The [reader](packed/reader.rs) checks the policy and the actual linked bytes before processing input. [GB01](packed/grouped/README.md) reuses a P64 claim for an optional BMI2 loop with explicit CPU detection.
 
 ## Try a file
 

@@ -1,4 +1,4 @@
-//! Static receiver for EF01 and the opt-in [register] and [packed] profiles.
+//! Static receiver for EF01 and the opt-in [register], [packed] and [grouped] profiles.
 //! Input bytes are always data.
 //!
 //! A typed program borrows the exact image. The chosen ABI is a receiver
@@ -8,6 +8,7 @@
 
 mod body;
 mod envelope;
+pub mod grouped;
 pub mod packed;
 pub mod register;
 

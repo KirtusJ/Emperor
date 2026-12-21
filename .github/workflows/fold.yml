@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: fdeefa9812a6b6262f88d3b6ce31890731db91e5
+          ref: 6441bcfa420d5efbfc71664ca4caaa559f46da3e
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -58,7 +58,7 @@ jobs:
           "$out/compare$suf"
           python -IBSO analyze.py
           cd "$GITHUB_WORKSPACE/support"
-          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states
+          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states --bin splendida-grouped
           cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
           python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"
           cd ../mbox
@@ -83,3 +83,11 @@ jobs:
           python -IBSO audit_data.py
           python -IBSO controls.py
           python -IBSO whitespace/compare.py "../target/release/emperor-packed$suf" "$packed" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/reader$suf"
+          python -IBSO grouped/results.py
+          group_build() { counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" "$@"; }
+          group_build --test grouped/accelerated.rs -o "$out/grouped-test$suf"
+          "$out/grouped-test$suf" --nocapture
+          group_build --crate-name emperor_grouped --crate-type rlib grouped/accelerated.rs -o "$out/libemperor_grouped.rlib"
+          group_build --extern emperor_grouped="$out/libemperor_grouped.rlib" --cfg bounded --cfg gb01 measure.rs -o "$out/grouped-measure$suf"
+          python -IBSO grouped/type_cases.py "$out"
+          python -IBSO grouped/processes.py "../target/release/emperor-grouped$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-grouped$suf" "$GITHUB_WORKSPACE/support/examples/grouped"

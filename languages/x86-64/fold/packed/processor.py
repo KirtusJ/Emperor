@@ -57,7 +57,13 @@ def machine(name, width):
     expected = "r8d, dword ptr [r11 + r8*4]" if width == 4 else "r8, qword ptr [r11 + r8*8]"
     require([op.op_str for op in loads] == ["r8d, byte ptr [r9]", expected], "reads")
     require(ins[-1].mnemonic == "ret", "return")
+    return machine_for_fixed_bytes(code)
+
+
+def machine_for_fixed_bytes(code, model=None):
     cpu = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_64)
+    if model is not None:
+        cpu.ctl_set_cpu_model(model)
     cpu.mem_map(TEXT, PAGE, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
     cpu.mem_write(TEXT, code)
     for addr in [STACK - 0x808, INPUT, TABLE]:

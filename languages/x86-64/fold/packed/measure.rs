@@ -20,9 +20,19 @@ const ABI: Abi = if cfg!(windows) {
     Abi::SystemV
 };
 const ONE: usize = 1024 * 1024;
+#[cfg(all(gb01, not(bounded)))]
+compile_error!("the GB01 comparison requires the bounded arithmetic control");
+#[cfg(gb01)]
+use emperor_grouped::{Accelerated, Bmi2};
+#[cfg(gb01)]
+const NAMES: [&str; 4] = ["rust64", "P64", "GB01", "ER01"];
+#[cfg(gb01)]
+const ORDER: [usize; 4] = [0, 1, 3, 2];
+#[cfg(not(gb01))]
 const NAMES: [&str; 8] = [
     "P32", "P64", "rust32", "rust64", "unscaled", "ER01", "matrix", "branch",
 ];
+#[cfg(not(gb01))]
 const ORDER: [usize; 8] = [0, 1, 7, 2, 6, 3, 5, 4];
 
 #[repr(align(64))]
@@ -142,13 +152,38 @@ fn checked(x: &[u8], width: usize, f: impl Fn(&[u8], u8) -> u64) -> Report {
     report
 }
 
+#[cfg(gb01)]
+#[inline(never)]
+fn grouped(binding: Accelerated<'_>, x: &[u8], w: usize) -> Report {
+    let mut cursor = binding.start();
+    for part in x.chunks(w) {
+        cursor.push(part).unwrap();
+    }
+    cursor.report()
+}
+
 struct Group<'a> {
+    #[cfg(gb01)]
+    fast: Accelerated<'a>,
     p32: Binding<'a>,
     p64: Binding<'a>,
     t: &'a Tables,
 }
 
 impl Group<'_> {
+    #[cfg(gb01)]
+    fn run(&self, who: usize, x: &[u8], w: usize) -> Report {
+        match who {
+            0 => checked(x, w, |z, s| rust64(&self.t.scaled, z, s)),
+            1 => linked(self.p64, x, w),
+            2 => grouped(self.fast, x, w),
+            3 if cfg!(windows) => checked(x, w, fixed::windows),
+            3 => checked(x, w, fixed::sysv),
+            _ => unreachable!(),
+        }
+    }
+
+    #[cfg(not(gb01))]
     fn run(&self, who: usize, x: &[u8], w: usize) -> Report {
         let t = self.t;
         match who {
@@ -213,6 +248,28 @@ fn setup(g: &Group<'_>) {
         });
         preparation(bind, 96, || {
             Binding::check(mode, ABI, barrier(SPEC), barrier(data)).unwrap()
+        });
+    }
+    #[cfg(gb01)]
+    {
+        let proof = g.p64.evidence();
+        let code = g.fast.evidence().image();
+        let feature = Bmi2::detect().expect("BMI2 support");
+        preparation("full", 96, || {
+            splendida::grouped::check(
+                proof.abi(),
+                4,
+                barrier(SPEC),
+                barrier(code),
+                barrier(proof.data()),
+            )
+            .unwrap()
+        });
+        preparation("transfer", 1024, || {
+            splendida::grouped::transfer(barrier(proof), 4, barrier(code)).unwrap()
+        });
+        preparation("accelerated", 1024, || {
+            Accelerated::four(feature, barrier(g.p64)).unwrap()
         });
     }
 }
@@ -334,12 +391,12 @@ impl Data {
         let state = self.expected.state;
         for width in self.widths() {
             let call = |i| barrier(barrier(g).run(i, barrier(&self.x), barrier(width)));
-            for i in 0..8 {
+            for i in 0..NAMES.len() {
                 assert_eq!(call(i), self.expected);
             }
             for round in 0..16 {
                 for (pos, &j) in ORDER.iter().enumerate() {
-                    let i = (j + round) % 8;
+                    let i = (j + round) % NAMES.len();
                     let start = Instant::now();
                     for _ in 0..reps {
                         assert_eq!(call(i), self.expected);
@@ -378,9 +435,12 @@ fn main() {
     let p64 = Aligned::<2048>(l.as_bytes().try_into().unwrap());
     let t = Tables::new();
     t.agree(&p32.0, &p64.0);
+    let primary = Binding::check(Layout::P64, ABI, SPEC, &p64.0).unwrap();
     let g = Group {
+        #[cfg(gb01)]
+        fast: Accelerated::four(Bmi2::detect().expect("BMI2 required"), primary).unwrap(),
         p32: Binding::check(Layout::P32, ABI, SPEC, &p32.0).unwrap(),
-        p64: Binding::check(Layout::P64, ABI, SPEC, &p64.0).unwrap(),
+        p64: primary,
         t: &t,
     };
     prepare_fixture(&g);

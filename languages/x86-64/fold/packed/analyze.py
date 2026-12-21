@@ -19,32 +19,35 @@ WIDTHS = ["1", "32", "4096", "whole"]
 HEADER = "case,path,width,round,position,bytes,repetitions,elapsed_ns,count,state".split(",")
 
 
-def row_keys():
-    for op in OPS:
+def row_keys(paths, order, ops):
+    for op in ops:
         for i in range(16):
             yield ("setup", op, 0, i, 0, 0,
-                   1024 if op.startswith("type") else 96, 0, 0)
+                   1024 if op.startswith("type") or op in ("accelerated", "transfer") else 96, 0, 0)
     for case, (size, count, state) in CASES.items():
         reps = (1048575 + size) // size
         for width in [1, 32, 4096, size]:
             for i in range(16):
-                for pos, slot in enumerate(ORDER):
-                    path = PATHS[(slot+i) % 8]
+                for pos, slot in enumerate(order):
+                    path = paths[(slot+i) % len(paths)]
                     yield (case, path, width, i, pos, size, reps, count, state)
         for i in range(16):
             yield (case, "lossy", size, i, 0, size, reps, count, "-")
 
 
-def read(f):
-    neighbors = [(x, y) for k in range(8) for x, y in
-                 zip([(u+k) % 8 for u in ORDER], [(u+k) % 8 for u in ORDER[1:]])]
-    if set(neighbors) != {(x, y) for x in range(8) for y in range(8) if x != y}:
+def read(f, paths=PATHS, order=ORDER, ops=OPS, total=2736):
+    n = len(paths)
+    if sorted(order) != list(range(n)):
+        raise ValueError("invalid order")
+    neighbors = [(x, y) for k in range(n) for x, y in
+                 zip([(u+k) % n for u in order], [(u+k) % n for u in order[1:]])]
+    if set(neighbors) != {(x, y) for x in range(n) for y in range(n) if x != y}:
         raise ValueError("non-balanced neighbor order")
     times = {}
     records = csv.reader(f, strict=True)
     if next(records, None) != HEADER:
         raise ValueError("header")
-    for expected, r in zip(row_keys(), records, strict=True):
+    for expected, r in zip(row_keys(paths, order, ops), records, strict=True):
         if r[:7]+r[8:] != list(map(str, expected)) or len(r) != 10:
             raise ValueError(("row", records.line_num, expected, r[:10]))
         if not r[7].isascii() or not r[7].isdigit() or not 0 < int(r[7]) <= 2**64-1:
@@ -54,7 +57,7 @@ def read(f):
         if key in times:
             raise ValueError("duplicate")
         times[key] = (int(r[7]), max(size, 1)*reps)
-    if len(times) != 2736:
+    if len(times) != total:
         raise ValueError("incomplete run")
     return times
 
