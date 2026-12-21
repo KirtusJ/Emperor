@@ -12,19 +12,21 @@ from emulate import BASE, exercise
 from receipt import require, sector
 
 
-def graph(details):
+def graph(details, *, live=183, expected=(178, 190)):
     nodes, edges = [], set()
     for line in details.splitlines():
         if line.startswith("state "):
             require(re.fullmatch(r"state \d{1,3} [012] [012] \d{1,13}", line), "bad node")
             pc, bx, ah, tag = map(int, line.split()[1:])
-            require(10 <= pc < 183 and tag < 256**5, "invalid node fields")
+            require(10 <= pc < live and tag < 256**5, "invalid node fields")
             nodes.append((pc, bx, ah, tag))
         if line.startswith("edge "):
             require(re.fullmatch(r"edge \d{1,3} \d{1,3}", line), "bad edge")
             _, a, b = line.split()
-            edges.add((int(a), int(b)))
-    require(len(set(nodes)) == len(nodes) == 178 and len(edges) == 190, "graph size")
+            pair = (int(a), int(b))
+            require(pair not in edges, "duplicate reported edge")
+            edges.add(pair)
+    require(len(set(nodes)) == len(nodes) == expected[0] and len(edges) == expected[1], "graph size")
     require(nodes[0] == (10, 0, 1, 0), "start")
     out = [[] for _ in nodes]
     for a, b in sorted(edges):
@@ -35,7 +37,8 @@ def graph(details):
 
 
 class Observe:
-    def __init__(self, nodes, out, cs):
+    def __init__(self, nodes, out, cs, *, live=183):
+        self.live = live
         self.nodes, self.out, self.cs = nodes, out, cs
         self.previous = None
         self.visits, self.links = Counter(), Counter()
@@ -69,7 +72,7 @@ class Observe:
             # Tag 1 is data. The abstract model does not specify its value.
             if word != 1:
                 ret = int.from_bytes(cpu.mem_read(sp, 2), "little")
-                require(10 <= word < 183 and ret + 16*self.cs == BASE+word, "return word")
+                require(10 <= word < self.live and ret + 16*self.cs == BASE+word, "return word")
             sp += 2
         self.visits[idx] += 1
         if self.previous is not None:
