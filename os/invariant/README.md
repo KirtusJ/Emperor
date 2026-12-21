@@ -65,6 +65,8 @@ The [literal inputs](Instance.lean) record the first 183 bytes and the 178 abstr
 
 [Startup.lean](Startup.lean) handles the clearing loop separately, including its exact zero flag. It establishes 256 ordered stores and a zero at every page offset after this prefix, for an arbitrary initial page under the prefix model. This is a bounded termination statement for the first 20 bytes. It assumes no changes to live registers and flags by intervening interrupts, including BL and the zero flag between the increment and conditional branch. The [STI rule](https://cdrdv2-public.intel.com/782156/325383-sdm-vol-2abcd.pdf#page=1396) cannot be used to infer exclusion of interrupts across the clearing loop. This separate calculation is about cell indices. It does not establish a joint hardware simulation or constrain later firmware writes. A limit result in a modified example is bounded noncompletion. Confinement alone does not imply eventual return to a prompt.
 
+[Interrupts.lean](Interrupts.lean) treats an asynchronous interruption **between** monitor steps as a pause that preserves the modeled state. At each such boundary at most five saved words are live. If all outstanding interrupt frames and handler activity together hold at most `h` additional bytes on this stack, the exact peak in this abstract model is `max(16, 10 + h)`. A single six-byte frame fits. A handler that saves another word can already exceed 16. The model allows a pause at every boundary, including ones a processor might exclude. It supplies neither a value of `h` nor a proof of transparency. It charges synchronous instructions as in the original model. Interrupts inside firmware, firmware's own pushes and stack switches still require separate accounting. See the [firmware traces](Frames.md).
+
 [The Unicorn test](startup.py) checks the first 20 bytes under both conventional entry aliases, first with a zero page and then with A5h in every cell. It stops before the first service call. The original and four fixed adverse cases matched predicted store histories and contents across 20 trials. With INC AL, inspecting only the final contents of a previously zero page hid all 255 untouched cells. Recording addresses or starting with A5h exposed them.
 
 Use Lean 4.19.0 and the same source pair and output directory as above. Run from Emperor's root. The artifact check uses only the Python standard library. The prefix emulator test used Unicorn 2.1.4.
@@ -79,7 +81,8 @@ mkdir -p "$LEAN_PATH/Splendida"
 cd os/invariant
 lean -o "$LEAN_PATH/Instance.olean" Instance.lean
 lean -j 1 -s 64000 Startup.lean
-lean -j 1 -s 64000 Monitor.lean
+lean -j 1 -s 64000 -o "$LEAN_PATH/Monitor.olean" Monitor.lean
+lean -j 1 -s 64000 Interrupts.lean
 ```
 
 Lean checked the concrete tests by kernel reduction. The theorem on ordered stores reported no axioms. The printed dependencies of `zeroed`, `closed`, `actual`, `peak`, `bounds` and `page` were `propext` and `Quot.sound`. The replay is optional. It is much heavier than the Rust computation and the 512-byte subject.

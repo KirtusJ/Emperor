@@ -4,7 +4,11 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from unicorn import (Uc, UC_ARCH_X86, UC_MODE_64, UC_HOOK_MEM_READ,
                      UC_HOOK_MEM_WRITE, UC_PROT_EXEC, UC_PROT_READ, UC_PROT_WRITE)
 from unicorn.x86_const import (UC_X86_REG_EFLAGS, UC_X86_REG_RAX, UC_X86_REG_RSP,
-                               UC_X86_REG_RCX, UC_X86_REG_RDI, UC_X86_REG_RIP)
+                               UC_X86_REG_RIP)
+from unicorn import x86_const as regs
+
+PRESERVED = "RBX RCX RDX RBP RSI RDI R8 R9 R10 R11 R12 R13 R14 R15".split()
+IDS = {r: getattr(regs, "UC_X86_REG_" + r) for r in PRESERVED}
 
 CODE, STACK, STOP = 0x10000, 0x20ff8, 0x10800
 MASK = 2**32 - 1
@@ -36,8 +40,12 @@ def exercise(raw, expected, cases):
     out = []
     for rdi, rcx, old, flags in cases:
         accesses.clear()
-        cpu.reg_write(UC_X86_REG_RDI, rdi)
-        cpu.reg_write(UC_X86_REG_RCX, rcx)
+        # Reset all 14, using distinct high halves for the 12 non-input canaries.
+        before = {r: (0x9175bd0000000001 + i * 0x100000001) ^ (old & MASK)
+                  for i, r in enumerate(PRESERVED)}
+        before.update(RDI=rdi, RCX=rcx)
+        for r, value in before.items():
+            cpu.reg_write(IDS[r], value)
         cpu.reg_write(UC_X86_REG_RAX, old)
         cpu.reg_write(UC_X86_REG_EFLAGS, flags)
         cpu.reg_write(UC_X86_REG_RSP, STACK)
@@ -45,8 +53,8 @@ def exercise(raw, expected, cases):
         require(cpu.reg_read(UC_X86_REG_RIP) == STOP, "return target")
         require(cpu.reg_read(UC_X86_REG_RSP) == STACK + 8, "stack imbalance")
         require(accesses == [(UC_MEM_READ, STACK, 8)], "unexpected data access")
-        require(cpu.reg_read(UC_X86_REG_RDI) == rdi and cpu.reg_read(UC_X86_REG_RCX) == rcx,
-                "input clobber")
+        for r, original in before.items():
+            require(cpu.reg_read(IDS[r]) == original, f"register changed: {r}")
         out.append(cpu.reg_read(UC_X86_REG_RAX))
     return out
 
@@ -72,6 +80,25 @@ def main():
                         f"wrong result at {byte}")
                 count += len(cases)
     print("machine-model cases including alternate SBB", count)
+
+    # Change exactly one non-result GPR and retain the correct predicate.
+    # The validator must reject each control for that precise reason.
+    controls = {
+        "RBX": "31db", "RCX": "31c9", "RDX": "31d2", "RBP": "31ed",
+        "RSI": "31f6", "RDI": "31ff", "R8": "4531c0", "R9": "4531c9",
+        "R10": "4531d2", "R11": "4531db", "R12": "4531e4", "R13": "4531ed",
+        "R14": "4531f6", "R15": "4531ff",
+    }
+    require(set(controls) == set(PRESERVED) and len(controls) == 14, "incomplete controls")
+    for changed, encoding in controls.items():
+        try:
+            exercise(bytes.fromhex("83ff0b19c0f7d8" + encoding + "c3"),
+                     "cmp sbb neg xor ret", [(0x70000000a, 0x800000001, 0, 2)])
+        except ValueError as e:
+            require(str(e) == "register changed: " + changed, (changed, str(e)))
+        else:
+            raise ValueError(f"undetected change to {changed}")
+    print("detected separate non-result register changes", len(controls))
 
     # Locally specified compiler controls. Deliberately disagree on the first argument.
     arguments = [(11, 10, 0, 2), (10, 11, 0, 2)]

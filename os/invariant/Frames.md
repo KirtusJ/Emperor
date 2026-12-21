@@ -1,5 +1,7 @@
 # Interrupt frames during a boot
 
+Enabling interrupts before entering a clearing loop does not exclude asynchronous service during the loop. The [STI instruction](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) can defer recognition of maskable interrupts through the next instruction when IF was clear. A keyboard call may consume a buffered key or wait for one. See the [SeaBIOS keyboard queue](https://github.com/coreboot/seabios/blob/master/src/kbd.c). A sequence of BIOS calls is insufficient to infer how many hardware interrupts ran. [The conditional budget](Interrupts.lean) specifies which bytes belong to this model.
+
 The [invariant](README.md) charges the monitor up to 16 bytes below 7C00h, including the processor's entry frame for a software interrupt. How much stack does the machine need?
 
 The test observes a boundary where those two questions have different answers. In four boots, the lowest SP at entry to a handler was 7BF0h with SS = 0. During subsequent firmware instructions, samples with SS = 0 reached 7BEAh. Other samples had SS = E83Ah or D900h. **The 16 bytes would be insufficient as a budget for the firmware.** A stack segment change also makes a comparison of SP alone meaningless.

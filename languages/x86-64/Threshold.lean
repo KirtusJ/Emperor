@@ -2,7 +2,7 @@
   Arithmetic after decoding one of the three complete instruction shapes.
   No trusted link from the Rust parser, CPU or ABI to this model is asserted.
 -/
-import Std.Tactic.BVDecide
+import Std
 namespace Threshold
 
 abbrev Word := BitVec 32
@@ -15,8 +15,8 @@ def shortImmediate (x : BitVec 8) : Word := x.signExtend 32
 theorem negativeShort (x : BitVec 8) :
     shortImmediate x =
       if x.getLsbD 7 then (x.zeroExtend 32 ||| 0xffffff00) else x.zeroExtend 32 := by
-  unfold shortImmediate
-  bv_decide
+  revert x
+  decide +kernel
 
 -- CMP overwrites the incoming carry. The abstract processor supplies the
 -- same previous EAX to both operands of SBB.
@@ -82,4 +82,7 @@ theorem eightByteExample (x old : Word) :
     response .borrowNegate 11 x old = if x.toNat ≤ 10 then 1 else 0 :=
   (exact .borrowNegate 11 10).mp rfl x old
 
+#print axioms negativeShort
+#print axioms exact
+#print axioms eightByteExample
 end Threshold
