@@ -2,11 +2,11 @@
 
 EW01 takes a [typed EF01 fold](../README.md) and writes the zero-based offset of each emitted event. The same variable body decides both the count and the positions. The host provides disjoint input and output slices. If there is insufficient space, the function reports the full requirement without committing any output from that call. Each call can resume from the state returned by its predecessor.
 
-[Machine layout](Layout.md) · [Receiver](../src/scatter.rs) · [Fixed bindings](index.rs) · [Costs](Measurements.md) · [Independent model](oracle/README.md) · [Proof transfer](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/src/fold/scatter.rs)
+[Machine layout](Layout.md) · [Receiver](../src/scatter.rs) · [Fixed bindings](index.rs) · [Costs](Measurements.md) · [Independent model](oracle/README.md) · [Proof transfer](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/scatter.rs)
 
 ## Run the indexer
 
-Use Rust 2021 edition with a current stable toolchain and a linker on x86-64 Linux or Windows. Keep the two checkouts side by side. This POSIX example starts in this directory on Linux. Use [Splendida 5acb9e00b592](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3) or a compatible checkout. No Lean installation is required.
+Use Rust 2021 edition with a current stable toolchain and a linker on x86-64 Linux or Windows. Keep the two checkouts side by side. This POSIX example starts in this directory on Linux. Use [Splendida 3a8ac9daa874](https://github.com/KirtusJ/Splendida/tree/3a8ac9daa874eeea330b6314bc44caceccec1fe3) or a compatible checkout. No Lean installation is required.
 
 ```sh
 set -eu
@@ -44,7 +44,7 @@ viewer --test parallel.rs -o "$out/work-tests"
 
 With `--jobs N` (decimal 1 to 32), the reader waits for a full 1 MiB batch or EOF. This mode is for finite input. It changes latency, scratch usage and the number of threads. Start with the default for short messages. On one machine four workers were faster than direct native indexing on the three 256 KiB fixtures and slower on all three 16 KiB fixtures. See [measurement conditions and tradeoffs](Measurements.md).
 
-The [host adapter](parallel.rs) accepts only bound programs. At construction [Splendida](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/src/fold/seams.rs) checks whether each nonempty prefix's final byte suffices to determine its state. For every possible last byte compare the starting transition with the rows reached in one step. Equality of successors suffices by induction. Failure gives two prefixes with the same last byte but different states. Event bits may differ. This is why a split between `1f` and `8b` works, even though the event at `8b` needs context. A policy that requires more history can still run serially. The library binds a specific start at a time. The CLI uses at most two bindings, one per possible incoming state of the listed tasks.
+The [host adapter](parallel.rs) accepts only bound programs. At construction [Splendida](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/seams.rs) checks whether each nonempty prefix's final byte suffices to determine its state. For every possible last byte compare the starting transition with the rows reached in one step. Equality of successors suffices by induction. Failure gives two prefixes with the same last byte but different states. Event bits may differ. This is why a split between `1f` and `8b` works, even though the event at `8b` needs context. A policy that requires more history can still run serially. The library binds a specific start at a time. The CLI uses at most two bindings, one per possible incoming state of the listed tasks.
 
 Each worker gets an immutable input subslice and an exclusive, equally long scratch slice of 32-bit indices. The worker checks the count bound, exit state and strict order in range before adding the start offset. In `verify` mode it also replays *all* events against the policy and checks every unused slot. Expansion of the policy rows is compared with scalar lookup during binding. In `index` mode a plausible, strictly increasing list with the wrong offsets can survive the structural checks. A negative test demonstrates that distinction.
 

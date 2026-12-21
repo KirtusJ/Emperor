@@ -8,7 +8,7 @@ GB01 is optional. It uses BMI2 to process several consecutive bytes per loop ite
 
 ## Build and inspect
 
-Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `5acb9e00b592` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
+Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `3a8ac9daa874` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
 
 ```sh
 cargo build --manifest-path "$s/Cargo.toml" --offline --release --locked --bin splendida-grouped
@@ -83,6 +83,7 @@ To repeat on a compatible processor, rebuild **all libraries** from scratch with
 gbuild --extern emperor_grouped="$out/libemperor_grouped.rlib" --cfg bounded --cfg gb01 measure.rs -o "$out/group-time"
 "$out/group-time" --check "$out/inputs"
 "$out/group-time" --time "$out/inputs" > "$out/group.csv"
+python3 -IBSO grouped/results.py --fenced "$out/group.csv" > "$out/group.md"
 ```
 
-The fixed order maps 0 to Rust 64, 1 to P64, 2 to GB01 and 3 to ER01. The [script](results.py) also validates the separately recorded bulk and setup rows. Interpret the same-host timings under the [original limitations](../RESULTS.md#evidence-and-alternative-explanations).
+The current run uses Rust 64, P64F, GB01F and ER01. Use `python3 -IBSO grouped/results.py` without arguments for the historical P64 and GB01 data. The [script](results.py) also validates the separately recorded bulk and setup rows. Interpret the same-host timings under the [original limitations](../RESULTS.md#evidence-and-alternative-explanations).

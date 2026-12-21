@@ -38,6 +38,8 @@ The run used one Intel Core i5-10210U, Windows x64, rustc 1.100.1 (20ddd0171), L
 
 ## Repeat
 
+A fresh build measures P32F and P64F with load fences. The archived comparison above used P32 and P64. The two analyses reject each other’s schedule labels. The current build cannot reproduce the original instruction stream or its timings.
+
 Use the [parent build](README.md#try-a-count) up to and including the reader in the same shell. Store [the two named external files](MEASUREMENT.md#data-fixed-before-timing) as `emoji.data` and `layout.data` without conversion. If an upstream file changes, the input builder refuses the comparison. Python 3.10 or newer suffices for the test tools. No external datasets are included here.
 
 ```sh
@@ -45,7 +47,7 @@ python3 -IBSO fixtures.py emoji.data layout.data "$out/inputs"
 program --extern emperor_linked="$out/libemperor_linked.rlib" measure.rs -o "$out/measure"
 "$out/measure" --check "$out/inputs"
 "$out/measure" --time "$out/inputs" > "$out/run.csv"
-python3 -IBSO analyze.py "$out/run.csv" > "$out/report.md"
+python3 -IBSO analyze.py --fenced "$out/run.csv" > "$out/report.md"
 python3 -IBSO analyze.py
 python3 -IBSO audit_data.py
 ```

@@ -35,7 +35,7 @@ def row_keys(paths, order, ops):
             yield (case, "lossy", size, i, 0, size, reps, count, "-")
 
 
-def read(f, paths=PATHS, order=ORDER, ops=OPS, total=2736):
+def read(f, paths=PATHS, order=ORDER, ops=OPS, total=2736, *, fenced=False):
     n = len(paths)
     if sorted(order) != list(range(n)):
         raise ValueError("invalid order")
@@ -48,7 +48,10 @@ def read(f, paths=PATHS, order=ORDER, ops=OPS, total=2736):
     if next(records, None) != HEADER:
         raise ValueError("header")
     for expected, r in zip(row_keys(paths, order, ops), records, strict=True):
-        if r[:7]+r[8:] != list(map(str, expected)) or len(r) != 10:
+        wire = list(map(str, expected))
+        if fenced and wire[1] in ("P32", "P64", "GB01"):
+            wire[1] += "F"
+        if r[:7]+r[8:] != wire or len(r) != 10:
             raise ValueError(("row", records.line_num, expected, r[:10]))
         if not r[7].isascii() or not r[7].isdigit() or not 0 < int(r[7]) <= 2**64-1:
             raise ValueError(("elapsed", records.line_num))
@@ -123,7 +126,22 @@ def report(t):
         yield f"| {op} | {ns(t, 'setup', op, '0'):.2f} |"
 
 
+def for_fenced_run(lines):
+    # Report only the analysis of the supplied file. In particular, never
+    # attach the archived results link to names with the new schedule.
+    for line in lines:
+        if "(timings.csv)" in line:
+            yield "Supplied schedule with load fences. No archived times enter this report."
+        else:
+            yield line.replace("P32", "P32F").replace("P64", "P64F").replace("GB01", "GB01F")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--fenced":
+        with Path(sys.argv[2]).open(encoding="ascii", newline="") as f:
+            t = read(f, fenced=True)
+        sys.stdout.buffer.write(("\n".join(for_fenced_run(report(t)))+"\n").encode("utf-8"))
+        return
     if len(sys.argv) > 2:
         raise ValueError("zero arguments to verify or one CSV to analyze")
     check = len(sys.argv) == 1

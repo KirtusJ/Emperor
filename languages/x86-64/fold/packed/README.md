@@ -12,9 +12,11 @@ The [reader binding](binding.rs) requires a checked LFENCE before the input load
 
 [Intel's guidance](https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/advisory-guidance/bounds-check-bypass.html) discusses placing a barrier after a bounds check. [AMD's guide](https://www.amd.com/content/dam/amd/en/documents/resources/software-techniques-for-managing-speculation.pdf) describes processor and serialization requirements. The receivers establish placement only. They cannot establish a VM's barrier semantics, isolation or constant-time behavior. No cache-channel closure has been measured.
 
+[Current fenced timings](fenced/README.md) give the cost of the linked schedules on one processor. The grouped reader beats the single-step reader on whole inputs but loses to the bounded Rust control.
+
 ## Try a count
 
-Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3) at `5acb9e00b592`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
+Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/3a8ac9daa874eeea330b6314bc44caceccec1fe3) at `3a8ac9daa874`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
 
 ```sh
 set -eu

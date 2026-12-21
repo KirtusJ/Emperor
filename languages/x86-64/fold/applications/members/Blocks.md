@@ -1,18 +1,24 @@
 # Reducing the input to the JSON member counter
 
-[Counter](README.md) · [Rule](Proof.lean) · [Harness](blocks.rs) · [Classifier](masks.rs) · [Raw times](block-times.csv) · [Analysis](analysis.py)
+[Counter](README.md) · [Rule](Proof.lean) · [Harness](blocks.rs) · [Classifier](masks.rs) · [Raw times](block-times.csv) · [Repeat](block-repeat.csv) · [Analysis](analysis.py)
 
 On three resident exports, a vector prepass plus the same ER01 program was faster than the scalar Rust control. Checking every contraction erased that advantage. A second Rust control using quote parity was faster still. On dense objects shortening added work. Keep this experiment separate from the ordinary reader.
 
 ## What may be removed
 
-For a byte table, call a symbol protected if the reducer must keep it. In each maximal run of other bytes keep only its first byte. This preserves the final state and the event count on **every** input from **every** seed precisely when after any ordinary byte every ordinary byte acts as a silent self-loop. A bad pair already refutes the rule. Splendida supplies the [independent decision procedure](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/src/fold/runs.rs) and [theorem](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/proof/lean/Splendida/Runs.lean).
+For a byte table, call a symbol protected if the reducer must keep it. In each maximal run of other bytes keep only its first byte. This preserves the final state and the event count on **every** input from **every** seed precisely when after any ordinary byte every ordinary byte acts as a silent self-loop. A bad pair already refutes the rule. Splendida supplies the [independent decision procedure](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/runs.rs) and [theorem](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/proof/lean/Splendida/Runs.lean).
 
 For this table, `Members.required` proves that the quote, colon and backslash must all be protected and suffice. The first ordinary byte matters. When the incoming state is an escape, that byte consumes it. Replacing all ordinary bytes with the empty word fails on an escaped ordinary byte followed by a quote. These claims concern the lexer, not parsing or validation. Shortening a valid document need not leave valid JSON.
 
 On each full 64-byte block form a 64-bit mask M marking those three bytes, lowest bit first. Keep the set bits of `M | (M << 1) | 1`, truncating the shift. These are exactly the protected positions and the first ordinary byte after each, including a possible run at the start. More than 32 marked **output** positions triggers a full copy. Copy the final partial block verbatim. The choice of 32 is a heuristic. Independent segments can keep extra first bytes at boundaries. No padding is read.
 
 `Members.windows_short` and `Members.system_short` connect admissible reductions of a document with a derivation in `Form` to the decoded countdown model, from seed zero on the shorter slice, with its length and address premises. The modeled trace visits the shorter slice. The Rust loop also chains 16 KiB calls through the decoded state. The general rule is independent of the starting state. The proofs assume the reduction relation. They do not verify the intrinsic implementation, ABI bridge, processor, Rust chunk management or provenance of an input document.
+
+## Parallel prefix proof
+
+The hybrid below needs a different argument. When no backslash is present, each quote toggles membership. An incoming escape disables the first quote and colon lane. [Splendida’s word theorem](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/proof/lean/Splendida/Parity.lean) recovers the original toggle mask by taking the adjacent XOR difference of the six-shift word. This proves inclusive prefix parity including the bit 31 to 32 transition. The first lane admits a separate initial condition.
+
+In [Proof.lean](Proof.lean), `Members.word_count` applies that lemma under **exact quote and colon bits** and **no backslash**. `Members.path_exact` composes any partition of such words and scalar fallbacks, proving the same final state and count for every seed, including empty segments. `Members.path_count` specializes the result to the member count of a structural derivation. This is a proof about the word algorithm. The vector classification, detection and Rust code are tested independently of that proof.
 
 ## Five paths
 
@@ -39,9 +45,11 @@ Core i5-10210U, Windows x86-64, Rust 1.100.1 GNU, 21 December 2026. Median elaps
 
 The three synthetic workloads repeat single-member objects with a long plain string, minimal numeric value or a backslash-rich string, in arrays padded with spaces. The raw record also includes 256-byte and 16 KiB sizes. Each path warmed up once. Ten cyclic rotations put each path in each position twice. Each timed group made `max(1, floor(262144 / bytes))` calls on the same data. Binding, deriving the law, allocation, file I/O, independent expected values and reporting were outside the timer. No frequency or isolation guarantee. Repeated calls to the same inputs do not estimate a population of documents. The slight backslash-case advantage won only six of ten pairs.
 
+A [second run](block-repeat.csv) with the [portable verifier](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/docs/parity.md) included in untimed preflight gave median direct / short ratios of **6.345, 17.021 and 4.813** on the same three exports. Short again beat scalar on each export, and checked again lost to scalar. The hybrid was the fastest here on all three. Absolute times changed substantially between runs. The repeat used a different build on the same host and the same documents. This is neither independent hardware replication nor holdout validation. The [first run](https://github.com/KirtusJ/Emperor/tree/b4911450025ccd8f445c9c0a59aafd9aac0b5932/languages/x86-64/fold/applications/members) predates that extra preflight.
+
 ## Replay
 
-Use the three [pinned files](STUDY.md) in a directory named by `data`. The Python check without `--corpus` verifies table structure, order, counts, retention and all synthetic inputs. With the files it also verifies their digests and recounts the members, including duplicate names, with a separate JSON parser. Use an x86-64 Linux or Windows machine with readable executable text. From this directory set `S` to a trusted [Splendida checkout](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3).
+Use the three [pinned files](STUDY.md) in a directory named by `data`. The Python check without `--corpus` verifies table structure, order, counts, retention and all synthetic inputs. With the files it also verifies their digests and recounts the members, including duplicate names, with a separate JSON parser. Use an x86-64 Linux or Windows machine with readable executable text. From this directory set `S` to a trusted [Splendida checkout](https://github.com/KirtusJ/Splendida/tree/3a8ac9daa874eeea330b6314bc44caceccec1fe3).
 
 ```sh
 set -eu
@@ -55,6 +63,7 @@ pair --test blocks.rs -o "$d/test"
 pair blocks.rs -o "$d/trial"
 "$d/trial" "$data/citm_catalog.json" "$data/canada.json" "$data/releases.json" > "$d/new.csv"
 python3 -IBSO analysis.py --corpus "$data"
+python3 -IBSO analysis.py block-repeat.csv --corpus "$data"
 python3 -IBSO analysis.py "$d/new.csv" --corpus "$data"
 ```
 

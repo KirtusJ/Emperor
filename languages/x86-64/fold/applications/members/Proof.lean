@@ -1,6 +1,7 @@
 import Splendida.RegisterProof
 import Splendida.ReplayIndex
 import Splendida.Runs
+import Splendida.Parity
 /-! Member counts for a permissive syntax of serialized documents.
     The structural count is separate from the machine state.
     The contract counts syntactic name/value pairs, including duplicate keys. -/
@@ -117,6 +118,77 @@ theorem transitions : Agrees lexer table.rule phase := by
     intro q
     cases q <;> decide +kernel
   exact of_decide_eq_true ((bytes_iff _).1 (check s) b)
+
+/-- The fast branch has no backslash in the active lanes.
+    A pending escape must suppress lane zero, including a quote. -/
+def active : Phase → BitVec 64
+  | escaped => ~~~1#64
+  | _ => BitVec.allOnes 64
+
+def initial : Phase → Bool
+  | outside => false
+  | _ => true
+
+def stable (insideNow : Bool) : Phase := if insideNow then inside else outside
+
+def block (p : Phase) (q c : BitVec 64) (len : Nat) :=
+  Parity.summary stable p (initial p) (q &&& active p) (c &&& active p) len
+
+theorem ordinary_step (x : UInt8) (s : Bool) (safe : x ≠ 92) :
+    lexer (stable s) x = Parity.lane stable s (x == 34) (x == 58) := by
+  by_cases b : x = 34
+  · subst x; cases s <;> rfl
+  have eq : (x == 34) = false := by simpa using b
+  cases s <;> simp [stable,lexer,Parity.lane,b,safe,eq]
+
+theorem all_later (p : Phase) (i : Nat) (h : i+1 < 64) :
+    (active p).getLsbD (i+1) = true := by
+  cases p <;> simp only [active,BitVec.getLsbD_allOnes,BitVec.getLsbD_not,
+    h,decide_true] <;> simp [h]
+
+theorem word_count (p : Phase) (xs : List UInt8) (q c : BitVec 64)
+    (cap : xs.length ≤ 64)
+    (safe : ∀ i (h : i < xs.length), xs[i] ≠ 92)
+    (quotes : ∀ i (h : i < xs.length), q.getLsbD i = (xs[i] == 34))
+    (colons : ∀ i (h : i < xs.length), c.getLsbD i = (xs[i] == 58)) :
+    run lexer p xs = block p q c xs.length := by
+  apply Parity.exact lexer stable p (initial p) xs _ _ cap
+  · intro h
+    rw [BitVec.getLsbD_and,BitVec.getLsbD_and,quotes _ h,colons _ h]
+    cases p with
+    | outside => simpa [active,stable] using ordinary_step xs[0] false (safe _ h)
+    | inside => simpa [active,stable] using ordinary_step xs[0] true (safe _ h)
+    | escaped => simp [lexer,active,Parity.lane,initial,stable]
+  · intro i h b
+    rw [BitVec.getLsbD_and,BitVec.getLsbD_and,quotes _ h,colons _ h,
+        all_later p i (by omega),Bool.and_true,Bool.and_true]
+    exact ordinary_step _ _ (safe _ h)
+
+/-- A word may instead be processed scalarly, including any backslash,
+    any tail and even the empty slice. This is a semantic interface. -/
+inductive Path : List UInt8 → (Phase → Phase × Nat) → Prop
+  | scalar (xs) : Path xs (fun s => run lexer s xs)
+  | fast (xs : List UInt8) (q c : BitVec 64)
+      (cap : xs.length ≤ 64)
+      (safe : ∀ i (h : i < xs.length), xs[i] ≠ 92)
+      (quotes : ∀ i (h : i < xs.length), q.getLsbD i = (xs[i] == 34))
+      (colons : ∀ i (h : i < xs.length), c.getLsbD i = (xs[i] == 58)) :
+      Path xs (fun s => block s q c xs.length)
+  | join {xs ys a b} (first : Path xs a) (second : Path ys b) :
+      Path (xs ++ ys) (fun s => ((b (a s).1).1, (a s).2 + (b (a s).1).2))
+
+theorem path_exact {xs t} (h : Path xs t) (s : Phase) :
+    t s = run lexer s xs := by
+  induction h generalizing s with
+  | scalar => rfl
+  | fast xs q c cap safe quotes colons =>
+    exact (word_count s xs q c cap safe quotes colons).symm
+  | join _ _ first second => simp only [run_append,first,second]
+
+theorem path_count {xs t n} (form : Form .value xs n) (h : Path xs t) :
+    t outside = (outside,n) := by
+  rw [path_exact h]
+  exact structure_count form
 
 theorem counted {j x n} (p : Form j x n) :
     run table.rule (phase outside) x = (phase outside,n) := by

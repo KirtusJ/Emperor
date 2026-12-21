@@ -8,8 +8,10 @@ m = runpy.run_path(str(D.parent / "analyze.py"))
 paths = ("rust64", "P64", "GB01", "ER01")
 order = (0, 1, 3, 2)
 ops = m["OPS"] + ["full", "transfer", "accelerated"]
-with (D / "timings.csv").open(encoding="ascii", newline="") as f:
-    t = m["read"](f, paths, order, ops, 1504)
+fenced = len(sys.argv) == 3 and sys.argv[1] == "--fenced"
+source = Path(sys.argv[2]) if fenced else D / "timings.csv"
+with source.open(encoding="ascii", newline="") as f:
+    t = m["read"](f, paths, order, ops, 1504, fenced=fenced)
 
 
 def report():
@@ -44,8 +46,9 @@ def report():
         yield f"| {op} | {m['ns'](t,'setup',op,'0'):.2f} |"
 
 
-s = "\n".join(report()) + "\n"
-if sys.argv[1:] == ["--render"]:
+lines = m["for_fenced_run"](report()) if fenced else report()
+s = "\n".join(lines) + "\n"
+if fenced or sys.argv[1:] == ["--render"]:
     sys.stdout.buffer.write(s.encode("utf-8"))
 elif sys.argv[1:] or s != (D / "RESULTS.md").read_text(encoding="utf-8"):
     raise ValueError("report mismatch")

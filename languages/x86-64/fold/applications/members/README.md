@@ -8,7 +8,7 @@ Given a well-formed UTF-8 JSON document, this reader counts **every object membe
 
 ## Run
 
-Use trusted checkouts, readable immutable executable text and Rust on x86-64 Windows or Linux. Start here with `S` set to an absolute path to [Splendida 5acb9e0](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3). The commands use a POSIX shell. The reader has no Python, Lean or third-party crate dependency.
+Use trusted checkouts, readable immutable executable text and Rust on x86-64 Windows or Linux. Start here with `S` set to an absolute path to [Splendida 3a8ac9d](https://github.com/KirtusJ/Splendida/tree/3a8ac9daa874eeea330b6314bc44caceccec1fe3). The commands use a POSIX shell. The reader has no Python, Lean or third-party crate dependency.
 
 ```sh
 set -eu

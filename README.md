@@ -6,9 +6,13 @@
 
 # A protocol for binary development
 
-Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language is a statically checked subset of x86-64 with **raw instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
+Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The x86-64 profiles check restricted machine instructions. For variable-body programs the **instruction bytes are the source**. In the [table profiles](languages/x86-64/fold/packed/README.md), an FT01 policy supplies the behavior. The fixed code and derived data have to pass independent checks. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
-[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida proof assistant](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
+[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida checker and proofs](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
+
+## A well-typed program can be wrong
+
+A reader is meant to count carriage-return and line-feed pairs. On `0D 0D 0A` it should report one. [Both versions pass the type check](languages/x86-64/fold/README.md#why-a-type-check-is-useful-and-insufficient). One clears the state on the second carriage return and reports zero. Checking the state transition exposes the error before either program needs to run.
 
 ## A first program
 
@@ -34,6 +38,9 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Choose an argument register and check a compiler's output | [Unsigned predicates, compiler coverage and least witnesses](languages/x86-64/two-abi/census/README.md) |
 | Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
+| Return matching byte offsets to a caller | [Checked writes, short buffers and parallel indexing](languages/x86-64/fold/scatter/README.md) |
+| Compare two checkers with an actual processor | [The unsigned equality control](languages/x86-64/fold/TESTING.md#testing-unsigned-equality-against-the-processor) |
+| Test when whole runs of input can be shortened | [64-byte reduction experiment](languages/x86-64/fold/applications/members/Blocks.md) |
 | Use an immutable lookup table with a fixed native loop | [Packed layout, proof and desktop reader](languages/x86-64/fold/packed/README.md) |
 | Find a record by ordinal in a Git path list | [Typed query and separate result verifier](languages/x86-64/fold/packed/positions/README.md) |
 | Compare verification costs for new readers | [What transfers, measured intervals and limits](languages/x86-64/fold/COST.md) |
@@ -50,11 +57,13 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 
 ## Scope of the alpha
 
-The x86-64 language currently has two narrow families. [Unsigned comparisons](languages/x86-64/two-abi/README.md) have fixed register and result types. [Byte traversals](languages/x86-64/fold/README.md) use a fixed read-only loop and a typed body. A register can be unavailable, a byte or a bit. A count can increase by one bit per iteration. The checker rejects uninitialized scratch reads and unbounded increments. The optional [packed layouts](languages/x86-64/fold/packed/README.md) restrict state to three bits and permit one additional read from a separate table per input byte. A well-typed function can still count the wrong thing.
+The x86-64 language currently has two narrow families. [Unsigned comparisons](languages/x86-64/two-abi/README.md) have fixed register and result types. [Byte traversals](languages/x86-64/fold/README.md) support typed reads and a separate [bounded writer](languages/x86-64/fold/scatter/Layout.md) with disjoint storage and a capacity check. A register can be unavailable, a byte or a bit. A count can increase by one bit per iteration. The checker rejects uninitialized scratch reads and unbounded increments. The optional [packed layouts](languages/x86-64/fold/packed/README.md) restrict state to three bits and permit one additional read from a separate table per input byte. A well-typed function can still count the wrong thing.
 
 The protocol also supports ordinary binary data and a receiver's own exact references. Files may have optional external commentary. Comments never decide acceptance. The separate 16-bit boot experiment has its own receiver and does not extend the x86-64 language.
 
 A successful comparison, a passing test, a theorem under a model, and permission to deploy answer different questions. The project provides no general x86 verification, sandbox, operating-system protection or assurance for safety-critical use.
+
+Two optional [Lean jobs](.github/workflows/lean.yml) check the [application inventory](tests/lean.py) with warnings as errors and replay six writer examples in an [independent instruction model](languages/x86-64/fold/scatter/oracle/README.md). These use different pinned toolchains. A warning gate catches admitted proofs that trigger warnings. It does not audit arbitrary axioms or establish correspondence with every physical processor.
 
 [Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [Emperor Lang artwork](design/README.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
 

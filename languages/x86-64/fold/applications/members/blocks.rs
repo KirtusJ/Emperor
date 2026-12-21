@@ -7,7 +7,7 @@ pub mod linked;
 mod masks;
 use linked::Entry;
 use masks::{Wide, SPECIAL};
-use splendida::fold::runs::Contraction;
+use splendida::fold::{parity::Rule, runs::Contraction};
 use std::{hint::black_box as keep, time::Instant};
 
 type Answer = (u8, u32);
@@ -87,6 +87,10 @@ fn timed(r: &Reader, wide: Option<Wide>, label: &str, data: &[u8]) {
     let mut tmp = [0u8; CAP];
     let correct = masks::scalar(0, data);
     assert_eq!(correct.0, 0);
+    // Independent portable path. Binding and this comparison are untimed.
+    let rule = Rule::bind(r.leaf.proof().table(), SPECIAL[0], SPECIAL[1], SPECIAL[2]).unwrap();
+    let (state, total) = rule.run(0, data).unwrap();
+    assert_eq!((state, total), (correct.0, correct.1 as usize));
     let methods = if wide.is_some() { 5 } else { 4 };
     let iters = usize::max(1, 262144 / n);
     for rep in 0..=methods * 2 {
@@ -160,8 +164,10 @@ mod tests {
     use super::*;
     fn compare_case(r: &Reader, data: &[u8], scratch: &mut [u8; CAP]) {
         let wide = Wide::detect();
+        let rule = Rule::bind(r.leaf.proof().table(), SPECIAL[0], SPECIAL[1], SPECIAL[2]).unwrap();
         for start in 0..=2 {
             let expect = masks::scalar(start, data);
+            assert_eq!(rule.run(start, data), Ok((expect.0, expect.1 as usize)));
             if let Some(w) = wide {
                 assert_eq!(masks::hybrid(w, start, data), expect);
             }

@@ -1,6 +1,6 @@
 # Comparing the two Rust receivers
 
-Use separate, trusted checkouts of Emperor and [Splendida at the tested revision](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3) side by side. From this directory on x86-64 Linux, using Rust 1.100.1, run the following. The same test runs under Windows with a native output name. These rules are optional interoperability tests. The checker itself has no dependency on Splendida.
+Use separate, trusted checkouts of Emperor and [Splendida at the tested revision](https://github.com/KirtusJ/Splendida/tree/3a8ac9daa874eeea330b6314bc44caceccec1fe3) side by side. From this directory on x86-64 Linux, using Rust 1.100.1, run the following. The same test runs under Windows with a native output name. These rules are optional interoperability tests. The checker itself has no dependency on Splendida.
 
 ```sh
 mkdir -p target
