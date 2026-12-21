@@ -1,6 +1,6 @@
 //! Offline type checker. This binary never executes its input.
 #![forbid(unsafe_code)]
-use emperor_fold::{check, Abi, MAX_IMAGE};
+use emperor_fold::{check, register, Abi, MAX_IMAGE};
 use std::{
     env,
     io::{self, IsTerminal, Read, Write},
@@ -14,7 +14,12 @@ fn run() -> io::Result<u8> {
         Some("explain") => true,
         _ => return Ok(3),
     };
-    let abi = match args.next().as_deref().and_then(|s| s.to_str()) {
+    let mut target = args.next();
+    let extended = target.as_deref() == Some(std::ffi::OsStr::new("er01"));
+    if extended {
+        target = args.next();
+    }
+    let abi = match target.as_deref().and_then(|s| s.to_str()) {
         Some("sysv") => Abi::SystemV,
         Some("windows") => Abi::Windows,
         _ => return Ok(3),
@@ -24,16 +29,31 @@ fn run() -> io::Result<u8> {
     if args.next().is_some() || stdin.is_terminal() || (!report && stdout.is_terminal()) {
         return Ok(3);
     }
-    let mut bytes = Vec::with_capacity(MAX_IMAGE + 1);
+    let max = if extended {
+        register::MAX_IMAGE
+    } else {
+        MAX_IMAGE
+    };
+    let mut bytes = Vec::with_capacity(max + 1);
     stdin
         .lock()
-        .take((MAX_IMAGE + 1) as u64)
+        .take((max + 1) as u64)
         .read_to_end(&mut bytes)?;
-    let code = match check(abi, &bytes) {
+    let first;
+    let second;
+    let result = if extended {
+        second = register::check(abi, &bytes);
+        second.as_ref().map(|t| t.facts())
+    } else {
+        first = check(abi, &bytes);
+        first.as_ref().map(|t| t.facts())
+    };
+    let facts = match result {
         Err(err) => {
             writeln!(
                 io::stderr().lock(),
-                "EF01\t{}\t{:?}",
+                "{}\t{}\t{:?}",
+                if extended { "ER01" } else { "EF01" },
                 err.offset,
                 err.reason
             )?;
@@ -44,7 +64,7 @@ fn run() -> io::Result<u8> {
     let mut output = stdout.lock();
     if report {
         writeln!(output, "offset\tbytes\tr8\tr10\tr11\tevent_consumed")?;
-        for f in code.facts() {
+        for f in facts {
             let [x, y, z] = f.lanes;
             writeln!(
                 output,
@@ -53,7 +73,7 @@ fn run() -> io::Result<u8> {
             )?;
         }
     } else {
-        output.write_all(code.image())?;
+        output.write_all(&bytes)?;
     }
     output.flush()?;
     Ok(0)

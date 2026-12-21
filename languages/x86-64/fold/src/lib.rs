@@ -1,4 +1,5 @@
-//! Static receiver for an EF01 program. Input bytes are always data.
+//! Static receiver for EF01 and the opt-in [register] profile.
+//! Input bytes are always data.
 //!
 //! A typed program borrows the exact image. The chosen ABI is a receiver
 //! input. No method installs code, opens files or dereferences native pointers.
@@ -7,6 +8,7 @@
 
 mod body;
 mod envelope;
+pub mod register;
 
 use body::{decode, execute, transfer, Op};
 use envelope::envelope;
@@ -37,7 +39,8 @@ pub enum Type {
     Bit,
 }
 
-/// A comparison and its SETcc count as one rule. The offset is the
+/// A comparison and its SETcc or a whole register operation count as
+/// one rule. The offset is the
 /// start of the rule in the entire file, not an instruction number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fact {

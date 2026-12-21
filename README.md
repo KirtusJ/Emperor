@@ -8,7 +8,7 @@
 
 Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language is a statically checked subset of x86-64 with **raw instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
-[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida proof assistant](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
+[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida proof assistant](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
 
 ## A first program
 

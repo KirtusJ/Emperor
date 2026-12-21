@@ -2,6 +2,10 @@
 
 A program reads one immutable byte at a time, carries a byte of state and counts events. The function body is its source. [EF01](SPEC.md) is a static, target-specific profile of Emperor. It admits different straight-line bodies inside one checked traversal. The [cost study](STUDY.md) specifies how to assess reuse.
 
+## Selecting the profile
+
+[ER01](REGISTER.md) keeps the same call and result types, adds three operations on packed register constants and uses a separate loop envelope. It requires explicit selection. The [Unicode scalar counter](applications/utf8/README.md) includes a desktop reader and a measured comparison with Rust.
+
 ## Try a file
 
 The Rust tools need no third-party crates. Use the commands below from this directory in a POSIX shell. Use a byte-preserving redirect when running the command elsewhere. The scanner accepts a raw file on standard input. It never runs those bytes.

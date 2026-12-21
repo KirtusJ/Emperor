@@ -163,38 +163,42 @@ fn value(r: &[u8; 3], arg: Arg) -> u8 {
     }
 }
 
+pub(super) fn apply(op: Op, r: &mut [u8; 3], bit: &mut bool) {
+    match op {
+        Op::Copy(x, y) => r[x as usize] = r[y as usize],
+        Op::Neg(x) => r[x as usize] = r[x as usize].wrapping_neg(),
+        Op::Combine(logic, x, a) => {
+            let (left, right) = (r[x as usize], value(r, a));
+            r[x as usize] = match logic {
+                Logic::And => left & right,
+                Logic::Or => left | right,
+                Logic::Xor => left ^ right,
+            };
+        }
+        Op::Test(x, a, rel, z) => {
+            let (left, right) = (r[x as usize], value(r, a));
+            r[z as usize] = u8::from(match rel {
+                Relation::Below => left < right,
+                Relation::AtLeast => left >= right,
+                Relation::Equal => left == right,
+                Relation::Unequal => left != right,
+                Relation::AtMost => left <= right,
+                Relation::Above => left > right,
+            });
+        }
+        Op::Emit(y) => {
+            debug_assert!(r[y as usize] <= 1);
+            *bit = r[y as usize] == 1;
+        }
+    }
+}
+
 pub(super) fn execute(rules: &[Op], state: u8, input: u8) -> (u8, bool) {
     // Scratch is unobservable until a complete definition.
     let mut r = [input, state, 0];
     let mut bit = false;
     for &op in rules {
-        match op {
-            Op::Copy(x, y) => r[x as usize] = r[y as usize],
-            Op::Neg(x) => r[x as usize] = r[x as usize].wrapping_neg(),
-            Op::Combine(logic, x, a) => {
-                let (left, right) = (r[x as usize], value(&r, a));
-                r[x as usize] = match logic {
-                    Logic::And => left & right,
-                    Logic::Or => left | right,
-                    Logic::Xor => left ^ right,
-                };
-            }
-            Op::Test(x, a, rel, z) => {
-                let (left, right) = (r[x as usize], value(&r, a));
-                r[z as usize] = u8::from(match rel {
-                    Relation::Below => left < right,
-                    Relation::AtLeast => left >= right,
-                    Relation::Equal => left == right,
-                    Relation::Unequal => left != right,
-                    Relation::AtMost => left <= right,
-                    Relation::Above => left > right,
-                });
-            }
-            Op::Emit(y) => {
-                debug_assert!(r[y as usize] <= 1);
-                bit = r[y as usize] == 1;
-            }
-        }
+        apply(op, &mut r, &mut bit);
     }
     (r[Lane::State as usize], bit)
 }
