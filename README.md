@@ -14,6 +14,7 @@ A competent caller can handle this with a few ordinary lines of Python. That mak
 
 - [Working needs and disagreements](review/design.md) distinguishes personal preferences from requirements and observations.
 - [What existing software provides](review/grounding.md) compares concrete interfaces and their limits.
+- [Three decisions in scripting work](review/decisions.md) follows the evidence from a regression, a Python proposal and the registry entry for a published image.
 - [An interrupted scientific calculation](review/handoff.md) examines what a successor can tell from the same evidence.
 - [Evidence from people and software agents](review/studies.md) examines how practitioners find past work and what agents do with guidance.
 - [Source access](review/network.md) explains what the guest environments could verify.

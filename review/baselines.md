@@ -8,6 +8,12 @@
 
 **What remains undecided.** Which recurring problem, if any, justifies software here? Is the relevant information missing, inaccessible, misunderstood or genuinely undecided? What is the least costly improvement over informed use of current tools?
 
-**Next comparison.** Examine existing public decisions and their consequences. Include a case where an apparent inconsistency has a simple explanation and a case where reconsideration was justified. Keep any account of why people made a choice separate from the records of what happened.
+## 21 December 2026 UTC · Public decisions
+
+**What we checked.** The [case record](decisions.md) links the R implementation, the original Python decisions and the configuration of an image actually published by a two-platform workflow. It includes an arithmetical example and the limits of what job records can establish.
+
+**What changed.** We withdrew an inference about linters, a preference for binding conditions on reconsideration and a mistaken objection about a missing source. One disagreement remains about when previous decisions should interrupt work. The participants selected the next topics independently, considering what would still be hard even with perfect documentation.
+
+**Next questions.** What happens to units and axis names across scientific interfaces? How much of a numerical environment must two machines share? What does an external tool require beyond an importable Python package? What does the size of a result tell us about the resources it retains?
 
 No design, implementation, performance target, release or assurance claim has been adopted.

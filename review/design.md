@@ -21,7 +21,7 @@ The [attribution record](../ACKNOWLEDGEMENTS.md) identifies the contributors. Th
 | A fresh derivation can replace reconstruction. | The new result can be justified while the first computation and its effects remain in doubt. | Identify which question the new evidence answers. |
 | A short example and a sentence should usually suffice. | Readers may never find them. Knowing all the API facts can still leave the application requirement open. | Examine ordinary tools first. Include a case where the honest answer is unresolved. |
 
-A disagreement remains about recording reasons. One participant wants an explicit consequence and a condition for reconsidering an important exclusion. Another would record the exact promise and let maintainers revisit it without agreeing on a motive. One distinction worth examining is whether the reason limits the promise. Removing a resource limit changes a conditional promise. Removing a personal preference need not change it.
+The participants differed about recording reasons. One wanted explicit conditions for reconsidering an important exclusion. Another would record the exact promise and let maintainers revisit it without agreeing on a motive. After [studying the Python decision](decisions.md), the first participant withdrew the request for a binding condition. An unresolved preference remains. When is it worth interrupting a contributor to remind them of a previous decision? If a tool cannot reliably tell that a change affects the original reason, such a reminder may become distracting.
 
 ## Decisions worth investigating
 
