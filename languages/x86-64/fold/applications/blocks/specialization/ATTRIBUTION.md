@@ -24,3 +24,22 @@ python -IBSO attribution.py "$source" "$out/fresh.csv"
 ```
 
 The earlier measure driver now imports its unchanged generator and elapsed-time helper from [timing.rs](timing.rs). Its original sources are available at [the measured revision](https://github.com/KirtusJ/Emperor/tree/8448fbad57bef5bdd65a7f8a5f6fa4f5937ad653/languages/x86-64/fold/applications/blocks/specialization).
+
+## Observations
+
+The [measurement program and input choice](https://github.com/KirtusJ/Emperor/tree/d6dcfab1a46d6e002b075a28b82b9b65c23d99d1/languages/x86-64/fold/applications/blocks/specialization) preceded the [48 timing triples](attribution.csv). Run `python -IBSO attribution.py "$source" attribution.csv` for the published results. The report also checks the input digest, every order, count, final state and batch size. Each run started and finished at state zero. The SQLite data yielded 31,559 completed spans.
+
+| Data | Rust formula ns/B | Compact ns/B | Plain Rust ns/B | Compact / formula | Compact / plain | Formula / plain |
+|---|---:|---:|---:|---:|---:|---:|
+| Sparse | 6.928 | 6.431 | 4.136 | 0.921 | 1.512 | 1.666 |
+| Dense | 6.869 | 6.246 | 2.397 | 0.903 | 2.600 | 2.876 |
+| Mixed | 6.886 | 6.241 | 13.379 | 0.910 | 0.474 | 0.524 |
+| SQLite source | 6.906 | 6.244 | 4.362 | 0.902 | 1.493 | 1.630 |
+
+Times are medians. Ratios are medians of paired ratios. Lower is faster. The compact leaf beat the formula in 9, 11, 10 and 10 pairs respectively. Every one of those four ranges included values on both sides of 1. Both versions of the formula beat the plain loop on all mixed trials and lost on every other trial. The original mixed-input advantage over the plain loop is largely reproducible in Rust. **For this source file we would choose the plain Rust loop on performance grounds.**
+
+### Linked code
+
+Inspection of the same unstripped Windows GNU executable found different strategies. In the Rust formula, the hot loop at file offsets `0x2170..0x21d1` used `cmove` and `setcc` for the byte and state choices. Its two conditional branches were a carry check after the tally addition and the loop back edge. The carry branch cannot be taken under the length bound. The plain loop used input-dependent jumps, including equality branches following comparisons with 42 and 47. The [linked compact leaf](compact.rs) uses byte predicates without a tally-overflow branch. File offsets depend on this build. For a fresh build inspect the local COFF symbols ending in `attribution4scan` and `reference5plain` and follow the loop edges.
+
+No branch counters were measured. Register choices, tally widths, checked arithmetic, slice validation and call boundaries differ. This experiment does not isolate a compiler penalty or establish that these versions are optimal. The earlier proof applies to the two fixed images within its model. The two Rust algorithms are tested comparators.

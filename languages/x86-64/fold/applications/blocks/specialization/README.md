@@ -1,6 +1,6 @@
 # Reducing the state update from 113 to 86 bytes
 
-[Objective](PLAN.md) · [Finite search](search.rs) · [Fixed routines](compact.rs) · [Cross-checks](verify.rs) · [Timing program](measure.rs) · [Measurements](results.csv)
+[Objective](PLAN.md) · [Finite search](search.rs) · [Fixed routines](compact.rs) · [Cross-checks](verify.rs) · [Timing program](measure.rs) · [Measurements](results.csv) · [Same formula in Rust and a SQLite source file](ATTRIBUTION.md)
 
 The shorter program used less time than the [first implementation](../README.md) in all 108 paired rounds on the measured computer. It was faster than the [straightforward Rust loop](../reference.rs) in 23. The largest relative benefit came from long strings of mixed bytes. On regular, dense delimiters Rust took much less time. The two algorithms differ. This test alone cannot separate the algorithm from the language or establish a cause in the processor.
 
