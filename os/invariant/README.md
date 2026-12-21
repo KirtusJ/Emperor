@@ -51,4 +51,30 @@ Ten rejected alternatives zero the same registers using the reversed XOR encodin
 
 A change at 12h from conditional to unconditional jump can clear the page forever. At 11h, replacing INC BL with INC AL leaves the branch conditional, exits after 256 iterations and clears only cell zero. Both changes pass the bound. An earlier prediction that the latter change would never finish was mistaken. AL starts at zero and wraps. The [original machine contract](../PLAN.md) still requires a working, initialized monitor.
 
+## Optional proof and initialization test
+
+The [literal inputs](Instance.lean) record the first 183 bytes and the 178 abstract states. [The binding test](bind.py) compares them with the fixed sector and Rust output. It rejects a modified sector, a modified witness and a modified literal. Use a reviewed Lean source tree. The binding test checks the numeric data, without authenticating the files around it.
+
+[Monitor.lean](Monitor.lean) reconstructs a linear instruction partition, decodes the code afresh and uses the mathematical invariant rule to check the listed states. Its narrower decoder applies to this image. The conclusion covers arbitrary lengths of paths in its model. It bounds the control offset and the modeled stack demand. For the page address theorem, a concrete BX must realize the asserted high-byte fact. The proof does not validate the Rust implementation, show that every machine step is simulated, or establish BIOS behavior.
+
+[Startup.lean](Startup.lean) handles the clearing loop separately, including its exact zero flag. It establishes 256 ordered stores and a zero at every page offset after this prefix, for an arbitrary initial page under the prefix model. It says nothing about later firmware writes. A limit result in a modified example is bounded noncompletion. Confinement alone does not imply eventual return to a prompt.
+
+[The Unicorn test](startup.py) checks the first 20 bytes under both conventional entry aliases, first with a zero page and then with A5h in every cell. It stops before the first service call. The original and four fixed adverse cases matched predicted store histories and contents across 20 trials. With INC AL, inspecting only the final contents of a previously zero page hid all 255 untouched cells. Recording addresses or starting with A5h exposed them.
+
+Use Lean 4.19.0 and the same source pair and output directory as above. Run from Emperor's root. The artifact check uses only the Python standard library. The prefix emulator test used Unicorn 2.1.4.
+
+```sh
+python -IBSO os/invariant/bind.py out-monitor/states.txt
+python -BO os/invariant/startup.py
+export LEAN_PATH="$PWD/out-monitor"
+mkdir -p "$LEAN_PATH/Splendida"
+(cd ../Splendida/proof/lean && lean -o "$LEAN_PATH/Splendida/Invariant.olean" Splendida/Invariant.lean)
+cd os/invariant
+lean -o "$LEAN_PATH/Instance.olean" Instance.lean
+lean -j 1 -s 64000 Startup.lean
+lean -j 1 -s 64000 Monitor.lean
+```
+
+Lean checked the concrete tests by kernel reduction. The theorem on ordered stores reported no axioms. The printed dependencies of `zeroed`, `closed`, `bounds` and `page` were `propext` and `Quot.sound`. The replay is optional. It is much heavier than the Rust computation and the 512-byte subject.
+
 No sector, including a modified sector that passes these bounds, acquires permission to run from this result.
