@@ -4,6 +4,8 @@
 
 The shorter program used less time than the [first implementation](../README.md) in all 108 paired rounds on the measured computer. It was faster than the [straightforward Rust loop](../reference.rs) in 23. The largest relative benefit came from long strings of mixed bytes. On regular, dense delimiters Rust took much less time. The two algorithms differ. This test alone cannot separate the algorithm from the language or establish a cause in the processor.
 
+[Try the replay-checked stream reader](STREAM.md) to switch between both state representations and both register conventions on the same input.
+
 ## What changed
 
 The [program and comparison were frozen before timing](https://github.com/KirtusJ/Emperor/tree/8448fbad57bef5bdd65a7f8a5f6fa4f5937ad653/languages/x86-64/fold/applications/blocks/specialization). The same [four-state requirement](../REQUIREMENT.md), [53-byte receiver table](../blocks.ft01), instruction grammar, types and proof checkers apply. Each image is 27 bytes shorter. The [Windows](windows.bin) and [System V](sysv.bin) functions occupy 121 and 126 bytes. Their [Windows](windows.sf01) and [System V](sysv.sf01) certificates are ten bytes each.

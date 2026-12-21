@@ -36,11 +36,11 @@ leaf!(
 );
 
 unsafe extern "win64" {
-    fn compact_win(p: *const u8, n: u32, seed: u8) -> u64;
+    pub(super) fn compact_win(p: *const u8, n: u32, seed: u8) -> u64;
 }
 
 unsafe extern "sysv64" {
-    fn compact_sysv(p: *const u8, n: u32, seed: u8) -> u64;
+    pub(super) fn compact_sysv(p: *const u8, n: u32, seed: u8) -> u64;
 }
 
 pub const STATES: [u8; 4] = [0, 1, 2, 3];

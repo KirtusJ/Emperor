@@ -38,6 +38,8 @@ python3 -IBSO tests/commands.py target/release/emperor-fold target/lines
 
 The Rust wrapper caps each call at `u32::MAX`. The ABI reserves exactly 32 bits of the return word for the count. A byte can contribute one event. An unrestricted 64-bit length would invalidate that bound. The consumer carries state between calls and rejects overflow of its running 64-bit total before updating the stored phase. Its cheap checks on the returned word cannot detect every wrong count.
 
+The [interchangeable stream reader](applications/blocks/specialization/STREAM.md) checks each chunk, translates its carry, and switches among four linked functions.
+
 ## Evidence
 
 [Compare the two Rust receivers](TESTING.md) or [replay a representation in Lean](https://github.com/KirtusJ/Splendida/blob/01aaf9d28d2a977274122fa7701cdd4b26b977e3/proof/lean/Streaming.md).

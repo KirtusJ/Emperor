@@ -38,11 +38,11 @@ leaf!(
 );
 
 unsafe extern "win64" {
-    fn blocks_win(p: *const u8, n: u32, seed: u8) -> u64;
+    pub(super) fn blocks_win(p: *const u8, n: u32, seed: u8) -> u64;
 }
 
 unsafe extern "sysv64" {
-    fn blocks_sysv(p: *const u8, n: u32, seed: u8) -> u64;
+    pub(super) fn blocks_sysv(p: *const u8, n: u32, seed: u8) -> u64;
 }
 
 pub const STATES: [u8; 4] = [0, 2, 4, 5];

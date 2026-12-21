@@ -26,3 +26,25 @@ jobs:
           "target/test-lines$suf"
           rustc --edition=2021 -Dwarnings -O -C overflow-checks=yes desktop/lines.rs -o "target/lines$suf"
           python -IBSO tests/commands.py "target/release/emperor-fold$suf" "target/lines$suf"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KirtusJ/Splendida
+          ref: ad055a511caebfafc5d9f7fd3070d49b124a8d87
+          path: support
+          persist-credentials: false
+      - name: Switch fixed images between reads
+        shell: bash
+        run: |
+          set -euo pipefail
+          suf=
+          if [[ "$RUNNER_OS" == Windows ]]; then suf=.exe; fi
+          cd languages/x86-64/fold/applications/blocks/specialization
+          out="$RUNNER_TEMP"
+          build() { rustc --edition 2021 -Dwarnings -O -C overflow-checks=yes -C strip=none "$@"; }
+          build --crate-name emperor_fold --crate-type rlib ../../../src/lib.rs -o "$out/libemperor_fold.rlib"
+          build --crate-name splendida --crate-type rlib "$GITHUB_WORKSPACE/support/src/lib.rs" -o "$out/libsplendida.rlib"
+          driver() { build stream.rs --extern emperor_fold="$out/libemperor_fold.rlib" --extern splendida="$out/libsplendida.rlib" "$@"; }
+          driver --test -o "$out/control$suf"
+          driver -o "$out/stream$suf"
+          "$out/control$suf"
+          python -IBSO stream_test.py "$out/stream$suf"
