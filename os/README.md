@@ -63,7 +63,11 @@ python -BS change_test.py
 python -B decode.py
 python -B emulate.py
 lean Page.lean
-python -BS boot_test.py
+# Set QEMU_ROM to the directory containing the five pinned files first.
+python -BSO boot_inputs_test.py
+python -BSO boot_test.py
 ```
 
-The last command takes about a minute on the test host. Set `QEMU` to the local x86-64 QEMU executable and `QEMU_ROM` to its firmware directory if discovery requires it. [QMP](https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html) uses pipes. Firmware and timing differences may change which memory windows are active. Investigate a failure before applying any platform-specific expectation. Consult the [SeaBIOS boot path](https://github.com/coreboot/seabios/blob/rel-1.16.3/src/boot.c), [keyboard](https://fd.lod.bz/rbil/interrup/bios/1600.html) and [video](https://www.ctyme.com/intr/rb-0106.htm) conventions for context.
+The last command takes about a minute on the test host. Set `QEMU` if the executable is outside your PATH. The boot test requires `QEMU_ROM`. It snapshots the five SeaBIOS inputs from [the firmware study](Firmware.md) and uses the exact digests in [firmware.py](firmware.py). It stages the checked bytes for both the control and monitor. An absent or different firmware set returns status 2 before boot. A failure after preflight remains a failed test.
+
+In [a different SeaBIOS build](https://github.com/KirtusJ/Emperor/issues/3), a changed page at E8400h fell outside the trace-backed set. Matching page sets between control and monitor cannot establish attribution for each changed address. The pinned run on QEMU 11.1.0 found 101 distinct upper addresses varying in the control and 117 in the monitor. Seventeen varied only in the monitor and one only in the control. This observation leaves their individual causes open. A new firmware profile requires its own attribution evidence. [QMP](https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html) uses pipes. Firmware and timing differences may change which memory windows are active. Investigate a failure before applying any platform-specific expectation. Consult the [SeaBIOS boot path](https://github.com/coreboot/seabios/blob/rel-1.16.3/src/boot.c), [keyboard](https://fd.lod.bz/rbil/interrup/bios/1600.html) and [video](https://www.ctyme.com/intr/rb-0106.htm) conventions for context.
