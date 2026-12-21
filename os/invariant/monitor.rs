@@ -127,9 +127,12 @@ pub enum Op {
 // An encoding enters this table only if we account for its effects on
 // instructions, data, stack, DS/SS, BX and AH. Flags are not tracked:
 // *both* outcomes of every conditional branch are possible in this model.
-fn decode(code: &[u8]) -> Option<(u8, Op)> {
+fn decode(code: &[u8], query: bool) -> Option<(u8, Op)> {
     use Op::*;
     Some(match *code {
+        // Only the query profile admits these two writes to AL. Neither
+        // changes AH or any tracked part of the abstract state.
+        [0x88, 0xf0 | 0xd0, ..] if query => (2, Plain),
         [0xbb, lo, hi, ..] => (3, SetBx(u16::from_le_bytes([lo, hi]))),
         [0xb7, k, ..] => (2, SetBh(k)),
         [0xb4, k, ..] => (2, SetAh(k)),
@@ -161,22 +164,25 @@ fn decode(code: &[u8]) -> Option<(u8, Op)> {
     })
 }
 
-pub struct Program {
-    at: [Option<(u8, Op)>; SIZE],
+/// The receiver picks the grammar statically. A submitted length never selects it.
+pub type Program = Monitor<SIZE>;
+
+pub struct Monitor<const N: usize> {
+    at: [Option<(u8, Op)>; N],
 }
 
-impl Program {
+impl<const N: usize> Monitor<N> {
     pub fn parse(code: &[u8]) -> Result<Self, DecodeError> {
-        if code.len() != SIZE {
+        if (N != SIZE && N != 199) || code.len() != N {
             return Err(DecodeError::Length);
         }
         if !code.starts_with(ENTRY) {
             return Err(DecodeError::Entry);
         }
-        let mut at = [None; SIZE];
+        let mut at = [None; N];
         let mut pc = FIRST;
-        while (pc as usize) < SIZE {
-            let insn = decode(&code[pc as usize..]).ok_or(DecodeError::Outside(pc))?;
+        while (pc as usize) < N {
+            let insn = decode(&code[pc as usize..], N == 199).ok_or(DecodeError::Outside(pc))?;
             at[pc as usize] = Some(insn);
             pc += insn.0;
         }
