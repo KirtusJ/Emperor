@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 7ade03fe6372b70e8727e7489412bfa537e672dc
+          ref: 5acb9e00b592f75f823dcf30f3b24810da2fbca3
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -71,6 +71,12 @@ jobs:
             cmp "$a.sf01" "$out/mail-$a.sf01"
           done
           cd ../members
+          counter ../../cross/setbe.rs -o "$out/setbe$suf"
+          "$out/setbe$suf"
+          counter --cfg member_blocks --test blocks.rs -o "$out/blocks-test$suf"
+          "$out/blocks-test$suf"
+          counter --cfg member_blocks blocks.rs -o "$out/blocks$suf"
+          python -IBSO analysis.py
           counter --test members.rs -o "$out/member-tests$suf"
           counter members.rs -o "$out/members$suf"
           counter study.rs -o "$out/member-study$suf"

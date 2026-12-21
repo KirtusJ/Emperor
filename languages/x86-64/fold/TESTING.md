@@ -1,6 +1,6 @@
 # Comparing the two Rust receivers
 
-Use separate, trusted checkouts of Emperor and [Splendida at the tested revision](https://github.com/KirtusJ/Splendida/tree/01aaf9d28d2a977274122fa7701cdd4b26b977e3) side by side. From this directory on x86-64 Linux, using Rust 1.100.1, run the following. The same test runs under Windows with a native output name. These rules are optional interoperability tests. The checker itself has no dependency on Splendida.
+Use separate, trusted checkouts of Emperor and [Splendida at the tested revision](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3) side by side. From this directory on x86-64 Linux, using Rust 1.100.1, run the following. The same test runs under Windows with a native output name. These rules are optional interoperability tests. The checker itself has no dependency on Splendida.
 
 ```sh
 mkdir -p target
@@ -24,6 +24,29 @@ The Splendida side is given a valid one-state table and map. A step mismatch mea
 | Field variations in small constructed functions | 272,384 | 392 |
 
 The second population varies register fields, group digits, conditional results and immediate values for both conventions. Some records can coincide. They are neither unique programs nor a sample from a specified distribution. Acceptance of a changed file need not preserve its meaning.
+
+## Testing unsigned equality against the processor
+
+[setbe.rs](cross/setbe.rs) links four fixed, immutable leaves, one for each EF01 and ER01 calling convention. Each adds the unsigned predicate `byte ≤ seed` to the count and leaves the seed unchanged. The executable verifies its text aliases, bytes and padding. Emperor derives every predicted transition and Splendida must accept that exact table under the identity map. The test compares the complete return word with both the predicted word and a separately stated predicate. It accepts no program input.
+
+Run after the builds above on an x86-64 host with readable text.
+
+```sh
+rustc --edition=2021 -O -Dwarnings -C overflow-checks=yes cross/setbe.rs \
+  --extern emperor_fold=target/libemperor_fold.rlib --extern splendida=target/libsplendida.rlib -o target/setbe
+target/setbe
+```
+
+Each leaf was called on all 65,536 seed and byte pairs on Windows x86-64. All 262,144 calls matched, including all equality cases and the sign boundary. Interpreting the inputs as signed would disagree 32,768 times per leaf.
+
+To see the limit of comparing models, build scratch copies of the two libraries with the following substitutions, holding both drivers and the four literals fixed.
+
+| Library | File | Substitute |
+| --- | --- | --- |
+| Emperor | `src/body.rs` | `Relation::AtMost => left < right,` for `Relation::AtMost => left <= right,` |
+| Splendida | `src/fold/native.rs` | `0x96 => borrow,` for `0x96 => borrow \|\| zero,` |
+
+The comparison in `cross/check.rs` failed for either isolated substitution but passed with both. The processor test failed with **256 disagreements per leaf** when both libraries were wrong, starting at seed and byte zero. This establishes detection of that specific shared mistake. It leaves generated bodies, multi-byte histories, register preservation, table loops and processor effects outside this control. The checked examples execute ordinary native code in the test process. Only the four literals are linked. No generated pages or caller-provided machine code are executed by this driver.
 
 ## Transition comparison
 

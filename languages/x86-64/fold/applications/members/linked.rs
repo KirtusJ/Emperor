@@ -81,7 +81,7 @@ impl Entry {
             }
         })
     }
-    #[cfg(test)]
+    #[cfg(any(test, member_blocks))]
     pub fn resume(&self, data: &[u8], state: u8) -> Option<(u8, u32)> {
         let seed = self.0.encode(state)?;
         let x = self.call(data, seed)?;

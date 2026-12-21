@@ -14,7 +14,7 @@ The [reader binding](binding.rs) requires a checked LFENCE before the input load
 
 ## Try a count
 
-Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/7ade03fe6372b70e8727e7489412bfa537e672dc) at `7ade03fe6372`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
+Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3) at `5acb9e00b592`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
 
 ```sh
 set -eu

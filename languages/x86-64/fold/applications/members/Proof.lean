@@ -1,5 +1,6 @@
 import Splendida.RegisterProof
 import Splendida.ReplayIndex
+import Splendida.Runs
 /-! Member counts for a permissive syntax of serialized documents.
     The structural count is separate from the machine state.
     The contract counts syntactic name/value pairs, including duplicate keys. -/
@@ -124,6 +125,77 @@ theorem counted {j x n} (p : Form j x n) :
   unfold Counts at h
   rw [h]
 
+/-- These are the *necessary* protected bytes under the all-seed,
+    all-input obligation. Restricting to valid documents alone could
+    change necessity. A first ordinary byte still consumes an escape. -/
+def mark (b : UInt8) : Bool := b == 34 || b == 58 || b == 92
+
+theorem required (m : UInt8 → Bool) :
+    Runs.Preserves lexer m ↔ m 34 = true ∧ m 58 = true ∧ m 92 = true := by
+  rw [← Runs.stable_iff]
+  constructor
+  · intro h
+    refine ⟨?_,?_,?_⟩
+    · apply Classical.byContradiction
+      intro bad
+      have f : m 34 = false := by simpa using bad
+      have impossible := h outside 34 f 34 f
+      simp [lexer] at impossible
+    · apply Classical.byContradiction
+      intro bad
+      have f : m 58 = false := by simpa using bad
+      have impossible := h outside 58 f 58 f
+      simp [lexer] at impossible
+    · apply Classical.byContradiction
+      intro bad
+      have f : m 92 = false := by simpa using bad
+      have impossible := h inside 92 f 92 f
+      simp [lexer] at impossible
+  · rintro ⟨h₁,h₂,h₃⟩ s x hx y hy
+    have no : ∀ z, m z = false → z ≠ 34 ∧ z ≠ 58 ∧ z ≠ 92 := by
+      intro z hz
+      exact ⟨fun e => by rw [e,h₁] at hz; contradiction,
+        fun e => by rw [e,h₂] at hz; contradiction,
+        fun e => by rw [e,h₃] at hz; contradiction⟩
+    obtain ⟨a,_,c⟩ := no x hx
+    obtain ⟨u,v,w⟩ := no y hy
+    cases s <;> simp [lexer,a,c,u,v,w]
+
+theorem ordinary_run {j x y n} (f : Form j x n)
+    (pieces : Runs.Segments mark x y) :
+    run table.rule (phase outside) y = (phase outside,n) := by
+  have st := (Runs.stable_iff lexer mark).mpr ((required mark).mpr (by decide))
+  rw [run_encode _ _ _ transitions, Runs.segments_sound lexer mark st pieces]
+  have h := structure_count f
+  unfold Counts at h
+  rw [h]
+
+/-- The decoded countdown operates on the actual shortened slice. Its trace
+    concerns that slice only. The original document supplies the count. -/
+def ShortCount (a : Abi) (code : Bytes) : Prop :=
+  ∃ instructions, RegisterImage.decode a code = some instructions ∧
+    ∀ (mem : Nat → UInt8) (base len n : Nat) (original : Bytes),
+      len < Cursor.W32 → base + len ≤ Cursor.W64 →
+      Form .value original n →
+      Runs.Segments mark original (Cursor.slice mem base 0 len) →
+      ∃ d, Countdown.run (RegisterRule.step instructions) mem base len 0 = some d ∧
+        d.st = 0 ∧ d.count = n ∧ d.left = 0 ∧
+        d.trace = (List.range len).map (fun j => base+j)
+
+theorem shortened_count {a : Abi} {code cert : Bytes}
+    (ok : RegisterProof.Claim a code source cert) : ShortCount a code := by
+  obtain ⟨program,t,e,h,read,_,_,zero,_,_,call⟩ := ok
+  have same := Option.some.inj (read.symm.trans decoded)
+  subst t
+  refine ⟨program,h,?_⟩
+  intro mem base len n original small space form cuts
+  have k := call mem base len (phase outside)
+  dsimp only at k
+  have reset : e (phase outside) = 0 := zero
+  rw [Nat.mod_eq_of_lt small, ordinary_run form cuts, reset] at k
+  obtain ⟨d,r,_,left,_,trace,st,total,_⟩ := k space
+  exact ⟨d,r,st,total,left,trace⟩
+
 /-- The machine contract is for a single call from reset on a complete
     derivation. Other chunks follow the transition theorem without an
     assumption that they end outside a string. -/
@@ -191,12 +263,26 @@ def sysState : Bytes :=
   [0x53,0x46,0x30,0x31,0x01,0x02,0x00,0x01,0x03]
 
 set_option maxHeartbeats 30000000 in
+theorem windows_claim : RegisterProof.Claim .windows windows source winState :=
+  RegisterProof.sound .windows windows source winState (by decide +kernel)
+
 theorem windows_count : MachineCount .windows windows :=
-  decoded_count (RegisterProof.sound .windows windows source winState (by decide +kernel))
+  decoded_count windows_claim
+
+theorem windows_short : ShortCount .windows windows :=
+  shortened_count windows_claim
+
 
 set_option maxHeartbeats 30000000 in
+theorem system_claim : RegisterProof.Claim .sysv system source sysState :=
+  RegisterProof.sound .sysv system source sysState (by decide +kernel)
+
 theorem system_count : MachineCount .sysv system :=
-  decoded_count (RegisterProof.sound .sysv system source sysState (by decide +kernel))
+  decoded_count system_claim
+
+theorem system_short : ShortCount .sysv system :=
+  shortened_count system_claim
+
 
 end Members
 

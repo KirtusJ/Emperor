@@ -1,6 +1,6 @@
 # EW01 machine contract
 
-[Run and replay](README.md) · [Encoder](../src/scatter.rs) · [Structural transfer](https://github.com/KirtusJ/Splendida/blob/7ade03fe6372b70e8727e7489412bfa537e672dc/src/fold/scatter.rs)
+[Run and replay](README.md) · [Encoder](../src/scatter.rs) · [Structural transfer](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/src/fold/scatter.rs)
 
 The caller chooses an ABI and a separately checked EF01 count program. EW01 retains its straight-line body. A single insertion immediately before the decoded `ADD EAX,bit` observes the very bit that will be counted. Emission may precede further state updates. Both receivers check an instruction boundary. A search for a literal byte inside the body is insufficient.
 
@@ -34,4 +34,4 @@ The unsigned loop bound permits at most `2n` visits, one read per visit and at m
 
 The [static integration](index.rs) checks the symbol alias address, exact extent and both receiver decisions before use. The alias lengths are declarations about the toolchain. Changing linked assembly demands renewed binary inspection. Integrity of the loader, text mappings, compiler, return address and platform are assumed. No checked file becomes callable. The fences precede the input path and the guarded store. This does not certify serialization on a particular CPU or resistance to cache, prediction, timing or fault attacks. Output length and event positions are intentionally visible. A short return has the specified no-write effect. An asynchronous fault or a failed post-call comparison does not promise rollback.
 
-[Lean proofs](https://github.com/KirtusJ/Splendida/blob/7ade03fe6372b70e8727e7489412bfa537e672dc/proof/lean/Splendida/Slots.lean) concern mathematical traces and guarded slots. They do not certify the Rust parser or connect an ISA model to those traces for every input. The [independent decoded comparison](oracle/README.md) and processor trials are finite evidence.
+[Lean proofs](https://github.com/KirtusJ/Splendida/blob/5acb9e00b592f75f823dcf30f3b24810da2fbca3/proof/lean/Splendida/Slots.lean) concern mathematical traces and guarded slots. They do not certify the Rust parser or connect an ISA model to those traces for every input. The [independent decoded comparison](oracle/README.md) and processor trials are finite evidence.

@@ -1,6 +1,6 @@
 # Counting member occurrences in a JSON document
 
-[Run](#run) · [Proof](Proof.lean) · [Measurements](STUDY.md) · [Table](members.ft01) · [Windows](windows.bin) · [System V](sysv.bin)
+[Run](#run) · [Proof](Proof.lean) · [Measurements](STUDY.md) · [64-byte experiment](Blocks.md) · [Table](members.ft01) · [Windows](windows.bin) · [System V](sysv.bin)
 
 Given a well-formed UTF-8 JSON document, this reader counts **every object member at every depth**, including objects inside arrays. It counts a repeated name twice. It ignores colons in quoted strings. Use it for corpus statistics on data whose validity is established independently.
 
@@ -8,7 +8,7 @@ Given a well-formed UTF-8 JSON document, this reader counts **every object membe
 
 ## Run
 
-Use trusted checkouts, readable immutable executable text and Rust on x86-64 Windows or Linux. Start here with `S` set to an absolute path to [Splendida 61cbc40](https://github.com/KirtusJ/Splendida/tree/61cbc40a006951976e05e22328abb57ac361688b). The commands use a POSIX shell. The reader has no Python, Lean or third-party crate dependency.
+Use trusted checkouts, readable immutable executable text and Rust on x86-64 Windows or Linux. Start here with `S` set to an absolute path to [Splendida 5acb9e0](https://github.com/KirtusJ/Splendida/tree/5acb9e00b592f75f823dcf30f3b24810da2fbca3). The commands use a POSIX shell. The reader has no Python, Lean or third-party crate dependency.
 
 ```sh
 set -eu
