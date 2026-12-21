@@ -22,7 +22,7 @@ The reader alternates original Windows, compact System V, original System V and 
 
 ## Build on x86-64 Linux or Windows
 
-Use a reviewed checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/ad055a511caebfafc5d9f7fd3070d49b124a8d87) at `SPLENDIDA`. The library is built directly with Rust, without the optional Lean replay. In a binary-safe shell, from this directory, put fresh output in a directory of your choosing. Set `suf=.exe` on Windows.
+Use a reviewed checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/d76af5af876d1e7447d71d0b944a60e5afd4fa5e) at `SPLENDIDA`. The library is built directly with Rust, without the optional Lean replay. In a binary-safe shell, from this directory, put fresh output in a directory of your choosing. Set `suf=.exe` on Windows.
 
 ```sh
 set -euo pipefail

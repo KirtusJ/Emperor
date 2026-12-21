@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: ad055a511caebfafc5d9f7fd3070d49b124a8d87
+          ref: d76af5af876d1e7447d71d0b944a60e5afd4fa5e
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -48,3 +48,16 @@ jobs:
           driver -o "$out/stream$suf"
           "$out/control$suf"
           python -IBSO stream_test.py "$out/stream$suf"
+          cd ../../utf8
+          counter() { build --extern emperor_fold="$out/libemperor_fold.rlib" --extern splendida="$out/libsplendida.rlib" "$@"; }
+          counter --test count.rs -o "$out/scalar-tests$suf"
+          counter count.rs -o "$out/count$suf"
+          counter compare.rs -o "$out/compare$suf"
+          counter measure.rs -o "$out/measure$suf"
+          "$out/scalar-tests$suf"
+          "$out/compare$suf"
+          python -IBSO analyze.py
+          cd "$GITHUB_WORKSPACE/support"
+          cargo build --offline --release --locked --bin splendida-fold
+          cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
+          python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"

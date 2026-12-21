@@ -8,7 +8,7 @@ Two native bodies implement one policy, [Windows x64](windows.bin) and [System V
 
 ## Try the reader
 
-Use an x86-64 Linux or Windows machine and a reviewed checkout of [Splendida](https://github.com/KirtusJ/Splendida) with ER01. Run from this directory in a POSIX shell on Linux. On Windows, use the equivalent executable names and binary-preserving pipes. The ordinary reader needs Rust and its linker. It uses no third-party crates, Python or Lean. The example assumes the repositories are siblings.
+Use an x86-64 Linux or Windows machine and a reviewed checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/d76af5af876d1e7447d71d0b944a60e5afd4fa5e) with ER01. Run from this directory in a POSIX shell on Linux. On Windows, use the equivalent executable names and binary-preserving pipes. The ordinary reader needs Rust and its linker. It uses no third-party crates, Python or Lean. The example assumes the repositories are siblings.
 
 ```sh
 set -eu
@@ -77,6 +77,20 @@ No two prefixes can share a control state. With identical reports and state, bot
 - Of the 32 equivalent mutations, changing the low nibble of C(0) is unobserved because state zero never accepts. That accounts for 15 per ABI. The remaining edit per ABI changes the AND destination. A miss still selects S. On a hit the modified formula returns S XOR C, equal to C because every accepted byte lies in 80–BF and has S = 0. Transition agreement therefore cannot establish byte identity.
 - An E0 classifier edit passes static checking and changes the successor from 4 to 5 at neutral state, byte E0. The input E0 80 then undercounts. No altered program was executed.
 - Both exact decoded claims replayed through the Lean kernel. System V produced a 511-byte receipt, Windows 509. Seven negative inputs per ABI gave no receipt. The claim concerns the supplied policy. Its match to Unicode, instruction meaning, loader and processor behavior and the Rust implementation remain separate obligations.
+
+## Extension cost
+
+[Profile and application commit](https://github.com/KirtusJ/Emperor/tree/3ddf44842cf40ab628ddf69b594f6fb3ea3fd526/languages/x86-64/fold) · [Independent verifier commit](https://github.com/KirtusJ/Splendida/tree/d76af5af876d1e7447d71d0b944a60e5afd4fa5e)
+
+The existing rule set could not directly express this construction. The [shortcut](BASELINE.md) was insufficient. ER01 adds a new traversal and three compound rules. It reuses the ordinary register typing rules, FT01 representation, SF01 witness, per-state comparison, count packing, streaming cursor API and generic agreement argument. It incurs real decoder and proof cost.
+
+| Tracked source, comparing the commits above to their pre-application mains | Lines added | Lines removed |
+| --- | ---: | ---: |
+| Emperor `languages/x86-64/fold/src` against [d6fa8f4](https://github.com/KirtusJ/Emperor/tree/d6fa8f49d7f70892b09cc9c5efd36f302ce4c196) | 298 | 37 |
+| Splendida `src` against [ad055a5](https://github.com/KirtusJ/Splendida/tree/ad055a511caebfafc5d9f7fd3070d49b124a8d87) | 234 | 20 |
+| Splendida `proof/lean` against the same base | 420 | 4 |
+
+These are `git diff --numstat` counts, including comments, CLI wiring and formatting, excluding application, fixtures and integration tests. They measure review surface imperfectly. The workload was suggested at 14:25:20 UTC and the register factorization considered before the requirement was committed. On 21 December 2026 the timed implementation window from 15:12:02 UTC to the first verified public-data counts at 15:26:27 took 14 min 25 s. The two profile commits were fixed by 15:33:08, 21 min 06 s after the start. The earlier design work was interleaved with other work. Neither duration is an estimate of human labor or total engineering hours. The verifier cost is substantial compared with [an earlier application](../blocks/RESULTS.md) that fit an existing profile. A separately held-out workload is needed to evaluate reuse.
 
 ## Measurements
 

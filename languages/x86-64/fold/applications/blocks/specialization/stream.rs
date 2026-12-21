@@ -45,6 +45,9 @@ fn set() -> Result<[Checked<'static>; 4], &'static str> {
 
 /// Compare only with this build's fixed inputs. Never jump into the image.
 fn local(r: Request<'_>) -> Option<u64> {
+    if r.profile != splendida::fold::Profile::Ef01 {
+        return None;
+    }
     let n = u32::try_from(r.input.len()).ok()?;
     let p = r.input.as_ptr();
     let s = r.seed;
