@@ -9,75 +9,63 @@ use splendida::fold::{self, stream::Request, Abi, Checked, Profile};
 )))]
 compile_error!("the linked example requires x86-64 Linux or Windows");
 
-const SLOT: usize = 240;
-const PAD: u8 = 0xcc;
+include!("slots.rs");
 
-// The largest supported ER01 image fits in 30 quadwords. Unused bytes are
-// trap padding outside of the function. The decoded image must end at RET.
-const fn chunk(image: &[u8], i: usize) -> i64 {
-    assert!(image.len() <= fold::MAX_REGISTER_IMAGE && fold::MAX_REGISTER_IMAGE <= SLOT);
-    let mut a = [PAD; 8];
-    let mut j = 0;
-    while j < 8 {
-        let k = i * 8 + j;
-        if k < image.len() {
-            a[j] = image[k];
-        }
-        j += 1;
-    }
-    i64::from_le_bytes(a)
-}
-macro_rules! slot {
-    ($entry:ident,$alias:ident,$abi:literal,$image:ident, $($n:literal),+) => {
-        #[cfg(target_os="linux")]
-        core::arch::global_asm!(concat!(".hidden ",stringify!($entry)), concat!(".hidden ",stringify!($alias)));
-        core::arch::global_asm!(
-            ".text", ".p2align 5",
-            concat!(".global ",stringify!($entry)),concat!(".global ",stringify!($alias)),
-            concat!(stringify!($entry),":"),concat!(stringify!($alias),":"),
-            $(concat!(".quad {",stringify!($n),"}"),)+
-            $(const chunk($image,$n)),+
-        );
-        const _:()=assert!([$($n),+].len()*8==SLOT);
-        unsafe extern $abi {
-            fn $entry(p:*const u8,n:u32,seed:u8)->u64;
-            static $alias:[u8;SLOT];
-        }
-    };
-}
-macro_rules! leaf {
-    ($f:ident,$label:ident,$abi:literal,$blob:ident) => {
-        slot!(
-            $f, $label, $abi, $blob, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
-            18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
-        );
-    };
-}
 const SYS: &[u8] = include_bytes!("sysv.bin");
 const WIN: &[u8] = include_bytes!("windows.bin");
 leaf!(emperor_frame_system, FRAME_SYSTEM, "sysv64", SYS);
 leaf!(emperor_frame_windows, FRAME_WINDOWS, "win64", WIN);
 
-pub struct Entry(Checked<'static>);
+const DETAIL_SYS: &[u8] = include_bytes!("detail/sysv.bin");
+const DETAIL_WIN: &[u8] = include_bytes!("detail/windows.bin");
+leaf!(emperor_detail_system, DETAIL_SYSTEM, "sysv64", DETAIL_SYS);
+leaf!(emperor_detail_windows, DETAIL_WINDOWS, "win64", DETAIL_WIN);
+
+#[derive(Clone, Copy)]
+pub enum Layout {
+    Compact,
+    Detailed,
+}
+pub struct Entry(Checked<'static>, Layout);
 impl Entry {
     pub fn check(abi: Abi) -> Option<Self> {
+        Self::bind(abi, Layout::Compact)
+    }
+    pub fn detail(abi: Abi) -> Option<Self> {
+        Self::bind(abi, Layout::Detailed)
+    }
+    fn bind(abi: Abi, kind: Layout) -> Option<Self> {
         // SAFETY: each alias is an immutable static array of exactly SLOT
         // bytes in readable text, at the corresponding static entry.
         let (target, source, proposal, ptr, text): (_, _, &[u8], _, _) = unsafe {
-            match abi {
-                Abi::SystemV => (
+            match (abi, kind) {
+                (Abi::SystemV, Layout::Compact) => (
                     emperor_fold::Abi::SystemV,
                     SYS,
                     include_bytes!("sysv.sf01"),
                     emperor_frame_system as *const (),
                     &FRAME_SYSTEM,
                 ),
-                Abi::Windows => (
+                (Abi::Windows, Layout::Compact) => (
                     emperor_fold::Abi::Windows,
                     WIN,
                     include_bytes!("windows.sf01"),
                     emperor_frame_windows as *const (),
                     &FRAME_WINDOWS,
+                ),
+                (Abi::Windows, Layout::Detailed) => (
+                    emperor_fold::Abi::Windows,
+                    DETAIL_WIN,
+                    include_bytes!("detail/windows.sf01"),
+                    emperor_detail_windows as *const (),
+                    &DETAIL_WINDOWS,
+                ),
+                (Abi::SystemV, Layout::Detailed) => (
+                    emperor_fold::Abi::SystemV,
+                    DETAIL_SYS,
+                    include_bytes!("detail/sysv.sf01"),
+                    emperor_detail_system as *const (),
+                    &DETAIL_SYSTEM,
                 ),
             }
         };
@@ -93,11 +81,14 @@ impl Entry {
             Profile::Er01,
             abi,
             image,
-            include_bytes!("spans.ft01"),
+            match kind {
+                Layout::Compact => include_bytes!("spans.ft01"),
+                Layout::Detailed => include_bytes!("detail/spans.ft01"),
+            },
             proposal,
         )
         .ok()?;
-        Some(Self(proof))
+        Some(Self(proof, kind))
     }
     pub fn proof(&self) -> &Checked<'static> {
         &self.0
@@ -118,9 +109,11 @@ impl Entry {
         // live slice once, retains no reference and uses the declared ABI.
         let p = data.as_ptr();
         Some(unsafe {
-            match self.0.abi() {
-                Abi::SystemV => emperor_frame_system(p, n, seed),
-                Abi::Windows => emperor_frame_windows(p, n, seed),
+            match (self.0.abi(), self.1) {
+                (Abi::SystemV, Layout::Compact) => emperor_frame_system(p, n, seed),
+                (Abi::Windows, Layout::Compact) => emperor_frame_windows(p, n, seed),
+                (Abi::SystemV, Layout::Detailed) => emperor_detail_system(p, n, seed),
+                (Abi::Windows, Layout::Detailed) => emperor_detail_windows(p, n, seed),
             }
         })
     }

@@ -4,9 +4,11 @@ The [reader](frames.rs) accepts a raw file on standard input. It prints the numb
 
 [System V bytes](sysv.bin) · [Windows bytes](windows.bin) · [Policy](spans.ft01) · [Lower bound](spans.sl01) · [System V state map](sysv.sf01) · [Windows state map](windows.sf01)
 
+[Live diagnostics](detail/README.md) · [State and time comparison](detail/MEASUREMENTS.md) · [Instruction schedules](detail/SCHEDULES.md)
+
 ## Try the reader
 
-Use a trusted checkout and Rust on x86-64 Linux or Windows. These POSIX shell commands start in this directory. Set `S` to an absolute path to [Splendida 53f9a64](https://github.com/KirtusJ/Splendida/tree/53f9a640aa484ef161ac4a8f54418ee59be2bd36). Use byte-preserving pipes for files. No external Rust crates or Python are required to run the reader.
+Use a trusted checkout and Rust on x86-64 Linux or Windows. These POSIX shell commands start in this directory. Set `S` to an absolute path to [Splendida e782c89](https://github.com/KirtusJ/Splendida/tree/e782c89492735922128bf41ee9c77c48a781b680). Use byte-preserving pipes for files. No external Rust crates or Python are required to run the reader.
 
 ```sh
 set -eu
@@ -23,9 +25,10 @@ reader --test -o "$out/tests"
 "$out/tests" --nocapture
 printf '~123}}~' | "$out/count"       # 1
 printf '~1234}~' | "$out/count"       # 0
+printf '~1234}x~' | "$out/count" --detail-at 6
 ```
 
-The [binding](linked.rs) embeds the reviewed binary source files in executable text through Rust [constant assembly operands](https://doc.rust-lang.org/reference/inline-assembly.html). It checks address, content and trailing trap padding, runs the static type checker, and then checks the semantic certificate against the linked bytes. Each call uses a live immutable slice and a represented state. The driver replays the abstract transitions before committing each result. Its speed includes this extra work. Use only the two reviewed programs and a trusted toolchain with readable, immutable executable text. Do not replace them with untrusted code.
+The [binding](linked.rs) embeds the reviewed binary source files in executable text through Rust [constant assembly operands](https://doc.rust-lang.org/reference/inline-assembly.html). It checks address, content and trailing trap padding, runs the static type checker, and then checks the semantic certificate against the linked bytes. Each call uses a live immutable slice and a represented state. The driver replays the abstract transitions before committing each result. Its speed includes this extra work. Use only the reviewed programs and a trusted toolchain with readable, immutable executable text. Do not replace them with untrusted code.
 
 ## Why ten states
 
@@ -55,21 +58,21 @@ Read only the low 32 length bits and low eight seed bits. Consult the [System V 
 b="$S/target/release"
 replay() {
   python3 -IBSO replay.py ../../target/release/emperor-fold "$b/splendida-fold" \
-    "$b/splendida-states" "$out/count" "$@"
+    "$b/splendida-states" "$out/count" --cascade "$b/splendida-cascade" "$@"
 }
 replay
 # Optional literal model proofs with the pinned Lean toolchain
-(cd "$S/proof/lean" && lake build Splendida.RegisterProof Splendida.StateEvidence)
+(cd "$S/proof/lean" && lake build Splendida.RegisterProof Splendida.StateEvidence Splendida.RowSession)
 replay --lean "$S/proof/lean"
 ```
 
 The [process test](replay.py) compares entire replies, reconstructs state certificates and rejects a changed successor. In that example the static types and **all immediate output bits** still agree. The original stays unsynchronized on `12345~` and reports zero. The altered low nibble changes the successor from U on the first byte, leading to one report. Only the model reads the altered bytes.
 
 * The [native tests](tests.rs) checked both ABIs, every state and byte, empty calls, refusal of unrepresented states, injected callback failures, 265,720 words through length eleven over the three byte classes and 3,055,786 splits. A second algorithm first separates spans at flags, then consumes escape pairs.
-* Optional `python3 -B processor.py` with Capstone 5.0.9 and Unicorn 2.1.4 reuses the [register emulator](../utf8/processor.py) on just the pinned binaries. The reference run checked 5,240 calls per ABI with variable upper bits, flags and input placement. It checked reads, preserved registers, result and return. This is sampled emulator evidence.
-* The standalone proofs checked ten rows for each ABI and the ten-state bound. The optional [Lean replay](https://github.com/KirtusJ/Splendida/blob/53f9a640aa484ef161ac4a8f54418ee59be2bd36/docs/register.md) checked literal decoded-model claims for both images and the independent state bound. Neither route proves the Rust compiler, packet convention, whole x86 implementation or linker.
+* Optional `python3 -B processor.py` with Capstone 5.0.9 and Unicorn 2.1.4 reuses the [register emulator](../utf8/processor.py) on just the pinned binaries. The reference run checked 5,240 calls per ABI on the compact code plus 6,288 per ABI on each of five detailed variants, 73,360 in total with variable upper bits, flags and input placement. It checked reads, preserved registers, result and return. This is sampled emulator evidence.
+* The standalone proofs checked ten rows for each ABI and the ten-state bound. The optional [Lean replay](https://github.com/KirtusJ/Splendida/blob/e782c89492735922128bf41ee9c77c48a781b680/docs/register.md) checked literal decoded-model claims for both images and the independent state bound. Neither route proves the Rust compiler, packet convention, whole x86 implementation or linker.
 
-## Transfer cost
+## Initial implementation cost
 
 The instruction grammar, checker, representation proof, state bound rules, receipts and resource limits are unchanged. New work included the binary bodies, policy, binding, reader and tests. Body sizes including the frame are 166 bytes on Windows and 168 on System V. The policy occupies 110 bytes, each representation 16 and the lower-bound certificate 95.
 

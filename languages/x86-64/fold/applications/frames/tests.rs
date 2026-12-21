@@ -1,12 +1,12 @@
 use super::*;
 use splendida::fold::{self, stream::Failure, Profile, Table};
 const TABLE: &[u8] = include_bytes!("spans.ft01");
-const FLAG: u8 = 126;
-const ESC: u8 = 125;
+pub(super) const FLAG: u8 = 126;
+pub(super) const ESC: u8 = 125;
 
 // A batch oracle. Delimit first, then consume escapes in each interior
 // segment. Discard exactly the incomplete part after the last flag.
-fn batch(raw: &[u8]) -> usize {
+pub(super) fn batch(raw: &[u8]) -> usize {
     let mut spans = raw.split(|&x| x == FLAG);
     spans.next();
     spans.next_back();
@@ -24,7 +24,7 @@ fn batch(raw: &[u8]) -> usize {
         })
         .count()
 }
-fn entries() -> [Entry; 2] {
+pub(super) fn entries() -> [Entry; 2] {
     [Abi::Windows, Abi::SystemV].map(|a| Entry::check(a).unwrap())
 }
 

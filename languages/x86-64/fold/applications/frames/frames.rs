@@ -1,5 +1,6 @@
 //! Count candidate spans on raw standard input. No checksum or payload processing.
 mod linked;
+mod migration;
 use linked::Entry;
 use splendida::fold::{stream::Stream, Abi};
 use std::io::{self, Read, Write};
@@ -31,11 +32,29 @@ fn count(mut source: impl Read, mut dest: impl Write) -> io::Result<()> {
 
 #[cfg(not(test))]
 fn main() -> io::Result<()> {
-    if std::env::args_os().len() != 1 {
-        return Err(io::Error::other("expected binary standard input"));
+    let mut args = std::env::args_os().skip(1);
+    let Some(mode) = args.next() else {
+        return count(io::stdin().lock(), io::stdout().lock());
+    };
+    let pos = args.next().and_then(|x| {
+        x.to_str()
+            .filter(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|n| n.parse::<u64>().ok())
+    });
+    if let Some(at) = pos.filter(|_| mode == "--detail-at" && args.next().is_none()) {
+        let abi = if cfg!(windows) {
+            Abi::Windows
+        } else {
+            Abi::SystemV
+        };
+        return migration::describe(io::stdin().lock(), io::stdout().lock(), at, abi);
     }
-    count(io::stdin().lock(), io::stdout().lock())
+    Err(io::Error::other(
+        "usage: frames [--detail-at BYTE_OFFSET] < INPUT",
+    ))
 }
 
+#[cfg(test)]
+mod switch_tests;
 #[cfg(test)]
 mod tests;

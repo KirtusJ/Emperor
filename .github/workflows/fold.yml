@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 53f9a640aa484ef161ac4a8f54418ee59be2bd36
+          ref: e782c89492735922128bf41ee9c77c48a781b680
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -58,7 +58,7 @@ jobs:
           "$out/compare$suf"
           python -IBSO analyze.py
           cd "$GITHUB_WORKSPACE/support"
-          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states --bin splendida-grouped
+          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states --bin splendida-grouped --bin splendida-cascade
           cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
           python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"
           cd ../mbox
@@ -73,8 +73,11 @@ jobs:
           cd ../frames
           counter --test frames.rs -o "$out/frame-tests$suf"
           counter frames.rs -o "$out/frame-count$suf"
+          counter compare.rs -o "$out/frame-compare$suf"
+          python -IBSO report.py detail/placement.csv
+          python -IBSO report.py --followup detail/schedules.csv
           "$out/frame-tests$suf" --nocapture
-          python -IBSO replay.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/frame-count$suf"
+          python -IBSO replay.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/frame-count$suf" --cascade "$GITHUB_WORKSPACE/support/target/release/splendida-cascade$suf"
           cd ../../packed
           packed="$GITHUB_WORKSPACE/support/target/release/splendida-packed$suf"
           counter --test binding.rs -o "$out/binding-test$suf"
