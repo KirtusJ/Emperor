@@ -114,6 +114,13 @@ fn main() {
     assert_eq!(Layout::new(4096).unwrap().limit(), 0);
     numerical(layout);
     let verified = layout.inspect(Some(&AT_MOST)).unwrap();
+    println!(
+        "representation bytes: Layout {}, Reviewed {}, Proof {}, source {}",
+        std::mem::size_of_val(&layout),
+        std::mem::size_of_val(&verified),
+        std::mem::size_of_val(verified.proof()),
+        verified.proof().source().len()
+    );
     let before: Vec<u8> = (0..SIZE + 1).map(pattern).collect();
     // Every byte in the normal payload differs from the old slot.
     let data: Vec<u8> = (0..65536).map(|i| !pattern(i + 32)).collect();

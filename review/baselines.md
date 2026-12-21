@@ -30,4 +30,8 @@ The outstanding distinctions are concrete. A reproducible [Python installation](
 
 **Language and proof.** The [first language](../languages/x86-64/README.md) now lives here. The [import](https://github.com/KirtusJ/Emperor/commit/0705eb5936472621e9ef10c8ec82f62cc390badb) retained all eight original file objects. Continue changes in this repository. The initial standalone proof assistant and optional Lean replay live in [Splendida](https://github.com/KirtusJ/Splendida). Keep new architecture rules separate from the meaning of SP01.
 
+**Finite control.** [The monitor analysis](../os/invariant/README.md) inferred a bound for the existing bytes. The 16-byte result includes interrupt entry. [Firmware samples](../os/invariant/Frames.md) reached below it. An accepted change can also leave 255 cells uncleared. Retain exact identity for the original sector and use the invariant as a diagnostic.
+
+**Application boundary.** [The record comparison](../examples/record/README.md) found no copy advantage from an additional correct predicate. Require artifact review only when the artifact itself matters. An accurate comparison cannot reconstruct the meaning of the number presented to it.
+
 **Remaining question.** Can the same workflow help an editor repair a consequential binary change more reliably than a conventional toolchain? Our byte counts, three proposals and one desktop exercise do not answer it. Keep the [proof boundary](proof.md) visible when assessing any new claim.

@@ -1,4 +1,4 @@
-name: Reproduce monitor bytes
+name: Monitor and receiver evidence
 on: [push, pull_request]
 permissions:
   contents: read
@@ -32,3 +32,10 @@ jobs:
           "$RUNNER_TEMP/audit" --survey
           "$RUNNER_TEMP/audit" --details > "$RUNNER_TEMP/states.txt"
           python3 -IBSO os/invariant/bind.py "$RUNNER_TEMP/states.txt"
+      - name: Compare receiver outcomes and check the measurement grid
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O -Dwarnings -Coverflow-checks=yes --extern "splendida=$RUNNER_TEMP/libsplendida.rlib" examples/record/check.rs -o "$RUNNER_TEMP/record"
+          "$RUNNER_TEMP/record"
+          rustc --edition=2021 -O -Dwarnings -Coverflow-checks=yes --extern "splendida=$RUNNER_TEMP/libsplendida.rlib" examples/record/measure.rs -o "$RUNNER_TEMP/measure"
+          python3 -IBSO examples/record/summarize.py examples/record/sample.tsv
