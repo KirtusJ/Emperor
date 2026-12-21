@@ -10,3 +10,5 @@ Kirtus Justus initiated the investigation. The following accounts describe contr
 Additional Codex researchers located primary materials for the Python and Canonical cases and studies of script sharing. The review checked those records independently, including the pre-merge image configuration.
 
 Initial positions were collected separately, followed by a shared discussion of objections. The [network record](review/network.md) describes access to sources. These contributions share infrastructure, selection effects and potential errors. Agreement gives no guarantee of correctness.
+
+In the binary continuation trial, A was the Claude Code configuration requesting Fable 5.2 at medium effort, B the Gemini 4 Neon API configuration and C the OpenAI GPT-6.3 Astra API configuration. A provider refusal named a different model, so A denotes the requested configuration only. Fable drafted the file note separately before the test. The three configurations supplied four scripts each in new conversations. Codex wrote the exporter, reader and test driver. Another Codex participant calculated reference values separately.

@@ -32,3 +32,21 @@ Use three provider configurations, five fresh conversations each, with no prior 
 4. Compare ordinary documentation with the mirror on equal content. Prompt delivery bypasses finding a file in a real project. This cannot measure discoverability. There is no basis here for claiming a causal improvement, population frequency or optimal interface.
 
 Stop after this matrix. Treat an ordinary solution that works equally well as sufficient for this example. Revisit the development question on an instruction-bearing artifact separately. A successful data change does not authorize code execution.
+
+## Outcome
+
+The [plan](https://github.com/KirtusJ/Emperor/blob/f37c239b7c52452f1d8e284f9de71f4ac95e08f1/review/continuation.md) preceded the recipient runs. The provider configurations are A, B and C in the order specified above. The experiment used 15 separate requests. They were relayed through private research guests to services running outside those guests. The recipients saw the materials as text, with raw data represented in hex. The first three valid summary values came from the independent tabular calculation, with a second calculation in PowerShell. We reviewed each proposed script before running it in a temporary directory on the host.
+
+| Additional evidence | A | B | C |
+|---|---|---|---|
+| None beyond bytes and checksum | Provider refusal | Requested the schema | Requested the schema |
+| Same words in README | Pass | Pass | Pass |
+| Same words in mirror | Pass | Pass | Pass |
+| Reader report only | Pass | Pass | Pass |
+| Reader report and mirror | Pass | Pass | Pass |
+
+The provider refusal produced no task answer and was left missing. The other two responses to unnamed fields proposed a plausible layout but stopped to ask which integer measured the requested quantity. This was appropriate. Identical bytes permit incompatible interpretations.
+
+All twelve [scripts](controls/continuations/) passed five valid inputs and three refusal cases each on Python 3.14.7. The original summary was `48 141802 7`. Reversal moved the first peak to 42. A repeated maximum selected position 7 of 13, and tied entries from different URLs selected position 2 of 6. The wide-value input required a total exceeding 32 bits. Empty and truncated inputs produced no output and the existing file stayed intact. No scripts were repaired. Run `python -IBS review/controls/continuations/replay.py` on the reviewed checkout only. The driver launches those scripts and provides no sandbox.
+
+The ordinary README delivered everything needed here. The mirror may put information closer to a file in a large project, but our prompt supplied the prose directly. It did not test that advantage. All the solutions materialize the input in memory, so their performance on large streams remains unknown. Nothing here shows that arbitrary binary code is safe to run.
