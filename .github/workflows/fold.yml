@@ -1,0 +1,28 @@
+name: Typed x86-64 byte traversal
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  fold:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check types and call the fixed counter
+        shell: bash
+        working-directory: languages/x86-64/fold
+        run: |
+          set -euo pipefail
+          suf=
+          if [[ "$RUNNER_OS" == Windows ]]; then suf=.exe; fi
+          cargo test --offline --locked
+          cargo build --release --offline --locked
+          rustc --edition=2021 -Dwarnings -O -C overflow-checks=yes --test desktop/lines.rs -o "target/test-lines$suf"
+          "target/test-lines$suf"
+          rustc --edition=2021 -Dwarnings -O -C overflow-checks=yes desktop/lines.rs -o "target/lines$suf"
+          python -IBSO tests/commands.py "target/release/emperor-fold$suf" "target/lines$suf"

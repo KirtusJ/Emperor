@@ -7,3 +7,4 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 /out-monitor/
+/languages/x86-64/fold/target/

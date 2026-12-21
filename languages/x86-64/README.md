@@ -2,7 +2,7 @@
 
 This first binary assembly profile accepts a **complete native instruction stream as source**. An editor supplies bytes directly. There is no textual program, intermediate bytecode, translation or runtime interpreter between that buffer and the bytes under review. The example is a raw function body. It is not an executable file.
 
-[Binary example](borrow.bin) · [Desktop binding](../../bindings/rust/README.md) · [Splendida](https://github.com/KirtusJ/Splendida) · [Checks](check.rs) · [Arithmetic](Threshold.lean)
+[Typed byte-slice traversal](fold/README.md) · [Binary example](borrow.bin) · [Desktop binding](../../bindings/rust/README.md) · [Splendida](https://github.com/KirtusJ/Splendida) · [Checks](check.rs) · [Arithmetic](Threshold.lean)
 
 ## SP01 contract
 
