@@ -2,7 +2,8 @@
 name = "emperor-fold"
 version = "0.1.0"
 edition = "2021"
-description = "Static receiver for EF01 x86-64 byte-slice programs"
+default-run = "emperor-fold"
+description = "Static receiver for Emperor x86-64 byte-slice programs"
 license = "MIT"
 repository = "https://github.com/KirtusJ/Emperor"
 publish = false

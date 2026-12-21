@@ -34,6 +34,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Choose an argument register and check a compiler's output | [Unsigned predicates, compiler coverage and least witnesses](languages/x86-64/two-abi/census/README.md) |
 | Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
+| Use an immutable lookup table with a fixed native loop | [Packed layout, proof and desktop reader](languages/x86-64/fold/packed/README.md) |
 | Track partial input across read boundaries | [Four-state application, verification costs and timings](languages/x86-64/fold/applications/blocks/RESULTS.md) |
 | Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
 | Separate a length proof from a safe copy | [Diagnostic record and measured costs](examples/record/README.md) |
@@ -45,7 +46,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 
 ## Scope of the alpha
 
-The x86-64 language currently has two narrow families. [Unsigned comparisons](languages/x86-64/two-abi/README.md) have fixed register and result types. [Byte traversals](languages/x86-64/fold/README.md) use a fixed read-only loop and a typed body. A register can be unavailable, a byte or a bit. A count can increase by one bit per iteration. The checker rejects uninitialized scratch reads and unbounded increments. A well-typed function can still count the wrong thing.
+The x86-64 language currently has two narrow families. [Unsigned comparisons](languages/x86-64/two-abi/README.md) have fixed register and result types. [Byte traversals](languages/x86-64/fold/README.md) use a fixed read-only loop and a typed body. A register can be unavailable, a byte or a bit. A count can increase by one bit per iteration. The checker rejects uninitialized scratch reads and unbounded increments. The optional [packed layouts](languages/x86-64/fold/packed/README.md) restrict state to three bits and permit one additional read from a separate table per input byte. A well-typed function can still count the wrong thing.
 
 The protocol also supports ordinary binary data and a receiver's own exact references. Files may have optional external commentary. Comments never decide acceptance. The separate 16-bit boot experiment has its own receiver and does not extend the x86-64 language.
 

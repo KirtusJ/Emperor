@@ -1,4 +1,4 @@
-//! Static receiver for EF01 and the opt-in [register] profile.
+//! Static receiver for EF01 and the opt-in [register] and [packed] profiles.
 //! Input bytes are always data.
 //!
 //! A typed program borrows the exact image. The chosen ABI is a receiver
@@ -8,6 +8,7 @@
 
 mod body;
 mod envelope;
+pub mod packed;
 pub mod register;
 
 use body::{decode, execute, transfer, Op};
