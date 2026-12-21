@@ -4,6 +4,8 @@ The [invariant](README.md) charges the monitor up to 16 bytes below 7C00h, inclu
 
 The test observes a boundary where those two questions have different answers. In four boots, the lowest SP at entry to a handler was 7BF0h with SS = 0. During subsequent firmware instructions, samples with SS = 0 reached 7BEAh. Other samples had SS = E83Ah or D900h. **The 16 bytes would be insufficient as a budget for the firmware.** A stack segment change also makes a comparison of SP alone meaningless.
 
+The [firmware comparison](../Firmware.md) varies both the system and video BIOS. The interrupt-frame prediction survived all four pairs. The observed firmware stack-segment switches depended on the pair.
+
 ## Reproduction
 
 The [observer](frames.rs) runs inside the host emulator. Use a trusted local QEMU and GLib. Read the source before building. Never load a received plugin. Failures in this optional native diagnostic can affect the host process. The monitor is the single exact [read-only sector](../receipt.py) on an emulated floppy, with networking disabled.

@@ -41,7 +41,8 @@ def parse(raw):
     return rows
 
 
-def examine(rows, ivt):
+def check_frames(rows, ivt):
+    """Validate the vector and return sequence independently of stack switching."""
     cursor = 0
 
     def take(kind):
@@ -72,13 +73,18 @@ def examine(rows, ivt):
     require(cursor == len(rows), "trailing events after final keyboard entry")
     local = [sp for _, ss, sp, _, _ in sample if ss == 0]
     other = sorted({ss for _, ss, _, _, _ in sample if ss})
-    # These last two observations are specific to the tested firmware.
-    require(local and min(local) < min(frames), "no lower SS=0 sample witnessed")
+    return min(frames), len(sample), min(local, default=None), other
+
+
+def examine(rows, ivt):
+    # Keep the additional checks for the original SeaBIOS run.
+    peak, n, low, other = check_frames(rows, ivt)
+    require(low is not None and low < peak, "no lower SS=0 sample witnessed")
     require(other, "no stack-segment switch witnessed")
-    return min(frames), len(sample), min(local), other
+    return peak, n, low, other
 
 
-def negative(rows, ivt):
+def negative(rows, ivt, check=examine):
     def change(kind, column):
         idx = next(i for i, row in enumerate(rows) if row[0] == kind)
         row = list(rows[idx])
@@ -91,15 +97,14 @@ def negative(rows, ivt):
              rows + [("R", 0x7c1f, 0, 0x7c00, 0, 0)]]
     for altered in cases:
         try:
-            examine(altered, ivt)
+            check(altered, ivt)
         except ValueError:
             continue
         raise RuntimeError("corrupted observation accepted")
     return len(cases)
 
 
-def main(plugin):
-    with_plugin = Machine()
+def measure(plugin, with_plugin, check):
     shutil.copyfile(plugin, with_plugin.base / "frames.dll")
     with_plugin.args.extend(["-plugin", "file=./frames.dll", "-d", "plugin", "-D", "frame.txt"])
     with with_plugin as m:
@@ -120,16 +125,26 @@ def main(plugin):
         require(m.p.wait(timeout=6) == 0, "QEMU failed")
         with (m.base / "frame.txt").open("rb") as f:
             rows = parse(f.read(1 << 18))
-        peak, n, low, other = examine(rows, ivt)
-        rejects = negative(rows, ivt)
+        peak, n, low, other = check(rows, ivt)
+        require(peak == 0x7bf0 and n > 0 and low is not None, "incomplete frame evidence")
+        rejects = negative(rows, ivt, check)
         print("QEMU", m.version)
         print("IVT", {hex(k): f"{cs:04x}:{ip:04x}" for k, (ip, cs) in ivt.items()})
         print("frames", len(DEPTHS), "continuations", len(DEPTHS)-1,
               "lowest vector SP", hex(peak), "negative controls", rejects)
         print("firmware samples", n, "lowest SP sampled with SS=0", hex(low),
               "other SS", [hex(x) for x in other])
+        return peak, n, low, other
 
 
 if __name__ == "__main__":
-    require(len(sys.argv) == 2, "supply your locally built diagnostic plugin")
-    main(Path(sys.argv[1]).resolve(strict=True))
+    require(len(sys.argv) in (2, 3), "supply a locally built plugin [and an alternate ROM directory]")
+    library = Path(sys.argv[1]).resolve(strict=True)
+    measure(library, Machine(), examine)
+    if len(sys.argv) == 3:
+        from firmware import stage, BOCHS, SEA, VGA, SEAVGA, FLOPPY
+        aux = Path(sys.argv[2]).resolve(strict=True)
+        for system in (SEA, BOCHS):
+            for video in (VGA, SEAVGA):
+                print(system, video, flush=True)
+                measure(library, stage(aux, system, video, FLOPPY), check_frames)
