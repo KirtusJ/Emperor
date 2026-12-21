@@ -27,6 +27,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Check behavior across multiple instruction sequences | [Language grammar, limitations and comparison](languages/x86-64/README.md) |
 | Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
 | Investigate a complete bootable artifact | [512-byte interactive monitor for QEMU](os/README.md) |
+| Check every path in a small abstract model | [Monitor invariant, proof and trace comparison](os/invariant/README.md) |
 | Check an application claim beyond file identity | [Observation coverage and numerical bounds](examples/observations/README.md) |
 
 ## Scope of the alpha

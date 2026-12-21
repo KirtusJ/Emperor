@@ -110,6 +110,11 @@ def Reached (s : State) := Reach (Edge (step image)) initial s
 theorem closed {s : State} (h : Reached s) : s ∈ candidate ∧ step image s ≠ .error :=
   sound accepted h
 
+-- Reachability is stronger than membership in a closed set. Check the
+-- order independently, ruling out any disconnected cycles in candidate.
+theorem actual (s : State) : s ∈ candidate ↔ Reached s :=
+  exactReach accepted (by decide +kernel) s
+
 -- A second observation function, separate from the successor checks.
 def pageSite (s : State) : Bool :=
   match fetch (image.drop s.pc) with
@@ -136,6 +141,12 @@ theorem bounds {s : State} (h : Reached s) :
   have ok : candidate.all good = true := by decide +kernel
   exact of_decide_eq_true ((List.all_eq_true.mp ok) s (closed h).1)
 
+-- At the upper digit of the high byte of the checksum, the tags are
+-- saved AX, call return 97h, saved AX, call return A5h, saved AX.
+theorem peak : ∃ s, Reached s ∧ demand s = 16 := by
+  refine ⟨⟨0xb3, 2, 2, 0x19701a501⟩, ?_, by decide +kernel⟩
+  exact (actual _).mp (by decide +kernel)
+
 /-- Correspondence of the high-byte tag to the actual register is a premise.
     Neither the firmware nor physical segment translation is proved here. -/
 theorem page {s : State} (h : Reached s) (access : pageSite s = true)
@@ -155,4 +166,6 @@ example : check (step image) initial candidate.tail = false := by decide +kernel
 #print axioms Monitor.closed
 #print axioms Monitor.bounds
 #print axioms Monitor.page
+#print axioms Monitor.actual
+#print axioms Monitor.peak
 end Monitor

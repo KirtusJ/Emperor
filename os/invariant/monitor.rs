@@ -250,9 +250,11 @@ impl Program {
                     Video if s.ah == Ah::Video && s.bx == Bx::Console => {}
                     _ => return Err(Fault::Service),
                 }
-                // The live stack has at most 5 words. The 16-bit software
-                // interrupt frame uses 3 more, then the service must restore
-                // SS:SP, CS:IP, DS and all previously live words.
+                // Five live words at most, plus the three-word INT frame.
+                // This excludes additional firmware and interrupt stack use.
+                // If execution resumes we require the expected CS:IP and
+                // restoration of SS:SP, DS, code and all live stack words.
+                // Data integrity and output require additional assumptions.
                 s.bx = Bx::Unknown;
                 s.ah = Ah::Unknown;
             }

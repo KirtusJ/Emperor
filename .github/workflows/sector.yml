@@ -11,3 +11,24 @@ jobs:
         with:
           persist-credentials: false
       - run: sh os/regenerate.sh
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KirtusJ/Splendida
+          ref: 54c97ec61a857ef7690fcfcaf8b48d64bbbb2385
+          persist-credentials: false
+          path: peer
+      - name: Check the monitor model and literal evidence
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O -Dwarnings -Coverflow-checks=yes --crate-name splendida --crate-type rlib peer/src/lib.rs -o "$RUNNER_TEMP/libsplendida.rlib"
+          rustc --edition=2021 -O -Dwarnings -Coverflow-checks=yes --extern "splendida=$RUNNER_TEMP/libsplendida.rlib" os/invariant/audit.rs -o "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit" --survey
+          "$RUNNER_TEMP/audit" --details > "$RUNNER_TEMP/states.txt"
+          python3 -IBSO os/invariant/bind.py "$RUNNER_TEMP/states.txt"

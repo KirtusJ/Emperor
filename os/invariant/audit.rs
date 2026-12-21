@@ -130,6 +130,12 @@ fn original(details: bool) {
         states.len()
     );
     println!("maximum words including interrupt frame {deepest}, return offsets {returns:02x?}");
+    println!(
+        "bytes: partition {}, scratch {}, used states {}",
+        std::mem::size_of::<Program>(),
+        std::mem::size_of::<[State; LIMIT]>(),
+        std::mem::size_of_val(states)
+    );
     if details {
         for (pc, depths) in &visits {
             println!(
@@ -152,9 +158,24 @@ fn original(details: bool) {
     }
     println!("one-state omissions rejected {}", states.len());
     if details {
-        for s in states {
+        for (i, &s) in states.iter().enumerate() {
             let (ip, bx, ah, stack) = s.fields();
             println!("state {ip} {bx} {ah} {stack}");
+            let edge = |to: State| {
+                let j = states
+                    .iter()
+                    .position(|t| *t == to)
+                    .expect("missing successor");
+                println!("edge {i} {j}");
+            };
+            match p.step(s).unwrap() {
+                Next::One(a) => edge(a),
+                Next::Both(a, b) => {
+                    edge(a);
+                    edge(b);
+                }
+                Next::Stop => panic!("unexpected termination"),
+            }
         }
     }
 }

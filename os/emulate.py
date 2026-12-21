@@ -1,6 +1,6 @@
 """Instruction emulation with explicit firmware stubs. No BIOS in this test."""
 import random
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_MEM_WRITE
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_MEM_WRITE, UC_HOOK_CODE
 from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_CS,
     UC_X86_REG_DI, UC_X86_REG_DS, UC_X86_REG_DX, UC_X86_REG_SI, UC_X86_REG_SP,
     UC_X86_REG_SS, UC_X86_REG_EFLAGS)
@@ -11,7 +11,7 @@ from receipt import require, sector
 BASE, PAGE = 0x7c00, 0x7e00
 
 
-def exercise(image, keys, cs=0):
+def exercise(image, keys, cs=0, observe=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_16)
     cpu.mem_map(0, 0x100000)
     cpu.mem_write(0, b"\xa5" * 65536)
@@ -67,6 +67,8 @@ def exercise(image, keys, cs=0):
         for r in (UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_DI, UC_X86_REG_SI):
             write(r, 0xdead)
 
+    if observe is not None:
+        cpu.hook_add(UC_HOOK_CODE, observe)
     cpu.hook_add(UC_HOOK_MEM_WRITE, memory)
     cpu.hook_add(UC_HOOK_INTR, service)
     cpu.emu_start(BASE, 0x10000, timeout=10_000_000,

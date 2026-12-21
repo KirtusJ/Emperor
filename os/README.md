@@ -1,6 +1,6 @@
 # Emperor · Pure Binary OS
 
-[**Boot sector · 512 bytes**](pbos.bin) · [Receiver plan](PLAN.md) · [Memory investigation](TRACE.md)
+[**Boot sector · 512 bytes**](pbos.bin) · [Receiver plan](PLAN.md) · [Memory investigation](TRACE.md) · [Control and stack bounds](invariant/README.md)
 
 This experimental system boots into a resident, interactive monitor. It lets you write and inspect 256 bytes and calculate their sum. The entire delivered file is **one raw sector**, including the boot signature. It contains no filesystem, loader for applications, networking, interpreter for user code or persistent storage. It is an experiment in binary authorship and checking on a virtual PC.
 
@@ -49,6 +49,8 @@ The author proposed a design and instruction choices. A separate receiver fixed 
 These checks provide no hardware, firmware or general security assurance. The monitor assumes that BIOS calls return normally and preserve DS, SS, SP, DX and pending return addresses. Firmware handlers may use the stack. The analysis assumes an intact interrupt table, reserved workspace, normal firmware operation and a stable local copy. The sampled tests do not cover every sequence, every handler or every executed instruction. The wrong-read and wrong-write tests change locally defined bytes **only** in a controlled instruction emulator. No rejected submission is booted.
 
 The emulator compares with a [second implementation](oracle.py) supplied from the key table alone. The [boot test](boot_test.py) uses the [first model](model.py). They share the same intended contract. Agreement does not check whether the contract itself is right.
+
+The [abstract model](invariant/README.md) separates address confinement from correct initialization. A byte change can leave 255 cells untouched while satisfying the bound. The [frame test](invariant/Frames.md) also shows why the processor's software interrupt frame cannot stand in for all firmware stack use.
 
 ## Repeat the tests
 
