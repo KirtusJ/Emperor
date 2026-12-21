@@ -39,6 +39,8 @@ jobs:
           clang --target=i386-unknown-linux-gnu -fintegrated-as -x assembler -c os/query/query.s -o "$RUNNER_TEMP/query.o"
           objcopy -O binary --only-section=.text "$RUNNER_TEMP/query.o" "$RUNNER_TEMP/query.bin"
           python3 -IBSO os/query/smoke.py "$RUNNER_TEMP/query" "$RUNNER_TEMP/query.bin"
+      - name: Replay the recorded clause and transcript comparison
+        run: python3 -IBSO os/query/reading/report.py
       - name: Compare receiver outcomes and check the measurement grid
         run: |
           set -euo pipefail

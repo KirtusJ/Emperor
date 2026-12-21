@@ -100,4 +100,6 @@ For the optional hardware emulation set `QEMU` and `QEMU_ROM` as in [the firmwar
 python3 -BO os/query/boot.py "$work/gate" path/to/other-roms
 ```
 
+The [reading study](reading/README.md) asks a separate question about this same sector. How well could a reader describe the program from a dump, a listing or a note? Twenty-nine of thirty responses reproduced a short output stream. Seven contradicted the stack calculation.
+
 These results support keeping file identity, the static property and the key contract separate. The next decision is whether to pay for another model rule. On these data we have no reason to expand this monitor's grammar again.
