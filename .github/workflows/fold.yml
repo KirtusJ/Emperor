@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: e782c89492735922128bf41ee9c77c48a781b680
+          ref: 61cbc40a006951976e05e22328abb57ac361688b
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -70,6 +70,13 @@ jobs:
             "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" prove er01 "$a" starts.ft01 "$a.bin" > "$out/mail-$a.sf01"
             cmp "$a.sf01" "$out/mail-$a.sf01"
           done
+          cd ../members
+          counter --test members.rs -o "$out/member-tests$suf"
+          counter members.rs -o "$out/members$suf"
+          counter study.rs -o "$out/member-study$suf"
+          "$out/member-tests$suf"
+          python -IBSO report.py
+          python -IBSO verify.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/members$suf"
           cd ../frames
           counter --test frames.rs -o "$out/frame-tests$suf"
           counter frames.rs -o "$out/frame-count$suf"
