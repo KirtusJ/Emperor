@@ -62,13 +62,25 @@ impl Tables {
     }
 }
 
+// All three private callers take chunks checked at the call boundary,
+// or single bytes during preflight. Each iteration adds at most one
+// to a local initially zero count. Even the last sum fits in u32.
+#[inline(always)]
+fn add_event(n: u32, bit: u32) -> u32 {
+    if cfg!(bounded) {
+        n.wrapping_add(bit)
+    } else {
+        n + bit
+    }
+}
+
 #[inline(never)]
 fn rust32(t: &[u32; 256], x: &[u8], seed: u8) -> u64 {
     let mut v = u32::from(seed);
     let mut n = 0u32;
     for &b in x {
         v = t[usize::from(b)].wrapping_shr(v.wrapping_mul(4));
-        n += (v >> 3) & 1;
+        n = add_event(n, (v >> 3) & 1);
     }
     u64::from(n) | (u64::from(v & 7) << 32)
 }
@@ -79,7 +91,7 @@ fn rust64(t: &[u64; 256], x: &[u8], seed: u8) -> u64 {
     let mut n = 0u32;
     for &b in x {
         v = t[usize::from(b)].wrapping_shr(v as u32);
-        n += ((v >> 6) & 1) as u32;
+        n = add_event(n, ((v >> 6) & 1) as u32);
     }
     u64::from(n) | (((v >> 3) & 7) << 32)
 }
@@ -90,7 +102,7 @@ fn unscaled(t: &[u64; 256], x: &[u8], seed: u8) -> u64 {
     let mut n = 0u32;
     for &b in x {
         v = t[usize::from(b)].wrapping_shr((v as u32).wrapping_mul(8));
-        n += ((v >> 6) & 1) as u32;
+        n = add_event(n, ((v >> 6) & 1) as u32);
     }
     u64::from(n) | ((v & 7) << 32)
 }

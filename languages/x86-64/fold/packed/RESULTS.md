@@ -2,6 +2,8 @@
 
 [Measurement plan fixed before timing](https://github.com/KirtusJ/Emperor/blob/4cd645afc04d458e7cfea985e692ae88737e07c2/languages/x86-64/fold/packed/MEASUREMENT.md) · [All timings](timings.csv) · [Ratios, wins and medians](ANALYSIS.md) · [Implementation](measure.rs)
 
+**The advantage disappears against the host-tuned safe Rust implementation with a bounded sum.** See the [stronger control](CONTROL.md#result) before using these results to select a path.
+
 For complete buffers, both layouts passed the original comparison against the matching safe Rust loop on this machine. For one-byte reads, neither won a single pair. A reader that already has valid text and needs only a bulk length has little reason to use this interface.
 
 ## Whole-buffer measurements
@@ -24,7 +26,7 @@ Rust's [lossy conversion](https://doc.rust-lang.org/std/string/struct.String.htm
 
 * With one byte per call, P64 took about 12 ns per byte against 3.5 ns for Rust 64. With 32-byte calls P64 won 1 of 80 pairs, P32 won 14 of 80. At 4,096 bytes the corresponding figures were 80 and 79. These sampled widths do not determine an exact crossover.
 * Building an accepted binding took about 31 µs per operation for either layout, including policy agreement. Generating data took about 3 µs separately. The hot measurements reuse the binding. One-off short jobs can cost more in setup than in the count. See the [complete setup table](ANALYSIS.md#setup).
-* Data sizes for P32 and P64 are 1,024 and 2,048 bytes. The matrix uses 4,096. The matching Windows leaf bodies occupy 65 and 62 bytes, with 199 for ER01. In the measured PE file the Rust 32, Rust 64, unscaled and matrix function extents from the unwind directory were 106, 105, 108 and 110 bytes. These sizes exclude callers, external panic paths and most validation. They cannot be added as though they were complete deployment sizes.
+* Data sizes for P32 and P64 are 1,024 and 2,048 bytes. The matrix uses 4,096. The matching Windows leaf bodies occupy 65 and 62 bytes, with 199 for ER01. In the measured PE file the Rust 32, Rust 64, unscaled and matrix function extents from the [Windows unwind directory](https://learn.microsoft.com/en-us/cpp/build/exception-handling-x64) were 106, 105, 108 and 110 bytes. These sizes exclude callers, external panic paths and most validation. They cannot be added as though they were complete deployment sizes.
 
 ## Evidence and alternative explanations
 

@@ -79,5 +79,7 @@ jobs:
           python -IBSO bridge.py "../target/release/emperor-packed$suf" "$packed" "$out/reader$suf"
           counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" measure.rs -o "$out/packed-times$suf"
           python -IBSO analyze.py
+          counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" --cfg bounded measure.rs -o "$out/bounded$suf"
           python -IBSO audit_data.py
+          python -IBSO controls.py
           python -IBSO whitespace/compare.py "../target/release/emperor-packed$suf" "$packed" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/reader$suf"
