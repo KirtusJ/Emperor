@@ -7,9 +7,9 @@ use std::process::ExitCode;
 fn run() -> io::Result<u8> {
     let mut args = std::env::args_os().skip(1);
     let task = match args.next().as_deref().and_then(|s| s.to_str()) {
-        Some("lines") => Task::Lines,
-        Some("gzip") => Task::Gzip,
-        Some("pixel") => Task::Pixel,
+        Some("lf-byte") => Task::Lines,
+        Some("gzip-magic-end") => Task::Gzip,
+        Some("qa-run") => Task::Pixel,
         _ => return Ok(3),
     };
     let verify = match args.next().as_deref().and_then(|s| s.to_str()) {
@@ -73,7 +73,7 @@ fn main() -> ExitCode {
     if code == 3 {
         let _ = writeln!(
             io::stderr(),
-            "usage: emperor-index lines|gzip|pixel index|verify < bytes"
+            "usage: emperor-index lf-byte|gzip-magic-end|qa-run index|verify < bytes"
         );
     }
     ExitCode::from(code)

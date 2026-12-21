@@ -13,6 +13,7 @@
 use crate::{Abi, Outcome, TooLong};
 
 pub const MAX_IMAGE: usize = 66;
+pub const MAX_FENCED: usize = MAX_IMAGE + 3;
 pub const MAX_DATA: usize = 2048;
 
 /// Receiver choice. Each row describes the eight possible states for one byte.
@@ -144,6 +145,46 @@ pub(super) fn data_shape(layout: Layout, data: &[u8]) -> Result<(), Fault> {
         }
     }
     Ok(())
+}
+
+/// The first input load and every loop continuation enter through LFENCE.
+/// The exact memory scheduling effects still depend on the host processor.
+pub fn check_fenced<'a>(
+    layout: Layout,
+    abi: Abi,
+    code: &'a [u8],
+    data: &'a [u8],
+) -> Result<Typed<'a>, Fault> {
+    let (entry, kernel) = match (abi, layout) {
+        (Abi::SystemV, Layout::P32) => (SYS, NIBBLES),
+        (Abi::SystemV, Layout::P64) => (SYS, OCTETS),
+        (Abi::Windows, Layout::P32) => (WIN, NIBBLES),
+        (Abi::Windows, Layout::P64) => (WIN, OCTETS),
+    };
+    if code.len() != entry.len() + kernel.len() + 3 + PACK.len() {
+        return Err(Fault::CodeLength);
+    }
+    let mut buf = [0u8; MAX_FENCED];
+    let end = kernel.len() + 3;
+    buf[..9].copy_from_slice(&kernel[..9]);
+    buf[9..12].copy_from_slice(&[0x0f, 0xae, 0xe8]);
+    buf[12..end].copy_from_slice(&kernel[9..]);
+    buf[5] += 3; // zero length skips the additional bytes
+    buf[end - 7] -= 3; // countdown returns to the fence
+    if let Some(i) = code
+        .iter()
+        .zip(entry.iter().chain(&buf[..end]).chain(PACK))
+        .position(|(a, b)| a != b)
+    {
+        return Err(Fault::CodeByte(i));
+    }
+    data_shape(layout, data)?;
+    Ok(Typed {
+        abi,
+        layout,
+        code,
+        data,
+    })
 }
 
 /// No interpretation of a policy here. A different P32 data bit can

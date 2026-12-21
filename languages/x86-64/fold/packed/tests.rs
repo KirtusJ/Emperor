@@ -41,11 +41,65 @@ fn reference(t: &Table<'_>, v: &mut Report, bytes: &[u8]) {
 }
 
 #[test]
+fn no_downgrade_or_skipped_load_fence() {
+    let policy = POLICIES[0];
+    for m in MODES {
+        let rows = material(m, policy);
+        let data = &rows.0[..m.bytes()];
+        let pl = if m == Layout::P32 {
+            claims::Layout::P32
+        } else {
+            claims::Layout::P64
+        };
+        for a in ABIS {
+            let pa = if a == Abi::Windows {
+                ProofAbi::Windows
+            } else {
+                ProofAbi::SystemV
+            };
+            let linked = linked::linked(m, a).unwrap();
+            let check = |b: &[u8]| {
+                let x = types::check_fenced(m, a, b, data);
+                let y = claims::check_fenced(pl, pa, policy, b, data);
+                assert!(x.is_err() && y.is_err());
+            };
+            assert!(types::check(m, a, linked, data).is_err());
+            assert!(claims::check(pl, pa, policy, linked, data).is_err());
+            check(original(m, a));
+            let mut bytes = [0; types::MAX_FENCED];
+            let image = &mut bytes[..linked.len()];
+            image.copy_from_slice(linked);
+            for i in 0..image.len() {
+                for b in 0..8 {
+                    image[i] ^= 1 << b;
+                    check(image);
+                    image[i] ^= 1 << b;
+                }
+            }
+            // Leave LFENCE in the file but retarget the loop past it.
+            let at = image.len() - 15;
+            image[at] += 3;
+            check(image);
+        }
+    }
+}
+
+#[test]
 fn linked_symbols_and_every_edge() {
     let mut calls = 0;
     for m in MODES {
         for a in ABIS {
-            assert_eq!(linked::linked(m, a).unwrap(), original(m, a));
+            let linked = linked::linked(m, a).unwrap();
+            let old = original(m, a);
+            assert_eq!(linked.len(), old.len() + 3);
+            let prefix = if a == Abi::Windows { 10 } else { 11 };
+            assert_eq!(&linked[prefix + 9..prefix + 12], &[15, 174, 232]);
+            let mut bytes = [0u8; types::MAX_FENCED];
+            bytes[..linked.len()].copy_from_slice(linked);
+            bytes.copy_within(prefix + 12..linked.len(), prefix + 9);
+            bytes[prefix + 5] -= 3;
+            bytes[old.len() - 15] += 3;
+            assert_eq!(&bytes[..old.len()], old);
             for policy in POLICIES {
                 let table = Table::parse(policy).unwrap();
                 let aligned = material(m, policy);

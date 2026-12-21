@@ -6,7 +6,7 @@ A query finds the byte responsible for one event in the receiver's policy. The o
 
 ## Example with a Git path list
 
-From the [parent directory](../README.md#try-a-count), follow the build instructions through the reader, using Splendida `53f9a640aa48` or a compatible checkout. This POSIX example uses the System V artifact. Choose the Windows artifact for a check on Windows and preserve all bytes when piping.
+From the [parent directory](../README.md#try-a-count), follow the build instructions through the reader, using Splendida `7ade03fe6372` or a compatible checkout. This POSIX example uses the System V artifact. Choose the Windows artifact for a check on Windows and preserve all bytes when piping.
 
 ```sh
 t=positions/terminators.ft01

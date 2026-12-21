@@ -262,5 +262,5 @@ fn binding_is_exact() {
         }
     }
     println!("fixed-source single-bit refusals per checker {flips}");
-    assert_eq!(flips, 6728);
+    assert_eq!(flips, 7304);
 }

@@ -11,6 +11,7 @@
 use crate::{packed, Abi};
 
 pub const MAX_IMAGE: usize = 228;
+pub const MAX_FENCED: usize = MAX_IMAGE + 6;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Block(u8);
@@ -30,7 +31,7 @@ impl Block {
 
 #[derive(Clone, Debug)]
 pub struct Program {
-    bytes: [u8; MAX_IMAGE],
+    bytes: [u8; MAX_FENCED],
     len: usize,
 }
 impl Program {
@@ -55,18 +56,31 @@ impl Program {
 /// RCX modulo 64 without a fresh mask. Arithmetic on displacements
 /// is bounded here by the largest permitted block, eight steps.
 pub fn encode(abi: Abi, block: Block) -> Program {
+    schedule(abi, block, false)
+}
+
+/// One LFENCE at each of the two loop targets. The k-way unrolled
+/// body has one dominating unsigned length guard for the entire block.
+pub fn encode_fenced(abi: Abi, block: Block) -> Program {
+    schedule(abi, block, true)
+}
+
+fn schedule(abi: Abi, block: Block, fence: bool) -> Program {
     let k = block.width();
+    let barrier: &[u8] = if fence { &[0x0f, 0xae, 0xe8] } else { &[] };
+    let extra = barrier.len() as u8;
     let mut p = Program {
-        bytes: [0; MAX_IMAGE],
+        bytes: [0; MAX_FENCED],
         len: 0,
     };
-    let back = i32::from(k) * 18 + 16;
+    let back = i32::from(k) * 18 + 16 + i32::from(extra);
     p.add(match abi {
         Abi::SystemV => packed::SYS,
         Abi::Windows => packed::WIN,
     });
     p.add(&[0x31, 0xc0, 0xc1, 0xe1, 3, 0x83, 0xfa, k, 0x0f, 0x82]);
     p.add(&back.to_le_bytes());
+    p.add(barrier);
     for j in 0..k {
         p.one(j);
     }
@@ -74,10 +88,23 @@ pub fn encode(abi: Abi, block: Block) -> Program {
         0x49, 0x83, 0xc1, k, 0x83, 0xea, k, 0x83, 0xfa, k, 0x0f, 0x83,
     ]);
     p.add(&(-back).to_le_bytes());
-    p.add(&[0x85, 0xd2, 0x74, 25]);
+    p.add(&[0x85, 0xd2, 0x74, 25 + extra]);
+    p.add(barrier);
     p.one(0);
     p.add(&[
-        0x49, 0xff, 0xc1, 0xff, 0xca, 0x75, 0xe7, 0xc1, 0xe9, 3, 0x83, 0xe1, 7,
+        0x49,
+        0xff,
+        0xc1,
+        0xff,
+        0xca,
+        0x75,
+        0xe7 - extra,
+        0xc1,
+        0xe9,
+        3,
+        0x83,
+        0xe1,
+        7,
     ]);
     p.add(packed::PACK);
     p
@@ -114,7 +141,26 @@ pub fn check<'a>(
     image: &'a [u8],
     data: &'a [u8],
 ) -> Result<Typed<'a>, packed::Fault> {
-    let p = encode(abi, block);
+    validate(abi, block, image, data, encode(abi, block))
+}
+
+/// Consume only the fenced schedule for this ABI and width.
+pub fn check_fenced<'a>(
+    abi: Abi,
+    block: Block,
+    image: &'a [u8],
+    data: &'a [u8],
+) -> Result<Typed<'a>, packed::Fault> {
+    validate(abi, block, image, data, encode_fenced(abi, block))
+}
+
+fn validate<'a>(
+    abi: Abi,
+    block: Block,
+    image: &'a [u8],
+    data: &'a [u8],
+    p: Program,
+) -> Result<Typed<'a>, packed::Fault> {
     let expected = p.as_bytes();
     if image.len() != expected.len() {
         return Err(packed::Fault::CodeLength);

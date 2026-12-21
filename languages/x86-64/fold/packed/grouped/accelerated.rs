@@ -32,7 +32,7 @@ impl Bmi2 {
 pub struct Accelerated<'a> {
     _feature: Bmi2,
     entry: Entry,
-    evidence: semantics::Checked<'a>,
+    evidence: semantics::Fenced<'a>,
 }
 
 impl<'a> Accelerated<'a> {
@@ -47,15 +47,15 @@ impl<'a> Accelerated<'a> {
         };
         let block = Block::new(steps).ok_or(Failure::Link)?;
         let (entry, code) = images::linked(abi, steps)?;
-        let t = grouped::check(abi, block, code, old.data()).map_err(Failure::Type)?;
-        let evidence = semantics::transfer(old, steps, t.image()).map_err(Failure::Claim)?;
+        let t = grouped::check_fenced(abi, block, code, old.data()).map_err(Failure::Type)?;
+        let evidence = semantics::transfer_fenced(old, steps, t.image()).map_err(Failure::Claim)?;
         Ok(Self {
             _feature: feature,
             entry,
             evidence,
         })
     }
-    pub fn evidence(&self) -> semantics::Checked<'a> {
+    pub fn evidence(&self) -> semantics::Fenced<'a> {
         self.evidence
     }
     pub fn start(self) -> Cursor<'a> {

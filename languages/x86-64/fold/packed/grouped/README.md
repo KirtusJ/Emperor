@@ -2,11 +2,13 @@
 
 [Design and criteria](../GROUPS.md) · [Encoding and static types](../../src/grouped.rs) · [Splendida proof](https://github.com/KirtusJ/Splendida/blob/6441bcfa420d5efbfc71664ca4caaa559f46da3e/docs/grouped.md) · [Measurement tables](RESULTS.md) · [Fixed receiver](accelerated.rs)
 
+The [linked images](images.rs) use GB01F. Two additional LFENCE instructions increase the code size by six bytes. The main branch target is the fence guarding a complete group. The residual branch target is the fence guarding one byte. The width proof still covers each load in its group. The [host restrictions](../README.md#table-loads-and-host-policy) apply even to a public input. The offline commands and original measurements use GB01. The binding accepts only the fenced schedule.
+
 GB01 is optional. It uses BMI2 to process several consecutive bytes per loop iteration. Use it when the receiver has both a policy-specific P64 claim and a reason to keep independently checkable machine instructions. On the measured host, tuned safe Rust processed the same buffers faster.
 
 ## Build and inspect
 
-Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `53f9a640aa48` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
+Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `7ade03fe6372` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
 
 ```sh
 cargo build --manifest-path "$s/Cargo.toml" --offline --release --locked --bin splendida-grouped

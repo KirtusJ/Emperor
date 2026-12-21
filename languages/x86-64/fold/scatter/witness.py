@@ -49,7 +49,7 @@ def _check(code, sysv, base):
     S = [sig(i) for i in I]; A = [i.address for i in I]
     if code[:4] != b'\xf3\x0f\x1e\xfa' or I[0].size != 4: E('missing ENDBR64')
     h = 2 if sysv else 1                 # xor edx,edx
-    P, t = h + 1, len(I) - 14            # pass label, done label
+    P, t = h + 5, len(I) - 14            # pass label, done label
     R = P + 6                            # round label
     adds = [k for k, i in enumerate(I) if i.mnemonic == 'add']
     if len(adds) != 1 or bytes(I[adds[0]].bytes) not in EMIT:
@@ -59,6 +59,8 @@ def _check(code, sysv, base):
         return errs + ['layout bounds: guard/emitter not inside round'], notes
     CAP, N = F(16, 4), F(20, 4)
     exp = {h: ('xor', 'edx', 'edx'),
+           h + 1: ('mov','eax',N), h + 2: ('cmp','eax', CAP),
+           h + 3: ('ja', A[P]), h + 4: ('mov','rdx',F(8,8)),
            P + 4: ('cmp', 'r9d', N), P + 5: ('jae', A[t]),
            R: ('lfence',), R + 1: ('mov', 'r8', F(0, 8)),
            R + 2: ('movzx', 'r8d', ('r8', 'r9', 1, 0, 1)),
@@ -105,7 +107,7 @@ def _check(code, sysv, base):
             if wr - VOL: E(f'{A[k]:#x} writes {sorted(wr - VOL)}')
             if {'rsp', 'rbp'} & (rd | wr): E(f'{A[k]:#x} touches stack regs')
         if 'rcx' in wr and not (sysv and k == 1): E(f'{A[k]:#x} rewrites frame ptr')
-        if 'rdx' in wr and k not in (h, t + 6): E(f'{A[k]:#x} stray rdx write')
+        if 'rdx' in wr and k not in (h, h + 4, t + 6): E(f'{A[k]:#x} stray rdx write')
         if rd - seen - {'rflags'}:
             E(f'{A[k]:#x} reads {sorted(rd - seen)} with no earlier write')
         seen |= wr

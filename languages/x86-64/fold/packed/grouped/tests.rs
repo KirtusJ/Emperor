@@ -24,11 +24,54 @@ fn rows(policy: &[u8]) -> Aligned<2048> {
 }
 
 #[test]
+fn downgrade_and_retarget_rejected_without_bmi2() {
+    let policy = b"FT01\0\xff\0\0";
+    let bytes = rows(policy);
+    for a in ABIS {
+        let prior = Binding::check(Layout::P64, a, policy, &bytes.0)
+            .unwrap()
+            .evidence();
+        for k in 2..=8 {
+            let block = Block::new(k).unwrap();
+            let (_, linked) = images::linked(a, k).unwrap();
+            let verify = |x: &[u8], ok: bool| {
+                assert_eq!(grouped::check_fenced(a, block, x, &bytes.0).is_ok(), ok);
+                assert_eq!(semantics::transfer_fenced(prior, k, x).is_ok(), ok);
+                assert_eq!(
+                    semantics::check_fenced(prior.abi(), k, policy, x, &bytes.0).is_ok(),
+                    ok
+                );
+            };
+            verify(linked, true);
+            verify(grouped::encode(a, block).as_bytes(), false);
+            let mut data = linked.to_vec();
+            for i in 0..data.len() {
+                for bit in 0..8 {
+                    data[i] ^= 1 << bit;
+                    verify(&data, false);
+                    data[i] ^= 1 << bit;
+                }
+            }
+            // Keep both LFENCEs but land after one or the other.
+            let head = if a == Abi::Windows { 24 } else { 25 };
+            let block_back = head + 3 + 18 * usize::from(k) + 12;
+            let scalar_back = data.len() - 15;
+            for at in [block_back, scalar_back] {
+                let old = data[at];
+                data[at] = old.wrapping_add(3);
+                verify(&data, false);
+                data[at] = old;
+            }
+        }
+    }
+}
+
+#[test]
 fn images_match_even_on_baseline_hardware() {
     for a in ABIS {
         for k in 2..=8 {
             let (_, text) = images::linked(a, k).unwrap();
-            let expected = grouped::encode(a, Block::new(k).unwrap());
+            let expected = grouped::encode_fenced(a, Block::new(k).unwrap());
             assert_eq!(text, expected.as_bytes());
         }
     }

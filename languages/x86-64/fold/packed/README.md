@@ -4,9 +4,17 @@ Use this profile for a deterministic byte counter with at most eight control sta
 
 [Design and transfer criteria](STUDY.md) · [Static checker](../src/packed.rs) · [Rust binding](binding.rs) · [Independent proof](https://github.com/KirtusJ/Splendida/blob/fdeefa9812a6b6262f88d3b6ce31890731db91e5/docs/packed.md) · [Validation](VALIDATION.md) · [Costs](RESULTS.md) · [Tuned Rust comparison](CONTROL.md#result) · [Source review example](whitespace/README.md) · [Optional BMI2 loop](grouped/README.md) · [Locate an event](positions/README.md)
 
+## Table loads and host policy
+
+The [reader binding](binding.rs) requires a checked LFENCE before the input load on every trip, including loop continuation. The [grouped binding](grouped/README.md) requires one before each length-checked block and one before each residual byte. The two receivers independently check the machine instructions, the branch targets and the table. The short files supplied for offline checks and the measurements below describe the original unfenced variants.
+
+[An adjacent-byte observation](https://github.com/KirtusJ/Emperor/issues/4) on one virtual machine concerns memory **outside** the advertised input. The contents of the slice can be public while adjacent memory is sensitive. A valid slice, immutable policy and correct count do not address transient reads. Table addresses also reveal information about the input in ordinary execution. For sensitive data or a shared address space containing secrets, choose an independently reviewed implementation suited to the deployment. Treat an unknown processor configuration as unsupported for a confidentiality requirement.
+
+[Intel's guidance](https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/advisory-guidance/bounds-check-bypass.html) discusses placing a barrier after a bounds check. [AMD's guide](https://www.amd.com/content/dam/amd/en/documents/resources/software-techniques-for-managing-speculation.pdf) describes processor and serialization requirements. The receivers establish placement only. They cannot establish a VM's barrier semantics, isolation or constant-time behavior. No cache-channel closure has been measured.
+
 ## Try a count
 
-Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/53f9a640aa484ef161ac4a8f54418ee59be2bd36) at `53f9a640aa48`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
+Use Rust with a linker on x86-64 Linux or Windows. The example shell is POSIX on Linux, run in this directory with the repositories side by side. Use a fresh checkout of [Splendida](https://github.com/KirtusJ/Splendida/tree/7ade03fe6372b70e8727e7489412bfa537e672dc) at `7ade03fe6372`. These programs require no third-party crates. Python is optional for the test suite. No assembler or compiler runs while counting.
 
 ```sh
 set -eu
@@ -34,6 +42,8 @@ Expect `5`, `2` and `0` separated by tabs. The five bytes contain two Unicode sc
 
 ## Static obligations
 
+These sizes describe the inert examples. P32F and P64F, the linked forms, are three bytes longer per image. The fixed function names are private integration details. Applications must call through the binding so the exact linked bytes pass both `check_fenced` routines.
+
 | Choice | System V | Windows x64 | Data argument | Permitted fields |
 |---|---:|---:|---|---|
 | P32 | [66 bytes](p32-sysv.bin) | [65 bytes](p32-windows.bin) | 256 × 4 bytes | One 4-bit code per state |
@@ -51,4 +61,4 @@ The two immutable slices have no required disjointness. Each must be valid on it
 
 The loop reads byte b, then the row at offset 4b or 8b. The row index is zero-extended before it is used in an address. Each row holds the fields for all eight states in little-endian order. The [variable shift](https://www.felixcloutier.com/x86/sal:sar:shl:shr) uses only five or six low bits of the count register. P32 scales the next count by four. P64 receives it already scaled by eight. BT extracts the selected event and ADC consumes it before the next countdown test. The final register contains count in bits 0–31 and state in bits 32–34, with higher bits clear.
 
-Only fixed [linked functions](linked.rs) are callable from the binding. Their read aliases and call addresses must agree. The symbol extents, immutability, calling convention, readable executable text, valid return path, ABI-compatible host and absence of foreign mutation remain platform requirements. Do not deploy on execute-only mappings or when a control-flow policy requires a different entry sequence. The loop has data-dependent addresses. Secret inputs require a separate analysis. There is no general isolation, speculative execution or constant-time guarantee.
+Only fixed [linked functions](linked.rs) are callable from the binding. Their read aliases and call addresses must agree. The symbol extents, immutability, calling convention, readable executable text, valid return path, ABI-compatible host and absence of foreign mutation remain platform requirements. Do not deploy on execute-only mappings or when a control-flow policy requires a different entry sequence. See [host policy](#table-loads-and-host-policy) for restrictions even on public inputs.

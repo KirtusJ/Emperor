@@ -25,12 +25,12 @@ compile_error!("the GB01 comparison requires the bounded arithmetic control");
 #[cfg(gb01)]
 use emperor_grouped::{Accelerated, Bmi2};
 #[cfg(gb01)]
-const NAMES: [&str; 4] = ["rust64", "P64", "GB01", "ER01"];
+const NAMES: [&str; 4] = ["rust64", "P64F", "GB01F", "ER01"];
 #[cfg(gb01)]
 const ORDER: [usize; 4] = [0, 1, 3, 2];
 #[cfg(not(gb01))]
 const NAMES: [&str; 8] = [
-    "P32", "P64", "rust32", "rust64", "unscaled", "ER01", "matrix", "branch",
+    "P32F", "P64F", "rust32", "rust64", "unscaled", "ER01", "matrix", "branch",
 ];
 #[cfg(not(gb01))]
 const ORDER: [usize; 8] = [0, 1, 7, 2, 6, 3, 5, 4];
@@ -244,7 +244,7 @@ fn setup(g: &Group<'_>) {
         let data = b.evidence().data();
         preparation(make, 96, || packed::derive(proof, barrier(SPEC)).unwrap());
         preparation(typecheck, 1024, || {
-            types::check(mode, ABI, barrier(image), barrier(data)).unwrap()
+            types::check_fenced(mode, ABI, barrier(image), barrier(data)).unwrap()
         });
         preparation(bind, 96, || {
             Binding::check(mode, ABI, barrier(SPEC), barrier(data)).unwrap()
@@ -256,7 +256,7 @@ fn setup(g: &Group<'_>) {
         let code = g.fast.evidence().image();
         let feature = Bmi2::detect().expect("BMI2 support");
         preparation("full", 96, || {
-            splendida::grouped::check(
+            splendida::grouped::check_fenced(
                 proof.abi(),
                 4,
                 barrier(SPEC),
@@ -266,7 +266,7 @@ fn setup(g: &Group<'_>) {
             .unwrap()
         });
         preparation("transfer", 1024, || {
-            splendida::grouped::transfer(barrier(proof), 4, barrier(code)).unwrap()
+            splendida::grouped::transfer_fenced(barrier(proof), 4, barrier(code)).unwrap()
         });
         preparation("accelerated", 1024, || {
             Accelerated::four(feature, barrier(g.p64)).unwrap()

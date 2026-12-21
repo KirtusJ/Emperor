@@ -36,13 +36,13 @@ pub struct Aligned<const N: usize>(pub [u8; N]);
 pub struct Binding<'a> {
     m: Layout,
     a: Abi,
-    claim: claims::Checked<'a>,
+    claim: claims::Fenced<'a>,
 }
 
 impl<'a> Binding<'a> {
     pub fn check(m: Layout, a: Abi, policy: &'a [u8], data: &'a [u8]) -> Result<Self, Failure> {
         let bytes = linked::linked(m, a)?;
-        let shape = types::check(m, a, bytes, data).map_err(Failure::Type)?;
+        let shape = types::check_fenced(m, a, bytes, data).map_err(Failure::Type)?;
         if data.as_ptr().align_offset(m.bytes() / 256) != 0 {
             return Err(Failure::Alignment);
         }
@@ -54,11 +54,11 @@ impl<'a> Binding<'a> {
             Abi::SystemV => ProofAbi::SystemV,
             Abi::Windows => ProofAbi::Windows,
         };
-        let claim = claims::check(layout, abi, policy, shape.image(), shape.data())
+        let claim = claims::check_fenced(layout, abi, policy, shape.image(), shape.data())
             .map_err(Failure::Claim)?;
         Ok(Self { m, a, claim })
     }
-    pub fn evidence(&self) -> claims::Checked<'a> {
+    pub fn evidence(&self) -> claims::Fenced<'a> {
         self.claim
     }
     pub fn start(self) -> Cursor<'a> {

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 61cbc40a006951976e05e22328abb57ac361688b
+          ref: 7ade03fe6372b70e8727e7489412bfa537e672dc
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -58,7 +58,7 @@ jobs:
           "$out/compare$suf"
           python -IBSO analyze.py
           cd "$GITHUB_WORKSPACE/support"
-          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states --bin splendida-grouped --bin splendida-cascade
+          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states --bin splendida-grouped --bin splendida-cascade --bin splendida-scatter
           cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
           python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"
           cd ../mbox
@@ -109,3 +109,17 @@ jobs:
           group_build --extern emperor_grouped="$out/libemperor_grouped.rlib" --cfg bounded --cfg gb01 measure.rs -o "$out/grouped-measure$suf"
           python -IBSO grouped/type_cases.py "$out"
           python -IBSO grouped/processes.py "../target/release/emperor-grouped$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-grouped$suf" "$GITHUB_WORKSPACE/support/examples/grouped"
+          cd ../scatter
+          counter --test index.rs -o "$out/index-test$suf"
+          "$out/index-test$suf" --nocapture
+          counter --test variety.rs -o "$out/variety$suf"
+          "$out/variety$suf"
+          counter --crate-name emperor_index --crate-type rlib index.rs -o "$out/libemperor_index.rlib"
+          viewer() { counter -L "dependency=$out" --extern emperor_index="$out/libemperor_index.rlib" "$@"; }
+          viewer reader.rs -o "$out/locations$suf"
+          viewer compare.rs -o "$out/compare-writes$suf"
+          viewer --cfg matched compare.rs -o "$out/frame$suf"
+          sb="$GITHUB_WORKSPACE/support/target/release"
+          python -IBSO processes.py "../target/release/emperor-scatter$suf" "$sb/splendida-fold$suf" "$sb/splendida-scatter$suf" "$out/locations$suf"
+          python -IBSO timing.py samples/room.csv
+          python -IBSO timing.py samples/matched.csv frame

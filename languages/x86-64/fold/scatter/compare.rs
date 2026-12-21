@@ -1,5 +1,5 @@
 //! Compare atomic chunk semantics, ignoring setup, allocation and printing.
-#![forbid(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
 use emperor_index::{Abi, Decision, Index, Outcome, Task};
 use std::{hint::black_box as keep, time::Instant};
 
@@ -40,6 +40,66 @@ fn rust<const TASK: u8>(input: &[u8], out: &mut [u32]) -> Decision {
         count: n as u32,
         state: carry,
     })
+}
+
+// Optional timing control. Use the same one-pointer calling convention,
+// sized fields and result packing. Only these local fixture borrows cross it.
+// This control does not insert barriers or duplicate the policy checker.
+#[cfg(matched)]
+mod boundary {
+    use super::*;
+    #[repr(C)]
+    struct Frame {
+        data: *const u8,
+        output: *mut u32,
+        capacity: u32,
+        len: u32,
+        seed: u8,
+        spare: [u8; 7],
+    }
+    #[inline(never)]
+    unsafe extern "C" fn enter<const K: u8>(frame: &Frame) -> u64 {
+        // SAFETY: private caller supplies disjoint live borrows and exact lengths.
+        let input = unsafe { std::slice::from_raw_parts(frame.data, frame.len as usize) };
+        let out = unsafe { std::slice::from_raw_parts_mut(frame.output, frame.capacity as usize) };
+        if frame.seed != 0 {
+            return u64::MAX;
+        }
+        rust::<K>(input, out).packed()
+    }
+    pub(super) fn compare<const K: u8>(b: &[u8], slots: &mut [u32]) -> Decision {
+        let frame = Frame {
+            data: b.as_ptr(),
+            output: slots.as_mut_ptr(),
+            capacity: u32::try_from(slots.len()).unwrap(),
+            len: u32::try_from(b.len()).unwrap(),
+            seed: 0,
+            spare: [0; 7],
+        };
+        // SAFETY: b and slots stay disjoint throughout this call. No escape.
+        let word = unsafe { keep(enter::<K> as unsafe extern "C" fn(&Frame) -> u64)(&frame) };
+        if word >> 63 != 0 {
+            Decision::Short {
+                needed: word as u32,
+            }
+        } else {
+            Decision::Written(Outcome {
+                count: word as u32,
+                state: (word >> 32) as u8,
+            })
+        }
+    }
+}
+
+fn control<const K: u8>(b: &[u8], slots: &mut [u32]) -> Decision {
+    #[cfg(matched)]
+    {
+        boundary::compare::<K>(b, slots)
+    }
+    #[cfg(not(matched))]
+    {
+        rust::<K>(b, slots)
+    }
 }
 
 fn bench<const K: u8>(name: &str, task: Task, abi: Abi) {
@@ -84,14 +144,20 @@ fn bench<const K: u8>(name: &str, task: Task, abi: Abi) {
                                     .positions(0, keep(&b), keep(&mut slots))
                                     .unwrap()
                             } else {
-                                rust::<K>(keep(&b), keep(&mut slots))
+                                control::<K>(keep(&b), keep(&mut slots))
                             });
                             keep(&slots);
                         }
                         let ns = start.elapsed().as_nanos();
                         assert_eq!(result, reference);
                         assert_eq!(slots, direct);
-                        let path = if native { "EW01" } else { "rust" };
+                        let path = if native {
+                            "EW01"
+                        } else if cfg!(matched) {
+                            "frame"
+                        } else {
+                            "rust"
+                        };
                         println!(
                             "{name},{len},{fill},{label},{round},{order},{path},{reps},{ns},{}",
                             result.packed()

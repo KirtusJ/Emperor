@@ -9,7 +9,7 @@
 //! ```
 use crate::{Abi, Outcome, TooLong, Typed};
 
-pub const MAX_IMAGE: usize = 119 + crate::MAX_BODY;
+pub const MAX_IMAGE: usize = 131 + crate::MAX_BODY;
 const BODY_END: usize = 16;
 
 /// A proposal. A consumer must still check the bytes it receives.
@@ -47,8 +47,12 @@ pub fn encode(source: &Typed<'_>) -> Program {
     if source.abi() == Abi::SystemV {
         p.push(&[0x48, 0x89, 0xf9]);
     }
-    p.push(&[0x31, 0xd2]); // first pass has no output address
-                           // Count, index, scratch, seed. Both passes restart here.
+    // At most one event per input byte. Capacity >= input length is
+    // already a certificate of fit. Otherwise count without a destination.
+    p.push(&[
+        0x31, 0xd2, 0x8b, 0x41, 20, 0x3b, 0x41, 16, 0x77, 4, 0x48, 0x8b, 0x51, 8,
+    ]);
+    // Count, index, scratch, seed. Both passes restart here.
     p.push(&[
         0x31, 0xc0, 0x45, 0x31, 0xc9, 0x45, 0x31, 0xdb, 0x44, 0x0f, 0xb6, 0x51, 24,
     ]);
