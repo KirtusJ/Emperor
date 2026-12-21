@@ -1,4 +1,10 @@
-# Emperor
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="design/light.png">
+  <img alt="Emperor" src="design/light.png" width="720">
+</picture>
+
+# A protocol for binary development
 
 Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language uses **raw x86-64 instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
@@ -29,6 +35,8 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Separate a length proof from a safe copy | [Diagnostic record and measured costs](examples/record/README.md) |
 | Investigate a complete bootable artifact | [512-byte interactive monitor for QEMU](os/README.md) |
 | Check every path in a small abstract model | [Monitor invariant, proof and trace comparison](os/invariant/README.md) |
+| Add a command to the monitor | [Two encodings and ten changed displacements](os/query/README.md) |
+| Test how well a machine can explain a binary | [Thirty readings of one boot sector](os/query/reading/README.md) |
 | Check an application claim beyond file identity | [Observation coverage and numerical bounds](examples/observations/README.md) |
 
 ## Scope of the alpha
@@ -37,6 +45,6 @@ The language covers one family of unsigned predicates. The protocol also support
 
 A successful comparison, a passing test, a theorem under a model, and permission to deploy answer different questions. The project provides no general x86 verification, sandbox, operating-system protection or assurance for safety-critical use.
 
-[Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
+[Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [Emperor Lang artwork](design/README.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
 
 Kirtus Justus · [MIT license](LICENSE)
