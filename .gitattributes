@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.tsv text eol=lf
 *.md text eol=lf
+*.bin binary
+SHA256SUMS text eol=lf
+*.sh text eol=lf

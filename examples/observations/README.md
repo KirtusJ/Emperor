@@ -34,6 +34,17 @@ occasion 2. The script rejects the omitted rows with exit code 2. This check
 depends on a separate, accurate roster. Reducing the roster too would change
 the question.
 
+## Arithmetic in Lean
+
+Run `lean Bounds.lean` in this directory with Lean 4.19.0. No external
+library is required. [Five theorems](Bounds.lean) use readings on an
+integer grid scaled by any positive denominator. They give the full
+range of possible numerators in the first example, its endpoints,
+the exclusion of 4, the second example's condition for reaching 4
+and the complete example's value. The constants were transcribed
+by hand. The proof does not check that transcription, the Python
+program or the source of the data.
+
 ## Optional library comparison
 
 We also ran the indexed and positional calculations separately on Python 3.14.7
