@@ -30,3 +30,25 @@ The second population varies register fields, group digits, conditional results 
 For each of the six examples and 256 deterministically constructed functions the driver converts the first implementation's entire step function to a canonical FT01 table over all 256 states. The second implementation must agree for every state and input byte, including those unreachable from zero. A final-row policy edit must produce a step disagreement. The generated bodies alone give 16,777,216 compared transitions. The examples add 393,216.
 
 The comparison observed no disagreement. It cannot rule out a shared error or establish a general refinement between the Rust implementations and [the Lean reader](https://github.com/KirtusJ/Splendida/blob/01aaf9d28d2a977274122fa7701cdd4b26b977e3/proof/lean/Streaming.md). Decoder agreement, the finite machine tests and the conditional theorems answer different questions.
+
+## Distinguishing a wrong count from a different state encoding
+
+[Splendida's count-only mode](https://github.com/KirtusJ/Splendida/blob/2a4c22a95fba50b54ad55c92cf491370f1e36ec7/docs/observation.md) provides a separate question. With the Splendida revision `2a4c22a95fba50b54ad55c92cf491370f1e36ec7` rebuild both rlibs as above, then run the following in this directory.
+
+```sh
+rustc --edition=2021 -O -Dwarnings -C overflow-checks=yes cross/observe.rs \
+  --extern emperor_fold=target/libemperor_fold.rlib --extern splendida=target/libsplendida.rlib -o target/observe
+target/observe
+```
+
+The [comparison](cross/observe.rs) explores the reachable pairs of states directly, using Emperor for the program step and mathematical functions for the receiver. Splendida sees only a canonical table and the inert program. It cannot use the functions, the product search or its expected output. The comparison replays the exact witness when one is returned.
+
+| Family | Cases | Equal counts on every prefix | Different | Strict SF01 map found |
+| --- | ---: | ---: | ---: | ---: |
+| Low bits retained by each side and observed by both | 729 | 321 | 408 | 81 |
+| Alternative resets for an incrementing byte counter | 256 | 1 | 255 | 1 |
+| Independent history and clock, no event | 1 | 1 | 0 | 0 |
+
+In the first family each of three bit widths runs from 0 through 8. The receiver and implementation save possibly different low portions of each byte. Both emit when a common mask applied to the saved portion is zero. Any first disagreement appears at position 2. For the counters the receiver goes to a specified byte after 255, the implementation wraps to zero, and both emit on leaving 255. A reset to 1 gives the latest first difference at 511. The last test reaches all 65,536 pairs. Its implementation's state is length modulo 256, while the receiver stores the previous byte.
+
+All 986 decisions agreed. Each supplied distinguishing word had the length of a shortest word in this comparison. The count receiver only requires a first mismatch at the end of the supplied word. It does not promise shortest witnesses. The 323 equal cases include 241 without a strict map. These counts reflect a designed test set, with no inference about a population of ordinary programs.
