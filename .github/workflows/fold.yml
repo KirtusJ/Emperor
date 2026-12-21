@@ -70,6 +70,11 @@ jobs:
             "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" prove er01 "$a" starts.ft01 "$a.bin" > "$out/mail-$a.sf01"
             cmp "$a.sf01" "$out/mail-$a.sf01"
           done
+          cd ../frames
+          counter --test frames.rs -o "$out/frame-tests$suf"
+          counter frames.rs -o "$out/frame-count$suf"
+          "$out/frame-tests$suf" --nocapture
+          python -IBSO replay.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/frame-count$suf"
           cd ../../packed
           packed="$GITHUB_WORKSPACE/support/target/release/splendida-packed$suf"
           counter --test binding.rs -o "$out/binding-test$suf"
