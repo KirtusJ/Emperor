@@ -46,6 +46,10 @@ For any fixed bound at most six strings are permitted. A receiver can simply gen
 
 At k = 127 the inclusive constant has two widths but 128 has one. At k = 4,294,967,295 only the two inclusive encodings work. A checker that increments that bound in 32 bits would admit an always-false function. [Splendida](https://github.com/KirtusJ/Splendida) constructs alternatives and also checks their meaning. A counterexample can help the editor repair a wrong boundary. These uses justify a measurable experiment. There is no general performance or productivity claim.
 
+## Two calling conventions
+
+The [separate receiver experiment](two-abi/README.md) adds a caller-selected Windows x64 rule and distinguishes wrong-register use from a numerical mismatch. It does not change the System V checker in this directory.
+
 ## Independent checks
 
 - Run `python3 -IBSO replay.py` with GNU binutils, GCC and Rust or add `--llvm` with Clang and rust-objcopy. The Rust tests compared 65 reference instances across 15 bounds with 176,715 one-byte substitutions and 16,640 extensions. [GNU replay](https://github.com/KirtusJ/emperor-x86-64/actions/runs/50752823030). These runs never call submitted functions.
