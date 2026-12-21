@@ -93,3 +93,7 @@ python3 -IBSO report.py "$out"
 ```
 
 On Windows use `.exe` extensions, `windows` for the process test and, for unstripped GNU builds with COFF symbols, run `python -IBSO linked.py path/to/test.exe` on both outputs before calling them. [linked.py](linked.py) checks symbol offsets, executable section bounds and exact bytes in the local files using [the PE format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format). It says nothing about later changes to the files or memory. It does not check Linux ELF linkage.
+
+## A second implementation
+
+The [shorter state encoding](specialization/README.md) keeps the original policy. It illustrates why a preserved count does not suffice for exchanging an unfinished state between implementations. The two timings and their comparison protocols are separate.
