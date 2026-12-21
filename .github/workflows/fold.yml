@@ -58,7 +58,7 @@ jobs:
           "$out/compare$suf"
           python -IBSO analyze.py
           cd "$GITHUB_WORKSPACE/support"
-          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed
+          cargo build --offline --release --locked --bin splendida-fold --bin splendida-packed --bin splendida-states
           cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
           python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"
           cd ../mbox
@@ -77,3 +77,4 @@ jobs:
           counter --crate-name emperor_linked --crate-type rlib binding.rs -o "$out/libemperor_linked.rlib"
           counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" reader.rs -o "$out/reader$suf"
           python -IBSO bridge.py "../target/release/emperor-packed$suf" "$packed" "$out/reader$suf"
+          python -IBSO whitespace/compare.py "../target/release/emperor-packed$suf" "$packed" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/reader$suf"

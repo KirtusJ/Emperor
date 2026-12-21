@@ -6,5 +6,6 @@
 *.sf01 binary
 *.sc01 binary
 *.sd01 binary
+*.sl01 binary
 SHA256SUMS text eol=lf
 *.sh text eol=lf

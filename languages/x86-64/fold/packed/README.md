@@ -2,7 +2,7 @@
 
 Use this profile for a deterministic byte counter with at most eight control states and one event per byte. A receiver chooses a transition table in FT01. The same four short native functions serve every policy in this class. Each call reads both a byte slice and a separate immutable table. The host owns both lifetimes.
 
-[Design and transfer criteria](STUDY.md) · [Static checker](../src/packed.rs) · [Rust binding](binding.rs) · [Independent proof](https://github.com/KirtusJ/Splendida/blob/fdeefa9812a6b6262f88d3b6ce31890731db91e5/docs/packed.md) · [Validation](VALIDATION.md)
+[Design and transfer criteria](STUDY.md) · [Static checker](../src/packed.rs) · [Rust binding](binding.rs) · [Independent proof](https://github.com/KirtusJ/Splendida/blob/fdeefa9812a6b6262f88d3b6ce31890731db91e5/docs/packed.md) · [Validation](VALIDATION.md) · [Source review example](whitespace/README.md)
 
 ## Try a count
 
