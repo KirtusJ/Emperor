@@ -25,3 +25,9 @@ jobs:
       - run: python3 -BSO -m unittest discover -s examples/observations
       - run: python3 -IBSO native/replay.py --all-cmp
       - run: python3 -BSO os/change_test.py
+      - name: Cross-check the binary language with GNU tools
+        run: |
+          python3 -IBSO languages/x86-64/replay.py
+          rustc --edition 2021 --test -Dwarnings bindings/rust/desktop.rs -o "$RUNNER_TEMP/desktop"
+          "$RUNNER_TEMP/desktop"
+          rustc --edition 2021 -Dwarnings bindings/rust/example.rs -o "$RUNNER_TEMP/example"
