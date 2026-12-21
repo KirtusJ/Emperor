@@ -5,7 +5,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX, UC_X
     UC_X86_REG_DI, UC_X86_REG_DS, UC_X86_REG_DX, UC_X86_REG_SI, UC_X86_REG_SP,
     UC_X86_REG_SS, UC_X86_REG_EFLAGS)
 
-from model import Model
+from oracle import Oracle as Model
 from receipt import require, sector
 
 BASE, PAGE = 0x7c00, 0x7e00
@@ -97,6 +97,7 @@ if __name__ == "__main__":
         print("CS", hex(cs), "keys", sum(map(len, streams)), "stack bytes outside firmware", peak)
     for offset, before, after, keys, reason in [
         (0x47, 0x7e, 0x7c, b"FF:AA.", "unexpected write at 7cff"),
+        (0x55, 0x7e, 0x7f, b"00:/", "output"),
         (0x75, 15, 14, b"F", "index or value"),
     ]:
         require(binary[offset] == before, "stale mutation")
