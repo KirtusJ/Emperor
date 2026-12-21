@@ -1,4 +1,5 @@
 use super::*;
+mod positions;
 use splendida::fold::Table;
 
 const POLICIES: [&[u8]; 3] = [

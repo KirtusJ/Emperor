@@ -35,6 +35,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
 | Use an immutable lookup table with a fixed native loop | [Packed layout, proof and desktop reader](languages/x86-64/fold/packed/README.md) |
+| Find a record by ordinal in a Git path list | [Typed query and separate result verifier](languages/x86-64/fold/packed/positions/README.md) |
 | Track partial input across read boundaries | [Four-state application, verification costs and timings](languages/x86-64/fold/applications/blocks/RESULTS.md) |
 | Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
 | Separate a length proof from a safe copy | [Diagnostic record and measured costs](examples/record/README.md) |

@@ -6,7 +6,7 @@ GB01 is optional. It uses BMI2 to process several consecutive bytes per loop ite
 
 ## Build and inspect
 
-Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `6441bcfa420d` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
+Start in the [parent directory](../README.md#try-a-count). Use a fresh temporary output directory, the pinned Splendida commit `53f9a640aa48` and the build commands through the reader. The paths below assume Linux x86-64. Use binary pipes, select `windows` on Windows, and check every exit code. No output file is executed.
 
 ```sh
 cargo build --manifest-path "$s/Cargo.toml" --offline --release --locked --bin splendida-grouped

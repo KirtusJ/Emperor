@@ -1,5 +1,7 @@
 # Locating events in a byte stream
 
+[Reader and measurements](positions/README.md) · [Original criteria](https://github.com/KirtusJ/Emperor/blob/bd87272cffd888e618b1ea48bd891956194351bd/languages/x86-64/fold/packed/SELECT.md)
+
 A receiver often needs the **byte offset** of a particular event. Examples include jumping to a source line, positioning a caret by replacement-decoded scalar number, and finding where a review rule became decidable. Define the operation relative to an existing cursor and a new immutable slice. Run no new user-supplied code.
 
 ## Contract
@@ -17,6 +19,6 @@ Probe a left block of floor(n/2) bytes. When its total is strictly greater than 
 * Check the query against independent event offsets, every control state in a dedicated policy, both conventions and both formats. Include empty and missing events, plateaus, adversarial partitions, scores at their integer limits, wrong-policy attempts, and queries with a pending UTF-8 continuation.
 * Prove the functional result and work bound for the logical loop. State how those proofs depend on the existing checked leaf and how the Rust code is tested independently.
 
-[Rank/select](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) motivates the operation. The implicit event sequence here depends on the initial control state. A NUL-delimited path manifest supplies a case where treating the input as text would be incorrect. Use a corpus that includes arbitrary non-UTF-8 path bytes and newlines. [GNU find](https://www.gnu.org/software/findutils/manual/html_node/find_html/Safe-File-Name-Handling.html) documents the framing.
+[Rank/select](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) motivates the operation. The implicit event sequence here depends on the initial control state. A NUL-delimited path manifest supplies a case where treating the input as text would be incorrect. Use a corpus that includes arbitrary non-UTF-8 path bytes and newlines. [GNU find](https://man7.org/linux/man-pages/man1/find.1.html) documents the framing.
 
 No preprocessing is assumed, so direct comparisons with indexed query latency would be misleading. Compare [Rust iterator positions](https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.nth) and [char_indices](https://doc.rust-lang.org/std/primitive.str.html#method.char_indices) on valid UTF-8. A single linear traversal producing all positions may be preferable if many offsets are needed.

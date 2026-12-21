@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 6441bcfa420d5efbfc71664ca4caaa559f46da3e
+          ref: 53f9a640aa484ef161ac4a8f54418ee59be2bd36
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -83,6 +83,7 @@ jobs:
           python -IBSO audit_data.py
           python -IBSO controls.py
           python -IBSO whitespace/compare.py "../target/release/emperor-packed$suf" "$packed" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/reader$suf"
+          python -IBSO positions/files.py "$packed" "$out/reader$suf"
           python -IBSO grouped/results.py
           group_build() { counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" "$@"; }
           group_build --test grouped/accelerated.rs -o "$out/grouped-test$suf"

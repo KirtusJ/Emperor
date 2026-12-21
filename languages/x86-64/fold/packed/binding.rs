@@ -9,8 +9,10 @@
 compile_error!("The checked binding is specific to x86-64 on the tested object formats");
 
 mod linked;
+mod query;
 use emperor_fold::packed as types;
 pub use emperor_fold::{packed::Layout, Abi};
+pub use query::{Observation, Query};
 use splendida::{fold::Abi as ProofAbi, packed as claims};
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
@@ -123,6 +125,15 @@ impl<'a> Cursor<'a> {
         self.active = next;
         Ok(())
     }
+    /// Return the zero-based position of the ordinal-th event in this
+    /// slice, with the current stream state. Both the ordinal and the
+    /// result are local. The operation never advances the cursor.
+    pub fn select(&self, input: &[u8], ordinal: u64) -> Result<Option<usize>, Failure> {
+        locate(self.view.state, input, ordinal, |s, part| {
+            self.active.call(s, part)
+        })
+    }
+
     pub fn push(&mut self, input: &[u8]) -> Result<Report, Failure> {
         let length = self
             .view
@@ -142,6 +153,36 @@ impl<'a> Cursor<'a> {
         };
         Ok(self.view)
     }
+}
+
+// Private to the binding. Only the tests inject a measuring probe.
+fn locate(
+    mut seed: u8,
+    mut input: &[u8],
+    mut ordinal: u64,
+    mut probe: impl FnMut(u8, &[u8]) -> Result<u64, Failure>,
+) -> Result<Option<usize>, Failure> {
+    u32::try_from(input.len()).map_err(|_| Failure::Length)?;
+    let mut base = 0usize;
+    while ordinal < input.len() as u64 {
+        if input.len() == 1 {
+            let hit = probe(seed, input)? as u32;
+            return Ok((ordinal < u64::from(hit)).then_some(base));
+        }
+        let (left, right) = input.split_at(input.len() / 2);
+        let word = probe(seed, left)?;
+        let events = u64::from(word as u32);
+        if ordinal < events {
+            input = left;
+        } else {
+            // base + input.len() never increases, so base cannot wrap.
+            base += left.len();
+            ordinal -= events;
+            seed = (word >> 32) as u8;
+            input = right;
+        }
+    }
+    Ok(None)
 }
 
 #[cfg(test)]
