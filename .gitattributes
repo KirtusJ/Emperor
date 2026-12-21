@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.emp binary
+*.png binary
+*.jpg binary
+*.cmd text eol=crlf
+*.ps1 text eol=lf
+*.rs text eol=lf
+*.lean text eol=lf
+*.s text eol=lf
+*.md text eol=lf
