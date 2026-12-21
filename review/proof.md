@@ -1,0 +1,21 @@
+# Scope of the first proof obligation
+
+An editor asks for a property of a specific buffer, under a specified target and register convention. The receiver fixes the goal. For example, choosing limit 11 together with an otherwise valid function for 11 would prove the wrong claim for a caller requiring 10. The [desktop interface](../bindings/rust/README.md) makes those inputs separate.
+
+## Comparisons
+
+[Proof-carrying code](https://personal.utdallas.edu/~hamlen/Papers/necula97proofcarrying.pdf) motivates separating the consumer's policy from what a code producer may offer. In the first Emperor fragment every accepted spelling can be reconstructed directly from the policy. A duplicate sequence of claimed rule identifiers would require another parser. A second untrusted document for each operation would need to supply evidence the receiver cannot cheaply regenerate. No such need was demonstrated here.
+
+We examined the [Rattle source](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) at release commit 3237c149. Its [executable theorem](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/backend/refinement/linux/specs/Executable.antt#L320-L384) concerns a modeled Linux process under explicit assumptions. Its [threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) discusses trusted components and resource failures. The [assembly example](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/specs/Assembler.antt#L80-L90) requires complete consumption of a byte sequence. The [machine contract](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/specs/Machine.antt#L94-L147) addresses return conditions. These are useful tests of the completeness of our own specification. We inspected that source without rebuilding its proofs.
+
+The [Rattle model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/README.md) and its [claim about hardware](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86/docs/CLAIM.md) address a much larger surface. The first Emperor profile assumes straight-line execution of one of six literal shapes, normal stack read and control transfer, fixed code during execution and no faults. It does not verify an assembler, compiler, linker, runtime, operating system, arbitrary x86 execution or executable image. Neither source size nor the number of checks justifies a comparison of overall assurance.
+
+## Evidence at each boundary
+
+- **Exact receipt.** Two previously authorized raw functions provide an alternative when only byte identity matters. No decoding is needed. The shorter equivalent function fails that policy.
+- **Language.** A reference recognizer compares the full body and normalized condition with the receiver's limit. A legal alternative instruction outside the grammar receives no behavioral verdict.
+- **Standalone proof assistant.** [Splendida](https://github.com/KirtusJ/Splendida) derives the threshold and requires an independently constructed spelling for a positive result. The two directions share a specification and may share an error. The release executable, compiler and transport are trusted at use time.
+- **Optional formal check.** [The Lean model](https://github.com/KirtusJ/Splendida/tree/dc0a15c1a721e08f1dbb5d385bc736f881c5adf5/proof/lean) proves acceptance exactly for the literal grammar with the stated register, memory and return observations. The optional kernel replay checks a closed claim for a concrete input. There is no formal refinement from Rust or the deployed executable to Lean.
+- **Deployment.** The Windows and System V controls return opposite answers on deliberately conflicting register inputs. A host can examine code meant for a different platform. Successful review never changes that platform's calling convention.
+
+A future extension should bring a task these rules cannot express and a control that discriminates a correct extension from a tempting unsound one. If an established proof format and checker serve that task, prefer testing the existing implementation first.

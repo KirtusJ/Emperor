@@ -33,4 +33,4 @@ Technical statements below the level of an experiment may rest on an inspected s
 | Statistics | Is a number about examples, attempts, independent users, tools or tasks? Do selection and missing data change the inference? |
 | Quality assurance | Can another reader find the source and distinguish a proposal, an observation, a failed control and a correction? |
 
-The [specification identifiers](specifications.sha256) refer to the Core and six specialist texts consulted for this focused review. The project applies the method. Its software scope is undecided. No claim of method conformance, operational assurance or fitness for critical use follows from opening the review.
+The [specification identifiers](specifications.sha256) refer to the Core and six specialist texts consulted for this focused review. The [research index](index.md) links the experiments. The [protocol](../protocol/README.md) and [first language](../languages/x86-64/README.md) define the scope of the alpha. No claim of method conformance, operational assurance or fitness for critical use follows from opening the review.

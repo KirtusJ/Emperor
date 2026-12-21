@@ -1,0 +1,24 @@
+# Research and experiments
+
+[Review method](README.md) · [Decisions by baseline](baselines.md) · [Protocol](../protocol/README.md)
+
+## Working practices
+
+- [Needs and disagreements](design.md) distinguishes preferences from observations about existing software.
+- [Existing software](grounding.md) compares script execution, process status and evidence at system boundaries.
+- [Three decisions in scripting](decisions.md) follows a regression, a Python proposal and a published image.
+- [An interrupted calculation](handoff.md) examines indistinguishable histories and uncertain external effects.
+- [Studies of software work](studies.md) discusses what users and agents do with guidance.
+- [Quantities and calculation environments](quantities.md) examines population, precision and units.
+- [Source access](network.md) describes guest networking and the limits of the observations.
+- [Maintenance](maintenance.md) records the evidence needed to continue a review.
+
+## Construction
+
+- [Alpha experiment](experiment.md) sets the comparison with standard tools. [Inventory evidence](https://github.com/KirtusJ/Emperor/tree/4ef618ca0cabf5a01e177d0f4ffd23f09a631f2b/review/controls) preserves the separate trial implementation, BagIt comparison and measurements.
+- [Binary continuation](https://github.com/KirtusJ/Emperor/blob/4ef618ca0cabf5a01e177d0f4ffd23f09a631f2b/review/continuation.md) records what recipients could do with bare bytes, prose, mirrored notes and a reader report.
+- [Review of the external pilot](pilot.md) reconstructs decisions and the field-preservation counterexample.
+- [Native review plan](instructions.md) sets the policies before author submissions. [Results](../native/README.md) keep the exact revision separate from equivalent behavior.
+- [Monitor plan](../os/PLAN.md) and [memory evidence](../os/TRACE.md) retain the unsuccessful comparison and its investigation.
+- [Binary assembly study](../languages/x86-64/README.md) gives the complete profile and distinguishes the host from the target.
+- [Proof boundaries](proof.md) describes what the desktop can rely on and how the first language compares with existing work.

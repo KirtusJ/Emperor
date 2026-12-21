@@ -1,26 +1,40 @@
 # Emperor
 
-Emperor investigates how people and AI hand off ordinary files for review. The first experiment compares a small inventory checker with existing tools and direct reporting by the application.
+Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language uses **raw x86-64 instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
-## An example from everyday work
+[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida proof assistant](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
 
-Three programs exit with status 1. A copy finished successfully, a comparison found differences, and a test failed. A script that treats every nonzero status as a failed operation will mishandle at least one of them. All three conventions are documented.
+## A first program
 
-[Robocopy return codes](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy) · [Git diff with `--exit-code`](https://git-scm.com/docs/git-diff) · [pytest exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html)
+[Download the eight-byte source](languages/x86-64/borrow.bin). It returns 1 for an unsigned 32-bit reading no greater than 10 and 0 otherwise. The target uses the System V AMD64 integer convention. The program is a function body. Do not launch it as an executable.
 
-A competent caller can handle this with a few ordinary lines of Python. That makes it a useful starting question. When does a team need more than the tools it already has?
+To check the source from a local checkout, build the reference recognizer once with Rust. In a shell with binary input redirection, run these commands from the repository root.
 
-## Research record
+```sh
+rustc --edition 2021 -O languages/x86-64/check.rs -o check
+./check 10 < languages/x86-64/borrow.bin
+```
 
-- [Working needs and disagreements](review/design.md) distinguishes personal preferences from requirements and observations.
-- [What existing software provides](review/grounding.md) compares concrete interfaces and their limits.
-- [Three decisions in scripting work](review/decisions.md) follows the evidence from a regression, a Python proposal and the registry entry for a published image.
-- [An interrupted scientific calculation](review/handoff.md) examines what a successor can tell from the same evidence.
-- [Evidence from people and software agents](review/studies.md) examines how practitioners find past work and what agents do with guidance.
-- [Source access](review/network.md) explains what the guest environments could verify.
-- [Method and scope](review/README.md) describes the review and the conditions for advancing a proposal.
-- [Research checkpoints](review/baselines.md) records the status of the investigation.
+A successful check exits silently with status 0. Repeat with 11. That claim fails because input 11 returns 0. [Splendida](https://github.com/KirtusJ/Splendida) can return that precise counterexample through its binary interface. Its standalone route does not require Lean.
 
-Initial grounding is complete. The [construction plan](review/experiment.md) gives the comparison and rejection criteria for the alpha.
+## Choose the evidence you need
 
-Kirtus Justus · [MIT license](LICENSE) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
+| Task | Worked example |
+|---|---|
+| Hand off a directory to another contributor | [Full inventory and optional file notes](examples/transfers/README.md) |
+| Change six bits and preserve every other bit | [Partial consumers and a preservation proof](review/pilot.md) |
+| Decide which exact code changes to authorize | [Three proposals against two preselected references](native/README.md) |
+| Check behavior across multiple instruction sequences | [Language grammar, limitations and comparison](languages/x86-64/README.md) |
+| Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
+| Investigate a complete bootable artifact | [512-byte interactive monitor for QEMU](os/README.md) |
+| Check an application claim beyond file identity | [Observation coverage and numerical bounds](examples/observations/README.md) |
+
+## Scope of the alpha
+
+The language covers one family of unsigned predicates. The protocol also supports ordinary binary data and a receiver's own exact references. Files may have optional external commentary. Comments never decide acceptance. The separate 16-bit boot experiment has its own receiver and does not extend the x86-64 language.
+
+A successful comparison, a passing test, a theorem under a model, and permission to deploy answer different questions. The project provides no general x86 verification, sandbox, operating-system protection or assurance for safety-critical use.
+
+[Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
+
+Kirtus Justus · [MIT license](LICENSE)

@@ -18,7 +18,7 @@ From this directory on a machine with GNU tools, `sha256sum pbos.bin` should pri
 qemu-system-x86_64 -machine pc,accel=tcg -cpu qemu64 -m 32M -nodefaults -no-user-config -no-reboot -nic none -monitor none -serial none -parallel none -device VGA -boot order=a,strict=on -drive if=floppy,format=raw,file=pbos.bin,readonly=on
 ```
 
-The file needs no build step, companion file, runtime library or additional disk image. QEMU and a compatible legacy BIOS provide the machine. It uses 16-bit x86 real mode. This is separate from the [x86-64 language experiment](https://github.com/KirtusJ/emperor-x86-64).
+The file needs no build step, companion file, runtime library or additional disk image. QEMU and a compatible legacy BIOS provide the machine. It uses 16-bit x86 real mode. This is separate from the [x86-64 language](../languages/x86-64/README.md).
 
 ## At the prompt
 

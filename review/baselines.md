@@ -21,3 +21,13 @@
 The three research participants recommended existing tools for the questions each had studied. That is a reason to test a small convenience layer against capable alternatives. It is no evidence of unmet demand. The [alpha experiment](experiment.md) records the competing procedures and the grounds for rejecting them.
 
 The outstanding distinctions are concrete. A reproducible [Python installation](https://packaging.python.org/en/latest/specifications/pylock-toml/) leaves runtime inputs open. [NixOS](https://reproducible.nixos.org/) documents why even a controlled build can produce different bytes. [Text extraction from a scanned paper](https://pypdf.readthedocs.io/en/stable/user/extract-text.html) can reproduce errors in an existing recognition layer. A [calculation](quantities.md) can have two agreeing implementations and the wrong population. A file comparison addresses none of those questions by itself.
+
+## 21 December 2026 UTC · Binary development alpha 1
+
+**Protocol.** Retain full sorted inventories and exact comparisons with existing tools. The [additional inventory program](https://github.com/KirtusJ/Emperor/tree/4ef618ca0cabf5a01e177d0f4ffd23f09a631f2b) remains an experiment. Twelve continuation scripts worked with the supplied layout under four presentation conditions. There was no observed reason to require comment files. [The independent pilot](pilot.md) reinforces the importance of a receiver-selected layout.
+
+**Construction.** The [interactive sector](../os/README.md) matched its reference and passed the described key trials. The initial firmware snapshot rule failed. Preserve that negative result. The [native trial](../native/README.md) demonstrated different outcomes for exact and alternative acceptance policies.
+
+**Language and proof.** The [first language](../languages/x86-64/README.md) now lives here. The [import](https://github.com/KirtusJ/Emperor/commit/0705eb5936472621e9ef10c8ec82f62cc390badb) retained all eight original file objects. Continue changes in this repository. The initial standalone proof assistant and optional Lean replay live in [Splendida](https://github.com/KirtusJ/Splendida). Keep new architecture rules separate from the meaning of SP01.
+
+**Remaining question.** Can the same workflow help an editor repair a consequential binary change more reliably than a conventional toolchain? Our byte counts, three proposals and one desktop exercise do not answer it. Keep the [proof boundary](proof.md) visible when assessing any new claim.
