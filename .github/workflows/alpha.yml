@@ -1,0 +1,27 @@
+name: Replay binary examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Generate the transfer data and compare the full inventory
+        run: |
+          set -euo pipefail
+          python3 -IBSO examples/transfers/export.py review/readings.tsv "$RUNNER_TEMP/expected"
+          rustc -D warnings --edition=2021 examples/transfers/read.rs -o "$RUNNER_TEMP/read"
+          cd examples/transfers/files
+          cmp -- "$RUNNER_TEMP/expected" sizes.bin
+          sha256sum --check --strict ../SHA256SUMS
+          find . -type f -printf '%P\0' | LC_ALL=C sort -z | xargs -0 -r sha256sum -b -- > "$RUNNER_TEMP/actual"
+          cmp -- ../SHA256SUMS "$RUNNER_TEMP/actual"
+          "$RUNNER_TEMP/read" sizes.bin
+      - run: python3 -IBSO examples/fields/test_change.py
+      - run: python3 -BSO -m unittest discover -s examples/observations
+      - run: python3 -IBSO native/replay.py --all-cmp
+      - run: python3 -BSO os/change_test.py
