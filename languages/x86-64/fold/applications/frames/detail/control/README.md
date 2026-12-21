@@ -49,10 +49,33 @@ python3 -IBSO compare.py --lean "$SPLENDIDA/proof/lean"
 * The optional Lean run checks the proofs and compares 579 bytes including both policy inputs. The byte comparison ties the literals to the model inputs. It adds no proof of decoding.
 * The optional [Unicorn](https://www.unicorn-engine.org/) run compared 6,288 calls, including all single-byte cases, long streams and both page placements. It checks the return, nonvolatile general registers, the stack pointer, and the ordered stack and array accesses. This is evidence about those cases. It cannot cover all input lengths or validate native unwinding.
 
+## Rechecking a different build
+
+Three additional builds use the same sources and libraries **as one another**. The original timed binary predates a library rebuild. Its differences from A cannot be attributed to a single build flag. These are observations about code layout, with no execution or speed results for A, B or C.
+
+The experiment used the reproduction command in the [measurement record](../MEASUREMENTS.md#reproduction), with different output paths and the [rustc options](https://doc.rust-lang.org/rustc/codegen-options/index.html) below. Each row compares the first 110 bytes from the named function against the original sample. The last column counts byte positions outside the two four-byte RIP-relative displacements.
+
+| Build | Code generation | Changed bytes | Outside address fields |
+|---|---|---:|---:|
+| A | `-Copt-level=3` | 2 | 0 |
+| B | `-Copt-level=3 -Ccodegen-units=1` | 4 | 0 |
+| C | `-Copt-level=s` | 84 | 80 |
+
+All three had identical classifier and group data. The [replay](layouts.py) records the windows, the mapped symbol addresses and the digests of the windows with their tables. It checks whether both address calculations resolve to the recorded targets. It also flips one bit in each displacement separately and requires refusal.
+
+For A and B, the only edits to the proof input were the two displacements and their corresponding address definitions. Rechecking the same proof produced each updated 579-byte fixture. The original identity test still rejects both builds. For C, a code window is not a function boundary. The different control sequence is outside the model, so the script stops at a layout comparison. The proof failed to transfer. The correctness of C remains undecided.
+
+```sh
+python3 -IBSO layouts.py
+python3 -IBSO layouts.py --lean "$SPLENDIDA/proof/lean"
+```
+
+On the same host, the scope was recorded at 18:29:10 UTC. An initial shell argument error prevented compilation. The three builds completed at 18:29:33. The first complete pair of updated Lean runs finished at 18:30:53. The 1 min 43 s includes extraction and the retry but excludes writing the portable replay. The test uses only the three preselected settings. It gives no estimate of how often a compiler upgrade would require a new model.
+
 ## Cost and alternatives
 
 The measured loop already existed. On 21 December 2026 UTC, extraction began at 18:17:58. A first symbol search missed a compiler suffix. The scope was recorded at 18:20:07. Lean checked the literal theorem at 18:23:43. The slice, policy and Lean byte comparison finished at 18:25:59 and the emulation at 18:26:17. That is **8 min 19 s elapsed** through the first complete set of observations. The bit-influence comparison finished at 18:27:23. These times include automation and waits, exclude earlier policy design and the compiler benchmark, and cannot estimate person-hours.
 
-The model reuses the formats, state semantics, traversal, slice, enumeration and packing facts. The table layout, literal interpretation, address constraints, induction and trace arguments are specific to the control. A controlled second build with changed layout would be necessary to measure portability. The results establish no labor advantage for either route.
+The model reuses the formats, state semantics, traversal, slice, enumeration and packing facts. The table layout, literal interpretation, address constraints, induction and trace arguments are specific to the control. The additional builds above test this sensitivity on three samples. The results establish no labor advantage for either route.
 
 For different questions, compare [Aeneas](https://github.com/AeneasVerif/aeneas) for Rust verification, [Alive2](https://github.com/AliveToolkit/alive2) for LLVM transformations and [Rattle's x86 model](https://github.com/anthropics/rattle/blob/main/x86-model/README.md) for machine-level semantics. These tools are reference points. No head-to-head timing of proof construction was performed.

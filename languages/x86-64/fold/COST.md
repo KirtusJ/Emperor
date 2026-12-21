@@ -31,4 +31,6 @@ Two costs are easy to miss. The blocks program used 113 of 114 available body by
 * Consider Emperor when the deliverable must include bounded effects and independently checkable evidence for the **specific byte image**. Use table-driven readers when many policies share one implementation. Recheck changed tables. Storage and extra reads matter.
 * When independent replay dominates, [indexed checking](applications/members/STUDY.md) reduced median time from 4.375 to 1.356 seconds on a repeated 256 MiB corpus, including index setup. It lost all 20 pairs on the 64-byte prefix. Both paths call the same native function.
 
+For a concrete maintenance check, [three additional compiled layouts](applications/frames/detail/control/README.md#rechecking-a-different-build) required two sets of address updates and left one instruction sequence outside the model. These counts apply only to the three selected settings.
+
 The economic question remains open. A fair next comparison would freeze both toolchains, let a third party select tasks without seeing either budget, require equal evidence for changes to both code and data, and count refusals, operator time and maintenance across independent rebuilds. The observed reuse establishes feasibility for several readers. It cannot establish a general cost or performance lead.
