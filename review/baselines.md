@@ -32,6 +32,8 @@ The outstanding distinctions are concrete. A reproducible [Python installation](
 
 **Finite control.** [The monitor analysis](../os/invariant/README.md) inferred a bound for the existing bytes. The 16-byte result includes interrupt entry. [Firmware samples](../os/invariant/Frames.md) reached below it. An accepted change can also leave 255 cells uncleared. Retain exact identity for the original sector and use the invariant as a diagnostic.
 
+**Change to the monitor.** The [relative transfer study](../os/query/README.md) found six visible mismatches, one stack violation also visible in a separate observation, and three silent detours. Keep the 199-byte profile separate. The faults did not justify another expansion.
+
 **Application boundary.** [The record comparison](../examples/record/README.md) found no copy advantage from an additional correct predicate. Require artifact review only when the artifact itself matters. An accurate comparison cannot reconstruct the meaning of the number presented to it.
 
 **Remaining question.** Can the same workflow help an editor repair a consequential binary change more reliably than a conventional toolchain? Our byte counts, three proposals and one desktop exercise do not answer it. Keep the [proof boundary](proof.md) visible when assessing any new claim.

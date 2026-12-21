@@ -1,6 +1,6 @@
 # Emperor · Pure Binary OS
 
-[**Boot sector · 512 bytes**](pbos.bin) · [Receiver plan](PLAN.md) · [Memory investigation](TRACE.md) · [Control and stack bounds](invariant/README.md) · [Firmware comparison](Firmware.md)
+[**Boot sector · 512 bytes**](pbos.bin) · [Receiver plan](PLAN.md) · [Memory investigation](TRACE.md) · [Control and stack bounds](invariant/README.md) · [Firmware comparison](Firmware.md) · [Adding a query command](query/README.md)
 
 This experimental system boots into a resident, interactive monitor. It lets you write and inspect 256 bytes and calculate their sum. The entire delivered file is **one raw sector**, including the boot signature. It contains no filesystem, loader for applications, networking, interpreter for user code or persistent storage. It is an experiment in binary authorship and checking on a virtual PC.
 

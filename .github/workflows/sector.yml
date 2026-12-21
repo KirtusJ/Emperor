@@ -32,6 +32,13 @@ jobs:
           "$RUNNER_TEMP/audit" --survey
           "$RUNNER_TEMP/audit" --details > "$RUNNER_TEMP/states.txt"
           python3 -IBSO os/invariant/bind.py "$RUNNER_TEMP/states.txt"
+      - name: Check the monitor edit without executing its bytes
+        run: |
+          set -euo pipefail
+          rustc --edition=2021 -O -Dwarnings -Coverflow-checks=yes --extern "splendida=$RUNNER_TEMP/libsplendida.rlib" os/query/gate.rs -o "$RUNNER_TEMP/query"
+          clang --target=i386-unknown-linux-gnu -fintegrated-as -x assembler -c os/query/query.s -o "$RUNNER_TEMP/query.o"
+          objcopy -O binary --only-section=.text "$RUNNER_TEMP/query.o" "$RUNNER_TEMP/query.bin"
+          python3 -IBSO os/query/smoke.py "$RUNNER_TEMP/query" "$RUNNER_TEMP/query.bin"
       - name: Compare receiver outcomes and check the measurement grid
         run: |
           set -euo pipefail

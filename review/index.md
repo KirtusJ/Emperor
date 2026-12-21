@@ -20,5 +20,6 @@
 - [Review of the external pilot](pilot.md) reconstructs decisions and the field-preservation counterexample.
 - [Native review plan](instructions.md) sets the policies before author submissions. [Results](../native/README.md) keep the exact revision separate from equivalent behavior.
 - [Monitor plan](../os/PLAN.md) and [memory evidence](../os/TRACE.md) retain the unsuccessful comparison and its investigation.
+- [Monitor closure](../os/invariant/README.md) records the abstract machine and its assumptions. [Firmware pairs](../os/Firmware.md) compare observed boot behavior and [the query experiment](../os/query/README.md) measures what changed when code moved.
 - [Binary assembly study](../languages/x86-64/README.md) gives the complete profile and distinguishes the host from the target.
 - [Proof boundaries](proof.md) describes what the desktop can rely on and how the first language compares with existing work.
