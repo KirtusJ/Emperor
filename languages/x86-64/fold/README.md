@@ -40,6 +40,8 @@ The Rust wrapper caps each call at `u32::MAX`. The ABI reserves exactly 32 bits 
 
 ## Evidence
 
+[Compare the two Rust receivers](TESTING.md) or [replay a representation in Lean](https://github.com/KirtusJ/Splendida/blob/01aaf9d28d2a977274122fa7701cdd4b26b977e3/proof/lean/Streaming.md).
+
 * [Typing tests](tests/typing.rs) check the static judgements, both ABI boundaries, every pair of byte operands under six unsigned comparisons and both comparison forms, the largest body, scratch initialization and emission. The two encodings are compared with a reference over all 256 seeds and all 256 next bytes. The application promises meaning only for the chosen representatives.
 * [Machine tests](tests/machine.py) use Capstone 5.0.7 and Unicorn 2.1.4 with Python 3.11 or later. Run `python3 -BO tests/machine.py`. The six reviewed literals must match the files exactly. Across 3,960 modeled executions the checks cover data-read order and size, absence of writes, preserved registers, stack balance, return target, both page edges, high argument bits and zero length. These are observations of an emulator.
 * The native consumer tests every ordered byte pair split across two calls and tests the arithmetic of a split above 4 GiB without allocating that input. [Command tests](tests/commands.py) cover eight binary streams and check that the expected literal occurs in the executable. Presence alone does not establish the path of execution.
