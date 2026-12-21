@@ -10,7 +10,7 @@ Suppose the same bytes occur twice in a project. In one place they supply a nume
 
 The proposed development protocol covers projects made of multiple `.emp` files. Rust applications, Lean proofs and native mathematical computation are the first intended uses. We are comparing a self-identifying file, a standard container and a manifest over existing files. A separate programming language would have to justify its cost.
 
-The initial investigation is open. There is no released file specification or permission to run submitted code. Existing [Emperor Core images](https://github.com/KirtusJ/emperor-lang/tree/24c37d298cac7a88a478e49da116ea81ca6863ca/spec) share the proposed extension and belong to a different format.
+The initial investigation is open. There is no released file specification or permission to run submitted code. File recognition and handling are being designed from first principles.
 
 ## Attribution
 
