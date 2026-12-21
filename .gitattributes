@@ -4,6 +4,8 @@
 *.md text eol=lf
 *.bin binary
 *.ft01 binary
+*.ef01 binary
+*.ew01 binary
 *.fc01 binary
 *.sf01 binary
 *.sc01 binary

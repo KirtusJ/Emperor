@@ -11,6 +11,7 @@ mod envelope;
 pub mod grouped;
 pub mod packed;
 pub mod register;
+pub mod scatter;
 
 use body::{decode, execute, transfer, Op};
 use envelope::envelope;
