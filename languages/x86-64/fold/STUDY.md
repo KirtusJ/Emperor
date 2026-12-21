@@ -20,6 +20,17 @@ Can a useful computation on an arbitrarily long sequence, up to the ABI limit, u
 
 A refusal within the proposed domain is a result. A later extension can be tested separately, keeping the frozen decision intact.
 
+## Frozen revisions
+
+Recorded at 2026-12-21 13:44:26 UTC, before the task request.
+
+| Component | Revision | Difference from the pre-study tree |
+| --- | --- | --- |
+| [Emperor](https://github.com/KirtusJ/Emperor/tree/ba2a2a0aec9e8f61896f7a3ffdc2902754bbfabb/languages/x86-64/fold) | `ba2a2a0aec9e8f61896f7a3ffdc2902754bbfabb` | 27 paths, 1,571 text lines added and two removed vs. `26c72c7ef5c6` |
+| [Splendida](https://github.com/KirtusJ/Splendida/tree/01aaf9d28d2a977274122fa7701cdd4b26b977e3) | `01aaf9d28d2a977274122fa7701cdd4b26b977e3` | 36 paths, 2,071 text lines added and one removed vs. `bf67b21f40f7` |
+
+These are whole-tree `git diff --shortstat` counts. They include tests, examples and prose. Inside them the four EF01 Rust source files total 487 lines, including 64 for the CLI. The five SF01 Rust files total 573 lines, including 73 for search and 72 for the CLI. Neither line count measures trusted complexity. The optional Lean modules incur additional cost. Use [the measurement plan](MEASUREMENT.md) and record time starting at 13:10 UTC on the same date to include early design and overlapping work. The selector has not chosen or seen any implementation. No commissioned application work can modify the frozen result.
+
 ## Context
 
 [Proof-carrying code](https://static.usenix.org/publications/library/proceedings/osdi96/full_papers/necula/html/node2.html) places the policy with the consumer. [Typed assembly language](https://dash.harvard.edu/entities/publication/73120378-7eea-6bd4-e053-0100007fdf3b) supplies precedent for assembly-level types. [Vale](https://project-everest.github.io/vale/intro.html) and [Rattle's x86 model](https://github.com/anthropics/rattle/blob/main/x86-model/README.md) provide other ways to connect proofs with low-level programs. This study tests one restricted combination of direct binary input, a receiver-owned specification and a reusable proof rule. It makes no claim of priority.
