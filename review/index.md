@@ -23,3 +23,10 @@
 - [Monitor closure](../os/invariant/README.md) records the abstract machine and its assumptions. [Firmware pairs](../os/Firmware.md) compare observed boot behavior and [the query experiment](../os/query/README.md) measures what changed when code moved.
 - [Binary assembly study](../languages/x86-64/README.md) gives the complete profile and distinguishes the host from the target.
 - [Proof boundaries](proof.md) describes what the desktop can rely on and how the first language compares with existing work.
+
+## Verification and adoption
+
+- [Instruction and processor boundaries](proof-boundaries.md) separates arithmetic claims from their use by callers. The [register and memory experiment](../languages/x86-64/two-abi/processor/README.md) includes a write that final snapshots miss.
+- [Compiler corpus](../languages/x86-64/two-abi/census/README.md) counts missing coverage, duplicate outputs and least witnesses across both argument registers. It includes an optional per-judgment proof replay.
+- [Static traversal types](../languages/x86-64/fold/SPEC.md) restrict register use and accumulation. [Reusable verification](../languages/x86-64/fold/applications/blocks/RESULTS.md) measures the cost of applying the frozen rules to a new four-state task.
+- [Interrupt frames](../os/invariant/Frames.md) specifies what the boot monitor and an interrupt handler must each preserve.

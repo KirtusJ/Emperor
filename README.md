@@ -6,7 +6,7 @@
 
 # A protocol for binary development
 
-Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language uses **raw x86-64 instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
+Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The first language is a statically checked subset of x86-64 with **raw instruction bytes as source**. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
 [Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida proof assistant](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
 
@@ -31,6 +31,10 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Change six bits and preserve every other bit | [Partial consumers and a preservation proof](review/pilot.md) |
 | Decide which exact code changes to authorize | [Three proposals against two preselected references](native/README.md) |
 | Check behavior across multiple instruction sequences | [Language grammar, limitations and comparison](languages/x86-64/README.md) |
+| Choose an argument register and check a compiler's output | [Unsigned predicates, compiler coverage and least witnesses](languages/x86-64/two-abi/census/README.md) |
+| Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
+| Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
+| Track partial input across read boundaries | [Four-state application, verification costs and timings](languages/x86-64/fold/applications/blocks/RESULTS.md) |
 | Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
 | Separate a length proof from a safe copy | [Diagnostic record and measured costs](examples/record/README.md) |
 | Investigate a complete bootable artifact | [512-byte interactive monitor for QEMU](os/README.md) |
@@ -41,7 +45,9 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 
 ## Scope of the alpha
 
-The language covers one family of unsigned predicates. The protocol also supports ordinary binary data and a receiver's own exact references. Files may have optional external commentary. Comments never decide acceptance. The separate 16-bit boot experiment has its own receiver and does not extend the x86-64 language.
+The x86-64 language currently has two narrow families. [Unsigned comparisons](languages/x86-64/two-abi/README.md) have fixed register and result types. [Byte traversals](languages/x86-64/fold/README.md) use a fixed read-only loop and a typed body. A register can be unavailable, a byte or a bit. A count can increase by one bit per iteration. The checker rejects uninitialized scratch reads and unbounded increments. A well-typed function can still count the wrong thing.
+
+The protocol also supports ordinary binary data and a receiver's own exact references. Files may have optional external commentary. Comments never decide acceptance. The separate 16-bit boot experiment has its own receiver and does not extend the x86-64 language.
 
 A successful comparison, a passing test, a theorem under a model, and permission to deploy answer different questions. The project provides no general x86 verification, sandbox, operating-system protection or assurance for safety-critical use.
 
