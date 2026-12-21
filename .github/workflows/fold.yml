@@ -77,4 +77,7 @@ jobs:
           counter --crate-name emperor_linked --crate-type rlib binding.rs -o "$out/libemperor_linked.rlib"
           counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" reader.rs -o "$out/reader$suf"
           python -IBSO bridge.py "../target/release/emperor-packed$suf" "$packed" "$out/reader$suf"
+          counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" measure.rs -o "$out/packed-times$suf"
+          python -IBSO analyze.py
+          python -IBSO audit_data.py
           python -IBSO whitespace/compare.py "../target/release/emperor-packed$suf" "$packed" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/reader$suf"
