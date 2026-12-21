@@ -36,6 +36,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
 | Use an immutable lookup table with a fixed native loop | [Packed layout, proof and desktop reader](languages/x86-64/fold/packed/README.md) |
 | Find a record by ordinal in a Git path list | [Typed query and separate result verifier](languages/x86-64/fold/packed/positions/README.md) |
+| Compare verification costs for new readers | [What transfers, measured intervals and limits](languages/x86-64/fold/COST.md) |
 | Count member occurrences in previously validated JSON | [Command, indexed replay and literal application proof](languages/x86-64/fold/applications/members/README.md) |
 | Check a counter that needs more than eight states | [Escape handling and the ten-state lower bound](languages/x86-64/fold/applications/frames/README.md) |
 | Track partial input across read boundaries | [Four-state application, verification costs and timings](languages/x86-64/fold/applications/blocks/RESULTS.md) |

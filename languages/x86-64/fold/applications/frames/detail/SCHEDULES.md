@@ -1,6 +1,6 @@
 # Scheduling a byte update
 
-[All 1,040 observations](schedules.csv) · [Build](MEASUREMENTS.md#reproduction) · [Inputs and Rust controls](../followup.rs) · [Source reader](README.md)
+[Verification of the Rust class table](control/README.md) · [All 1,040 observations](schedules.csv) · [Build](MEASUREMENTS.md#reproduction) · [Inputs and Rust controls](../followup.rs) · [Source reader](README.md)
 
 The [first comparison](MEASUREMENTS.md) identified a 104-byte loop that preserves all twelve detailed states. This second experiment holds that contract fixed. The best tested native schedule saved about 36% of the traversal time on long inputs relative to the 104-byte reference. An ordinary Rust byte-class table still finished sooner on every input here. These measurements concern the scan alone.
 

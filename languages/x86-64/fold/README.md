@@ -1,6 +1,6 @@
 # Typed byte-slice programs
 
-A program reads one immutable byte at a time, carries a byte of state and counts events. The function body is its source. [EF01](SPEC.md) is a static, target-specific profile of Emperor. It admits different straight-line bodies inside one checked traversal. The [cost study](STUDY.md) specifies how to assess reuse.
+A program reads one immutable byte at a time, carries a byte of state and counts events. The function body is its source. [EF01](SPEC.md) is a static, target-specific profile of Emperor. It admits different straight-line bodies inside one checked traversal. The [cost study](STUDY.md) specifies how to assess reuse. The [comparative results](COST.md) include failed attempts, case timings and a Rust control.
 
 ## Selecting the profile
 

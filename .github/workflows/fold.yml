@@ -83,6 +83,7 @@ jobs:
           counter compare.rs -o "$out/frame-compare$suf"
           python -IBSO report.py detail/placement.csv
           python -IBSO report.py --followup detail/schedules.csv
+          python -IBSO detail/control/compare.py
           "$out/frame-tests$suf" --nocapture
           python -IBSO replay.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-states$suf" "$out/frame-count$suf" --cascade "$GITHUB_WORKSPACE/support/target/release/splendida-cascade$suf"
           cd ../../packed
