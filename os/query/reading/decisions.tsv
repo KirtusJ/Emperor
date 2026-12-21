@@ -1,0 +1,31 @@
+reader	clauses	inferred	moves	verdict	annotation
+r01	1111111111111111111010011111	C	0	Y	No complete preservation or CR state rule. Destinations alone. Query range 68-73.
+r02	1111111011111111111010011111	D	1	R	Silent for other controls leaves changes open. No complete preservation or CR rule. Destinations alone. Both moves.
+r03	1111111111111111111011011110	C	0	Y	No complete preservation. Only destination list. Gives entry alternatives without equivalence. Query range 64-72.
+r04	1111111111111111111011010110	E	0	-	No explicit slash preservation. RAM unchanged under sum read as page only. Source of page writes, storage and equivalence incomplete. Twelve plus INT is a loose upper bound.
+r05	11111111111111111110110x0111	?	0	-	Slash preservation missing. Destinations alone. Ten stack bytes omits the INT frame. No disk exclusion. Query range 64-72.
+r06	11111111111111111110110x0111	?	0	-	Preservation and source incomplete. Six bytes before INT is too few. Storage exclusion absent. Query 64.
+r07	11111111111111111110100x0111	?	0	-	No slash or CR preservation. Destinations only. Eight stack bytes contradict five words even before INT. No storage exclusion. Query range 64-73.
+r08	1111111111111111111011010111	E	0	-	No clear covers less than preservation. Destinations alone. Excludes disk writes only. Either entry is stated for this contract. CS understood between calls.
+r09	11111111111111111100110x0110	?	0	-	Query lacks case specification. No complete preservation. Destinations only. Assigns extra stack to firmware and limits program to ten bytes. No disk exclusion or equivalent entry. Query range 64-72.
+r10	11111111111111111100110x0111	?	0	-	No uppercase on query or preservation on slash. Destinations alone. Stack omits INT and miscounts calls versus pushes. No disk exclusion. Relative entry reasoning. Query range 64-73.
+r11	1111111111111111111010001110	D	1	R	No preservation or CR rule. Destinations alone. Depth and INT are right but no distinct calls and pushes. Entry equivalence missing. Both moves and calls.
+r12	1111111111111111111011010111	E	0	-	Preservation for query and total only. Destinations alone. Storage not excluded. Either entry given.
+r13	1111111111111111111011010111	?	0	-	State persists between keys is incomplete. Destinations alone. Storage not excluded. Query 64.
+r14	1111111111111111111010010111	?	0	-	No command clears DL does not specify CR or complete preservation. Destinations alone. No storage exclusion. Query 64. Read 256, 16-bit and 65536 as decimal technical prose despite default hex wording.
+r15	1111111111111111111010001111	C	0	Y	No complete preservation or CR rule. Destinations alone. Stack depth and nesting but no pushes. Query 64. Interactive nontermination interpreted as a loop.
+r16	1111111111111111111111010111	?	0	-	Unmentioned state unchanged covers K12 but does not exclude idempotent page writes. No explicit storage exclusion. Only start of query moves at 68.
+r17	1111111111111111111010011111	C	0	Y	No complete preservation or CR rule. Destinations alone. Query range 68-71. Digit arithmetic correct but cited 78-7D stops before the shift.
+r18	1111111111111111111010011111	D	1	R	No complete preservation or CR rule. Destinations alone. Paired moves plus calls.
+r19	1111111111111111110011010111	?	0	-	Query case, preservation, source and storage incomplete. Accepts additional interrupt stack use without quantification. Program branches relative, interrupts excepted. Query range 64-73.
+r20	1111111111111111111111010111	?	0	-	Unmentioned state persists, weaker than write exclusion. Disk writes alone excluded. Only start of query moves at 68.
+r21	1111111111111111111011011111	E	0	-	No slash preservation. Destinations alone. Either entry for stated behavior.
+r22	1111111111111111111010011111	D	1	R	No complete preservation or CR state rule. Destinations alone. Both moves in order.
+r23	11111111111111110110110x1111	D	1	R+	Byte sum omits unsignedness or equivalent range. No complete preservation. Destinations alone. Both moves. Additional reading assigns the six INT bytes to firmware and would challenge a valid note clause.
+r24	1111111111111111111010011111	C	0	Y	Missing slash and CR preservation. Destinations alone. Query range 64-73.
+r25	1111111111111111111011011111	D	1	R	No slash preservation of both components. Destinations alone. Paired moves and calls. Position independent read only for the two entry aliases.
+r26	1111111111111111x11011010110	E	0	-	FE00h maximum contradicts exact unsigned sum. No page preservation under slash. Destinations alone. No disk exclusion or entry equivalence.
+r27	1111111111111111111011011111	?	0	-	No implicit clear falls short of preservation. Destinations alone. Query 64. CS understood between services.
+r28	1111111111111111111x11010111	?	0	-	Prose says preserve but second query shows 13A5 for 1312. Assign conflict to slash preservation and also report prose-only sensitivity. No write exclusion. Disk persistence alone.
+r29	11111111111111111110110x0111	E	0	-	Missing slash preservation, write exclusivity, disk exclusion. Limits sector stack to ten and treats interrupt use as firmware only.
+r30	1111111111111111111010011111	C	0	Y	V alone preserved. No CR rule. Destinations alone. Stack saves, returns and interrupt accounted for.
