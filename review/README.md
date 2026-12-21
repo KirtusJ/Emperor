@@ -13,7 +13,7 @@ The investigation starts without an assumed product, language, format, implement
 5. Check any construction against adverse cases, independent evidence and a clean reproduction. Keep the comparison conditions and negative results.
 6. Decide what can be claimed for the exact case. Reopen a conclusion when an assumption changes. A working tool, a proof, a successful example and permission to deploy it require different evidence.
 
-This is a local application of ACR. The investigation is in initial grounding. We can correct a factual statement or set aside a suggestion without closing the inquiry. No product baseline has been locked. An exploratory branch can preserve observations without granting those observations general force.
+This is a local application of ACR. Initial grounding closed on 21 December 2026 UTC. During construction we consult primary sources where they change an experimental decision. Each baseline preserves an observation with its scope. A release decision is separate.
 
 ## Evidence and independence
 

@@ -1,6 +1,6 @@
 # Emperor
 
-Emperor is an open investigation into how people and AI work together on software. We are studying Python and other scripting environments first. The choice of what to build, if anything, is open.
+Emperor investigates how people and AI hand off ordinary files for review. The first experiment compares a small inventory checker with existing tools and direct reporting by the application.
 
 ## An example from everyday work
 
@@ -21,6 +21,6 @@ A competent caller can handle this with a few ordinary lines of Python. That mak
 - [Method and scope](review/README.md) describes the review and the conditions for advancing a proposal.
 - [Research checkpoints](review/baselines.md) records the status of the investigation.
 
-There is no current implementation or adopted design. Initial external research remains open.
+Initial grounding is complete. The [construction plan](review/experiment.md) gives the comparison and rejection criteria for the alpha.
 
 Kirtus Justus · [MIT license](LICENSE) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)

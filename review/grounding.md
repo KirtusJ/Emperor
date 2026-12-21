@@ -1,6 +1,6 @@
 # What existing software provides
 
-**Initial external review · 21 December 2026 UTC · open.** The distinctions below come from documentation, published research and thought experiments. A documented feature can defeat the claim that no mechanism exists. Its presence does not tell us whether a particular team can find it, afford it or use it correctly.
+**Initial external review · closed 21 December 2026 UTC.** The distinctions below come from documentation, published research and thought experiments. A documented feature can defeat the claim that no mechanism exists. Its presence does not tell us whether a particular team can find it, afford it or use it correctly.
 
 ## Scripts as an interface
 

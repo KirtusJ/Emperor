@@ -16,4 +16,8 @@
 
 **Next questions.** What happens to units and axis names across scientific interfaces? How much of a numerical environment must two machines share? What does an external tool require beyond an importable Python package? What does the size of a result tell us about the resources it retains?
 
-No design, implementation, performance target, release or assurance claim has been adopted.
+## 21 December 2026 UTC · Close of initial grounding
+
+The three research participants recommended existing tools for the questions each had studied. That is a reason to test a small convenience layer against capable alternatives. It is no evidence of unmet demand. The [alpha experiment](experiment.md) records the competing procedures and the grounds for rejecting them.
+
+The outstanding distinctions are concrete. A reproducible [Python installation](https://packaging.python.org/en/latest/specifications/pylock-toml/) leaves runtime inputs open. [NixOS](https://reproducible.nixos.org/) documents why even a controlled build can produce different bytes. [Text extraction from a scanned paper](https://pypdf.readthedocs.io/en/stable/user/extract-text.html) can reproduce errors in an existing recognition layer. A [calculation](quantities.md) can have two agreeing implementations and the wrong population. A file comparison addresses none of those questions by itself.
