@@ -18,20 +18,25 @@ fn main() -> Result<(), Box<dyn StdError>> {
     assert_ne!(proof.native(), editor);
     assert!(matches!(
         checker.verify(10, &editor),
-        Err(Error::NotVerified(Some(1)))
+        Err(Error::Mismatch {
+            x: 11,
+            actual: true,
+            expected: false
+        })
     ));
     assert!(matches!(
         checker.verify(11, source),
-        Err(Error::NotVerified(Some(1)))
+        Err(Error::Mismatch {
+            x: 11,
+            actual: false,
+            expected: true
+        })
     ));
     assert!(matches!(
         checker.verify(10, &[0; 10]),
         Err(Error::InvalidLength(10))
     ));
-    assert!(matches!(
-        checker.verify(10, &[0; 9]),
-        Err(Error::NotVerified(Some(2)))
-    ));
+    assert!(matches!(checker.verify(10, &[0; 9]), Err(Error::Outside)));
     let special = [
         0x31, 0xc0, 0x81, 0xff, 0, 10, 13, 26, 0x0f, 0x96, 0xc0, 0xc3,
     ];

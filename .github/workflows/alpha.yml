@@ -31,3 +31,5 @@ jobs:
           rustc --edition 2021 --test -Dwarnings bindings/rust/desktop.rs -o "$RUNNER_TEMP/desktop"
           "$RUNNER_TEMP/desktop"
           rustc --edition 2021 -Dwarnings bindings/rust/example.rs -o "$RUNNER_TEMP/example"
+          rustc --edition 2021 -O -Dwarnings languages/x86-64/processor.rs -o "$RUNNER_TEMP/control"
+          "$RUNNER_TEMP/control"

@@ -34,6 +34,12 @@ pub enum Error {
     InvalidLength(usize),
     Io(io::Error),
     TimedOut,
+    Mismatch {
+        x: u32,
+        actual: bool,
+        expected: bool,
+    },
+    Outside,
     NotVerified(Option<i32>),
     WrongReply,
 }
@@ -55,6 +61,15 @@ impl fmt::Display for Error {
             }
             Self::Io(e) => write!(f, "checker I/O failed ({e})"),
             Self::TimedOut => write!(f, "checker timed out"),
+            Self::Mismatch {
+                x,
+                actual,
+                expected,
+            } => write!(
+                f,
+                "at input {x} the result is {actual}, expected {expected}"
+            ),
+            Self::Outside => write!(f, "unsupported encoding"),
             Self::NotVerified(code) => write!(f, "checker failed (exit code {code:?})"),
             Self::WrongReply => write!(f, "checker did not return the exact request"),
         }
@@ -137,7 +152,7 @@ fn submit(child: &mut Child, request: &[u8]) -> Result<ExitStatus, Error> {
 }
 
 fn bind(request: Box<[u8]>, code: Option<i32>, stdout: impl Read) -> Result<Verified, Error> {
-    if code != Some(0) {
+    if !matches!(code, Some(0..=2)) {
         return Err(Error::NotVerified(code));
     }
     // Require EOF. A single surplus byte is enough to reject a valid prefix.
@@ -145,10 +160,24 @@ fn bind(request: Box<[u8]>, code: Option<i32>, stdout: impl Read) -> Result<Veri
     stdout
         .take(request.len() as u64 + 1)
         .read_to_end(&mut reply)?;
-    if reply.as_slice() != &*request {
-        return Err(Error::WrongReply);
+    match (code, reply.as_slice()) {
+        (Some(0), bytes) if bytes == &*request => Ok(Verified(request)),
+        (Some(1), &[a, b, c, d, actual, expected]) => {
+            let x = u32::from_le_bytes([a, b, c, d]);
+            let limit = u32::from_le_bytes(request[4..8].try_into().unwrap());
+            let required = x <= limit;
+            if expected != u8::from(required) || actual != u8::from(!required) {
+                return Err(Error::WrongReply);
+            }
+            Err(Error::Mismatch {
+                x,
+                actual: !required,
+                expected: required,
+            })
+        }
+        (Some(2), []) => Err(Error::Outside),
+        _ => Err(Error::WrongReply),
     }
-    Ok(Verified(request))
 }
 
 #[cfg(test)]
@@ -192,7 +221,7 @@ mod tests {
     #[test]
     fn success_requires_exit_zero_and_exact_reply() {
         let f = frame(10, &BORROW).unwrap();
-        for code in [None, Some(1), Some(2), Some(-1)] {
+        for code in [None, Some(3), Some(-1)] {
             assert!(matches!(
                 bind(f.clone(), code, &f[..]),
                 Err(Error::NotVerified(_))
@@ -215,6 +244,30 @@ mod tests {
             bind(f.clone(), Some(0), &mut surplus),
             Err(Error::WrongReply)
         ));
+    }
+
+    #[test]
+    fn semantic_errors_need_an_exact_witness() {
+        let f = frame(10, &BORROW).unwrap();
+        for status in [1, 2] {
+            assert!(matches!(
+                bind(f.clone(), Some(status), &f[..]),
+                Err(Error::WrongReply)
+            ));
+        }
+        for bad in [
+            vec![],
+            vec![10, 0, 0, 0, 0],
+            vec![10, 0, 0, 0, 1, 0],
+            vec![10, 0, 0, 0, 1, 1],
+            vec![10, 0, 0, 0, 2, 1],
+            vec![10, 0, 0, 0, 0, 1, 0],
+        ] {
+            assert!(matches!(
+                bind(f.clone(), Some(1), &bad[..]),
+                Err(Error::WrongReply)
+            ));
+        }
     }
 
     #[test]

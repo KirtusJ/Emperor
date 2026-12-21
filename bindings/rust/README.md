@@ -24,9 +24,10 @@ One request per process. Send binary data to standard input, then close it. The 
 | 0 | Identical complete request through EOF | Keep the original snapshot only after exact comparison |
 | 1 | Four little-endian bytes of the least differing input, one actual bit and one required bit, each represented by a byte | Present a counterexample. Withhold approval |
 | 2 | Empty | Unsupported encoding or malformed request. Withhold a semantic verdict |
+| 3 | Unspecified | Tool invocation or I/O error. Withhold approval |
 | Other, timeout or unexpected reply | Unspecified | No decision. Withhold approval |
 
-The minimal binding exposes the status and rejects all nonzero outcomes. Clients that need the counterexample can use the standalone library or the binary response directly. The optional kernel replay has separate rejection conventions.
+The binding validates the form of the witness, checks the required bit at the supplied input and returns a structured disagreement to the editor. It trusts the checker for the program's actual behavior and the minimality of that input. Never detach a witness from its original request. Only a zero status with the entire matching reply can produce the immutable snapshot. The optional kernel replay has separate rejection conventions.
 
 A caller accepting a whole request from the author would allow the author to select the goal. A program checked at 11 is not necessarily valid at 10. An echo from an arbitrary executable proves nothing. Use a locally trusted absolute executable path, trusted dependencies and a controlled launch environment. The binding assumes a single process, small writes and EOF. Its 10-second wait covers process exit only. A child inheriting pipe handles could keep them open. Run on a worker thread. The sample has no process isolation, remote authentication or policy for hostile local writers.
 
