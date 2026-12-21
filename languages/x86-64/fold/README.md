@@ -4,7 +4,7 @@ A program reads one immutable byte at a time, carries a byte of state and counts
 
 ## Selecting the profile
 
-[ER01](REGISTER.md) keeps the same call and result types, adds three operations on packed register constants and uses a separate loop envelope. It requires explicit selection. The [Unicode scalar counter](applications/utf8/README.md) includes a desktop reader and a measured comparison with Rust.
+[ER01](REGISTER.md) keeps the same call and result types, adds three operations on packed register constants and uses a separate loop envelope. It requires explicit selection. The [Unicode scalar counter](applications/utf8/README.md) includes a desktop reader and a measured comparison with Rust. A [mail inventory reader](applications/mbox/README.md) uses the same profile and verifier for an independently selected task.
 
 ## Try a file
 

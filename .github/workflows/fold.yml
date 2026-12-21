@@ -61,3 +61,12 @@ jobs:
           cargo build --offline --release --locked --bin splendida-fold
           cd "$GITHUB_WORKSPACE/languages/x86-64/fold/applications/utf8"
           python -IBSO cli.py "../../target/release/emperor-fold$suf" "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" "$out/count$suf"
+          cd ../mbox
+          counter --test mail.rs -o "$out/mail-tests$suf"
+          counter mail.rs -o "$out/mail$suf"
+          "$out/mail-tests$suf"
+          python -IBSO audit.py --reader "$out/mail$suf"
+          for a in sysv windows; do
+            "$GITHUB_WORKSPACE/support/target/release/splendida-fold$suf" prove er01 "$a" starts.ft01 "$a.bin" > "$out/mail-$a.sf01"
+            cmp "$a.sf01" "$out/mail-$a.sf01"
+          done
