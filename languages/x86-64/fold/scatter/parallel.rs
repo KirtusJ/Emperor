@@ -1,10 +1,10 @@
-//! Hosted parallel composition of bound EW01 functions. The caller owns all
-//! memory. Scratch is disposable, the output slice has a single commit point.
+//! Hosted parallel composition of bound EW01 functions. The caller supplies
+//! the input, scratch and destination buffers. Scratch is disposable, the output slice has a single commit point.
 #![forbid(unsafe_code)]
 use emperor_index::{Decision, Index, Outcome, Problem};
 use splendida::fold::{
     seams::{Cuts, Error as CutError},
-    Table,
+    Table, Transition,
 };
 use std::thread;
 
@@ -37,7 +37,7 @@ pub enum Audit {
 pub struct Parallel<'a> {
     index: &'a Index,
     cuts: Cuts<'a>,
-    table: Table<'a>,
+    rows: Vec<[Transition; 256]>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -53,7 +53,23 @@ impl<'a> Parallel<'a> {
         let policy = index.evidence().source().table();
         let cuts = Cuts::derive(policy, start).map_err(Error::Cut)?;
         let table = Table::parse(policy).map_err(|_| Error::State)?;
-        Ok(Self { index, cuts, table })
+        // Do not search the run-length encoding on every replayed byte.
+        // Decode once. Compare the complete cache against the distinct
+        // partition-point lookup before exposing a reusable binding.
+        let mut rows = Vec::new();
+        rows.try_reserve_exact(table.states())
+            .map_err(|_| Error::Launch)?;
+        for i in 0..table.states() {
+            let s = u8::try_from(i).map_err(|_| Error::State)?;
+            let row = table.row(s).ok_or(Error::State)?;
+            for (x, entry) in (0..=255u8).zip(&row) {
+                if table.step(s, x).as_ref() != Some(entry) {
+                    return Err(Error::State);
+                }
+            }
+            rows.push(row);
+        }
+        Ok(Self { index, cuts, rows })
     }
     /// Needs input.len() u32 scratch elements. Even a dense input fits in one
     /// native pass. On return only the indicated scratch prefix is a result.
@@ -179,7 +195,7 @@ impl<'a> Parallel<'a> {
     fn replay(&self, chunk: &[u8], mut state: u8, hits: &[u32], last: u8) -> Result<(), Error> {
         let mut n = 0;
         for (i, &x) in chunk.iter().enumerate() {
-            let t = self.table.step(state, x).ok_or(Error::State)?;
+            let t = self.rows.get(usize::from(state)).ok_or(Error::State)?[usize::from(x)];
             if t.event {
                 if hits.get(n) != Some(&(i as u32)) {
                     return Err(Error::Replay);

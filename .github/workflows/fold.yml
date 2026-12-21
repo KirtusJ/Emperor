@@ -116,7 +116,14 @@ jobs:
           "$out/variety$suf"
           counter --crate-name emperor_index --crate-type rlib index.rs -o "$out/libemperor_index.rlib"
           viewer() { counter -L "dependency=$out" --extern emperor_index="$out/libemperor_index.rlib" "$@"; }
-          viewer reader.rs -o "$out/locations$suf"
+          viewer --test parallel.rs -o "$out/setup-test$suf"
+          "$out/setup-test$suf" --test-threads=1
+          viewer --crate-name emperor_parallel --crate-type rlib parallel.rs -o "$out/libemperor_parallel.rlib"
+          stream() { viewer --extern emperor_parallel="$out/libemperor_parallel.rlib" "$@"; }
+          stream reader.rs -o "$out/locations$suf"
+          stream worker_bench.rs -o "$out/workers$suf"
+          python -IBSO workers.py samples/base.csv
+          python -IBSO workers.py samples/expanded.csv
           viewer compare.rs -o "$out/compare-writes$suf"
           viewer --cfg matched compare.rs -o "$out/frame$suf"
           sb="$GITHUB_WORKSPACE/support/target/release"

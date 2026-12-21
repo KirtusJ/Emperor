@@ -61,6 +61,29 @@ def test(args):
                         trials += 2
             finally:
                 fixture.chmod(stat.S_IREAD|stat.S_IWRITE)
+        # Keep a change of state at a worker cut, a batch cut and EOF.
+        limit = 1 << 20
+        edge = bytearray(2 * limit + 7)
+        for offset in [limit // 4, (limit + 2) // 3, limit // 2, limit,
+                       limit + limit // 2, 2 * limit, len(edge) - 2]:
+            edge[offset-2:offset+2] = b"\x0a\x1f\x8b\x01"
+        jobs = 0
+        for raw in (b"", b"\x1f\x8b\n\x09\x08\x00\x01", bytes(edge)):
+            fixture.write_bytes(raw)
+            for mode in modes:
+                want = b"".join(f"{i}\n".encode() for i in expected(mode, raw))
+                for action in ("index", "verify"):
+                    for width in ("1", "3", "4", "32"):
+                        cmd = (args.reader, mode, action, "--jobs", width)
+                        with fixture.open("rb") as f:
+                            result = run(cmd, stdin=f, capture_output=True, check=True)
+                        if result.stdout != want or command(*cmd, stdin=raw) != want:
+                            raise ValueError((mode, action, width, len(raw)))
+                        jobs += 2
+        for args_bad in [(), ("0",), ("-1",), ("+1",), ("01",), ("33",), ("2", "tail")]:
+            if command(args.reader, "lf-byte", "verify", "--jobs", *args_bad, status=3):
+                raise ValueError("output for invalid worker selection")
+        print(jobs, "batched file and pipe reports, 7 worker refusals")
         command(args.reader, "gzip", "index", status=3)
         command(args.reader, "lf-byte", "extra", status=3)
         command(args.reader, "qa-run", "index", "tail", status=3)

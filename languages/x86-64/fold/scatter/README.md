@@ -18,7 +18,9 @@ build --crate-name splendida --crate-type rlib "$s/src/lib.rs" -o "$out/libsplen
 pair() { build -L "dependency=$out" --extern emperor_fold="$out/libemperor_fold.rlib" --extern splendida="$out/libsplendida.rlib" "$@"; }
 pair --crate-name emperor_index --crate-type rlib index.rs -o "$out/libemperor_index.rlib"
 viewer() { pair --extern emperor_index="$out/libemperor_index.rlib" "$@"; }
-viewer reader.rs -o "$out/locations"
+viewer --crate-name emperor_parallel --crate-type rlib parallel.rs -o "$out/libemperor_parallel.rlib"
+stream() { viewer --extern emperor_parallel="$out/libemperor_parallel.rlib" "$@"; }
+stream reader.rs -o "$out/locations"
 printf 'one\ntwo\n' | "$out/locations" lf-byte verify
 ```
 
@@ -31,6 +33,24 @@ The output is `3` followed by `7` on separate lines. With no matches stdout is e
 | `qa-run` | First sample of each maximal run where bit 0 or bit 3 is set. Supply **one row** of projected low bytes, one per pixel. | For [Landsat 8–9 Collection 2 QA_PIXEL](https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands) these are fill and high-confidence cloud flags. Decode the raster and select the low bytes first. Start a new invocation for each row. The tool does no geolocation, raster decoding or classification. |
 
 Streaming keeps the seed and adds the preceding **input** length to each position, even for empty event lists. The safe Rust API returns chunk-relative indices. Check the seed domain before treating the beginning of a dataset as a continuation. A chunk can refuse without erasing earlier successful chunks. A failed output device can still contain a prefix. Use a temporary destination and publish only after a successful close if whole-file replacement is required.
+
+## Process a large file with multiple workers
+
+```sh
+printf 'one\ntwo\n' | "$out/locations" lf-byte verify --jobs 4
+viewer --test parallel.rs -o "$out/work-tests"
+"$out/work-tests" --test-threads=1
+```
+
+With `--jobs N` (decimal 1 to 32), the reader waits for a full 1 MiB batch or EOF. This mode is for finite input. It changes latency, scratch usage and the number of threads. Start with the default for short messages. On one machine four workers were faster than direct native indexing on the three 256 KiB fixtures and slower on all three 16 KiB fixtures. See [measurement conditions and tradeoffs](Measurements.md).
+
+The [host adapter](parallel.rs) accepts only bound programs. At construction [Splendida](https://github.com/KirtusJ/Splendida/blob/7ade03fe6372b70e8727e7489412bfa537e672dc/src/fold/seams.rs) checks whether each nonempty prefix's final byte suffices to determine its state. For every possible last byte compare the starting transition with the rows reached in one step. Equality of successors suffices by induction. Failure gives two prefixes with the same last byte but different states. Event bits may differ. This is why a split between `1f` and `8b` works, even though the event at `8b` needs context. A policy that requires more history can still run serially. The library binds a specific start at a time. The CLI uses at most two bindings, one per possible incoming state of the listed tasks.
+
+Each worker gets an immutable input subslice and an exclusive, equally long scratch slice of 32-bit indices. The worker checks the count bound, exit state and strict order in range before adding the start offset. In `verify` mode it also replays *all* events against the policy and checks every unused slot. Expansion of the policy rows is compared with scalar lookup during binding. In `index` mode a plausible, strictly increasing list with the wrong offsets can survive the structural checks. A negative test demonstrates that distinction.
+
+The coordinator [joins](https://doc.rust-lang.org/std/thread/fn.scope.html) every started worker before publishing. It visits pieces in increasing source order. At each piece, the number of preceding hits is at most the number of preceding input bytes. Moving hits left with [overlap-safe copies](https://doc.rust-lang.org/std/primitive.slice.html#method.copy_within) therefore cannot overwrite a later source. Reversing the traversal loses a hit in the six-slot test. No sorting, append lock or atomic counter is required.
+
+`Parallel::positions` preserves the destination on returned error or shortage. `collect` lets the CLI consume only a successful scratch prefix. Scratch may always change. A failed spawn or caught worker panic under unwinding aborts that batch. The contract excludes process termination, resource exhaustion that aborts the process, global deadlines and device rollback. Each invocation may create its own threads, with 1 MiB of stack requested per thread. Hosts running many independent jobs must budget across invocations.
 
 ## Check a proposed program without executing it
 
@@ -59,6 +79,6 @@ pair --test variety.rs -o "$out/family"
 python3 -IBSO processes.py "$et" "$sf" "$st" "$out/locations"
 ```
 
-The processor tests cover both ABIs, including the foreign convention on the same OS. There are 2,621,440 two-byte calls over both ABIs, five task/seed combinations, 65,536 pairs and four output capacities. Other checks cover alignment, dense and sparse events, every two-way cut of the short three-chunk fixture, exact-capacity and short returns, unchanged suffixes, rollback, wrong offsets with the right count, and all 7,304 one-bit corruptions across six fixed proposals under their original source bindings. [Variable-body tests](variety.rs) use the two receivers on 9,216 further inert images plus size extremes. [Process tests](processes.py) rebuild the examples, compare literal aliases, and check 156 file and pipe results.
+The processor tests cover both ABIs, including the foreign convention on the same OS. There are 2,621,440 two-byte calls over both ABIs, five task/seed combinations, 65,536 pairs and four output capacities. Other checks cover alignment, dense and sparse events, every two-way cut of the short three-chunk fixture, exact-capacity and short returns, unchanged suffixes, rollback, wrong offsets with the right count, and all 7,304 one-bit corruptions across six fixed proposals under their original source bindings. [Variable-body tests](variety.rs) use the two receivers on 9,216 further inert images plus size extremes. [Process tests](processes.py) rebuild the examples, compare literal aliases, and check 156 streaming file and pipe results plus 144 batched reports and seven malformed worker choices.
 
 No precision or confidentiality requirement follows from these tests. The literal entries require readable immutable executable text and stable foreign calling conventions. Data-dependent branches, varying runtime and output length expose information. See the [host boundary](Layout.md#platform-boundary) before considering a deployment.
