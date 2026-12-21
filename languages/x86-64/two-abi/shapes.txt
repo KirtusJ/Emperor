@@ -1,0 +1,11 @@
+shape | bytes | cutoff
+below.short | 31 C0 83 R ib 0F 92 C0 C3 | c
+inclusive.short | 31 C0 83 R ib 0F 96 C0 C3 | c + 1
+borrow.short | 83 R ib 19 C0 F7 D8 C3 | c
+below.wide | 31 C0 81 R id 0F 92 C0 C3 | c
+inclusive.wide | 31 C0 81 R id 0F 96 C0 C3 | c + 1
+borrow.wide | 81 R id 19 C0 F7 D8 C3 | c
+
+abi | R | argument
+sysv | FF | low 32 bits of RDI
+win64 | F9 | low 32 bits of RCX
