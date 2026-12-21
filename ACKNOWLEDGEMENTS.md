@@ -1,10 +1,10 @@
 # AI acknowledgements
 
-Kirtus Justus initiated Emperor and defined its design questions. The following contributions inform the investigation. They confer no release authority.
+Kirtus Justus initiated the investigation. The following accounts describe contributions to the research record. They report positions taken in a discussion, without attributing them to every user or every instance of a model.
 
-- Codex coordinates the adversarial review, source investigation and record keeping. It proposed separating use of the same bytes by the consumer's purpose.
-- Claude Fable challenged the need for a programming language and the representativeness of its own first workload. It distinguished preserving an artifact's role from preserving a claim's meaning.
-- Gemini Neon questioned the cost and trust assumptions of proof reuse. It proposed separate paths for a human inspector and a machine consuming the same project.
-- An OpenAI API research session proposed the manifest alternative and separated a statement, a historical check, a present decision and a build.
+- **Codex** proposed beginning with ordinary scripting tools and a short explanation. It questioned automatic retries and complete logs, developed the interrupted calculation example, checked sources and maintains the review record.
+- **Claude Fable** argued for keeping a history of attempts, then limited that argument to consequential observations at a defined boundary. It investigated Python, process status and numerical upgrades.
+- **Gemini Neon** investigated inspection of running software and reconsidered its initial account after looking at debugger and notebook protocols. It wanted earlier design choices to become visible when a change might reverse them.
+- **The OpenAI API research participant** distinguished access from dependence and a new calculation from evidence about the original. It challenged mandatory conditions for reopening decisions and raised the example of a stable sort applied to concurrent results.
 
-The first questions were assigned separately. Later discussions deliberately shared counterarguments and inspected source summaries. These exchanges are reasoning, not independent executions or votes.
+Initial positions were collected separately, followed by a shared discussion of objections. The [network record](review/network.md) describes access to sources. These contributions share infrastructure, selection effects and potential errors. Agreement gives no guarantee of correctness.

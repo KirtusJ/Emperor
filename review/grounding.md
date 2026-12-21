@@ -1,41 +1,50 @@
-# External grounding
+# What existing software provides
 
-This is an open design investigation. The sources below are constraints on the proposals and leads for comparison. They confer no guarantees on Emperor. Sources inspected on 21 December 2026 UTC include living specifications. Releases and availability must be checked again at any implementation boundary.
+**Initial external review · 21 December 2026 UTC · open.** The distinctions below come from documentation, published research and thought experiments. A documented feature can defeat the claim that no mechanism exists. Its presence does not tell us whether a particular team can find it, afford it or use it correctly.
 
-## Identifying a file
+## Scripts as an interface
 
-A file type needs an unambiguous recognition rule for cooperating readers. A suffix can help select a reader. Renaming a file cannot confer the right structure, contents or permissions.
+[Ousterhout's case for scripting](https://www.tcl-lang.org/doc/scripting.html) describes the value of connecting components developed elsewhere. The essay is an argument from its period. Its categories are too broad to predict the cost, typing discipline or behavior of a modern program.
 
-[RFC 9277 §3](https://www.rfc-editor.org/rfc/rfc9277.html#section-3) explicitly discusses disagreement between a protective application's file recognition and the consuming application. This is an important limitation on a magic number. The ability to distinguish an envelope and the right to use its contents require different evidence.
+### Preparing a run
 
-## Role, format and authority
+- [Python script metadata](https://packaging.python.org/en/latest/specifications/inline-script-metadata/) can describe dependencies, a Python version requirement and tool-specific settings. A dependency range leaves choices open. [uv can lock a script separately](https://docs.astral.sh/uv/guides/scripts/#locking-dependencies). These are different operations. Neither records the data a process later reads.
+- [Python distribution metadata](https://docs.python.org/3/library/importlib.metadata.html) can help identify installed software. A distribution name need not correspond uniquely to an import. In R, [sessionInfo](https://stat.ethz.ch/R-manual/R-devel/library/utils/html/sessionInfo.html) reports information about a session including packages and platform. Identifying a version still leaves the question of what a program assumed about it.
+- [PowerShell pipelines](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines) can pass objects between commands. The manual distinguishes native byte streams. [PowerShell encoding defaults](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding) also vary across versions and operations. A model based on every script emitting lines of text already misses important cases.
 
-| Precedent | What it supplies | Question left for Emperor |
-|---|---|---|
-| [WebAssembly custom sections](https://webassembly.github.io/spec/core/binary/modules.html#custom-section) | A recognized section can contain information ignored by the computational semantics. | Which consumers may inspect commentary? Can it influence selection indirectly? |
-| [Jupyter notebook format](https://nbformat.readthedocs.io/en/latest/format_description.html) | Different kinds of cells and outputs coexist in a document. | How should a reader distinguish recorded output from fresh evidence? |
-| [W3C Web Annotation](https://www.w3.org/TR/annotation-model/#specific-resources) | An annotation can identify a particular portion or state of a resource. | What happens when the subject of a binary note is edited or removed? |
-| [OCI image manifests](https://specs.opencontainers.org/image-spec/manifest/) | Transporting unfamiliar types and interpreting them are distinct operations. | Can we preserve an unrecognized occurrence for exchange while refusing it for computation? |
-| [DSSE](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md) | Authenticated payload type and serialized bytes have defined roles. | Who independently decides whether an authenticated assertion should be relied on? |
-| [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) | Subject matching uses digests regardless of content type. | How should an application identify two uses of the same bytes with different semantics? |
+### Inspecting a running calculation
 
-A model may be influenced by text even when a document says it is only a comment. [OpenAI's agent guidance](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) treats documents and tool results as untrusted input. Examine what a consumer actually receives and the actions the host permits. A prompt or display label alone cannot enforce an authority boundary.
+[Jupyter messaging](https://jupyter-client.readthedocs.io/en/stable/messaging.html) supports inspection requests, replies that can carry multiple media types including JSON, parent messages and display updates. A kernel can emit asynchronous output after reporting idle. An idle status alone cannot close a record of every later effect.
 
-## Existing carriers
+The [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/overview) permits requests for scopes and variables. References tied to suspended execution expire on resumption. Some other references have different lifetime guidance. A useful live handle need not identify a persistent value.
 
-[BagIt](https://www.rfc-editor.org/rfc/rfc8493.html) separates payload and tag manifests. [RO-Crate 1.2](https://www.researchobject.org/ro-crate/specification/1.2/structure.html) describes research objects, including attached and detached metadata. Both challenge the need to invent a new archive. [RFC 8949 §4.2](https://www.rfc-editor.org/rfc/rfc8949.html#section-4.2) provides deterministic CBOR rules. The [Protocol Buffers maintainers](https://protobuf.dev/programming-guides/serialization-not-canonical/) explain why their deterministic serialization does not in general provide canonical identity. Format choice alone cannot resolve equivalent statements or dependence on outside definitions.
+An inspection can itself act. The [Python inspect documentation](https://docs.python.org/3/library/inspect.html#fetching-attributes-statically) explains how ordinary attribute lookup can run code. Static lookup avoids several such paths at the cost of missing some dynamically generated attributes. [CPython monitoring](https://peps.python.org/pep-0669/) allows tools to select events. It does not promise costless observation of arbitrary behavior.
 
-[MLIR bytecode](https://mlir.llvm.org/docs/BytecodeFormat/) distinguishes stability of the carrier from evolution of its dialects. A readable old file can still depend on a changed interpretation. Bind any reusable claim to its actual interpretation and assumptions.
+### Distinguishing an observation from enforcement
 
-## Existing verification and change mechanisms
+[Python audit events](https://docs.python.org/3/library/audit_events.html) include calls involving imports, files and subprocesses. Some events include results. The [audit hook documentation](https://docs.python.org/3/library/sys.html#sys.addaudithook) explicitly rules out relying on Python hooks as a sandbox. [Deno](https://docs.deno.com/runtime/reference/permissions/) has explicit resource permissions and cautions about subprocesses and foreign libraries. [Node.js](https://nodejs.org/api/permissions.html) distinguishes accidental use by trusted code from hostile behavior.
 
-- [Lean proof validation](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) distinguishes checking the statement and permissible axioms from accepting an elaboration. [lean4checker](https://github.com/leanprover/lean4checker) documents that it uses the Lean kernel itself. Counting replay as a second independent kernel would be incorrect.
-- [Aeneas](https://github.com/AeneasVerif/aeneas) translates a subset of Rust for proof assistants including Lean. [Verus](https://github.com/verus-lang/verus) and [Kani](https://model-checking.github.io/kani/) are material alternatives for Rust verification. A new language would need a comparison on equivalent claims and workloads.
-- [Fine-grained Caching of Verification Results](https://leino.science/papers/krml245.pdf) and [Build Systems à la Carte](https://simon.peytonjones.org/assets/pdfs/build-systems-jfp.pdf) are precedents for separating change from the need to redo work. The existence of repeated checks alone does not show that existing tools waste time.
-- [JAX compilation and caching](https://docs.jax.dev/en/latest/jax-101/02-jitting.html) illustrates the cost of treating changing values as static. The baseline rival for a changed coefficient should include passing it to an already built function as data.
+[Linux network namespaces](https://man7.org/linux/man-pages/man7/network_namespaces.7.html) isolate particular networking resources. [Kernel documentation on system call filtering](https://docs.kernel.org/userspace-api/seccomp_filter.html) explains its limited role. One cannot deduce the absence of outside effects from the ability to discard a local snapshot. In particular, the research guests in this investigation intentionally reached a reference service.
 
-## Native handoff
+The [Model Context Protocol tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) already separates structured results, schema and annotations. Its [annotation rules](https://modelcontextprotocol.io/specification/2025-11-25/schema) caution against treating hints from an untrusted server as a basis for action. A description of an operation and enforcement of its permissions are separate claims.
 
-In a conventional build, the [Rust foreign interface](https://doc.rust-lang.org/reference/items/external-blocks.html), [target calling convention](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention) and the [assembler's input contract](https://llvm.org/docs/CommandGuide/llvm-mc.html) have distinct obligations. If Emperor hands off ordinary assembler input, it must explain which facts are preserved through that transformation and which facts it leaves to the supplier and caller.
+## Reading the outcome
 
-No general performance result or historical priority is inferred from these sources. Publication status and corrections were not systematically checked for historical papers. They supply ideas and candidate controls only.
+| Observation | What the named interface actually establishes |
+|---|---|
+| Process status 1 | [pytest](https://docs.pytest.org/en/stable/reference/exit-codes.html) reports test failures. [Git diff with `--exit-code`](https://git-scm.com/docs/git-diff) reports differences. [Robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy) reports successful copying. The same integer permits different interpretations. |
+| A Python timeout | [`subprocess.run` and `Popen.communicate`](https://docs.python.org/3/library/subprocess.html) have different cleanup behavior on timeout. Even terminating a process does not undo an effect already committed elsewhere. |
+| No event in a log | [QueueHandler](https://docs.python.org/3/library/logging.handlers.html#logging.handlers.QueueHandler) can drop a record under specified error conditions. [OpenTelemetry's guidance](https://opentelemetry.io/docs/security/handling-sensitive-data/) also gives good reasons to limit collection deliberately. |
+| A dependency was read | [PROV-DM](https://www.w3.org/TR/prov-dm/) distinguishes use from derivation. [noWorkflow](https://github.com/gems-uff/noworkflow) already targets provenance in Python scripts. [DataLad run](https://docs.datalad.org/en/stable/generated/man/datalad-run.html) can record commands and results, with documented exceptions. The [interrupted calculation](handoff.md) spells out the narrower question. |
+
+One early assertion that an exit code universally contains one byte was wrong. Compare Linux [`WEXITSTATUS`](https://man7.org/linux/man-pages/man2/waitpid.2.html) with [GetExitCodeProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getexitcodeprocess) and the Windows [DWORD definition](https://learn.microsoft.com/en-us/windows/win32/winprog/windows-data-types). Neither width encodes the application's purpose. Python's `check=True` raises for nonzero status by design. The caller can select a more specific interpretation.
+
+## Numerical work
+
+[NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html) can avoid materializing expanded inputs, yet some expressions use large intermediate arrays. [`numpy.vectorize`](https://numpy.org/doc/stable/reference/generated/numpy.vectorize.html) is a convenience interface implemented essentially as a loop. Timing an entire workflow without identifying where work and allocation happen tells us little about the cost of scripting.
+
+The [Python array API](https://data-apis.org/array-api/latest/design_topics/data_interchange.html) and [DLPack's Python specification](https://dmlc.github.io/dlpack/latest/python_spec.html) already address shared data. Copies, lifetimes, device compatibility, mutation and synchronization matter. Representation alone cannot promise a faster calculation. No performance result for Emperor has been obtained.
+
+## Research limits
+
+These sources are a selection. The [maintenance cases](maintenance.md) address version changes, implementation choices and the difference between an available fact and a requirement. The [human and AI studies](studies.md) address different populations and outcomes. A claim of novelty would require a much broader search.

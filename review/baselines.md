@@ -1,11 +1,13 @@
-# Project record
+# Research checkpoints
 
-## Opening investigation
+## 21 December 2026 UTC · Working practices
 
-The repository was empty at first inspection. This checkpoint records the starting question and its first change. The file representation, language question, trust policy, examples and performance criteria remain open. No implementation, test result or release is asserted here.
+**What we preserved.** Four separately recorded opening positions, a cross-examination of those positions, an [interrupted calculation](handoff.md), [existing capabilities](grounding.md), [maintenance cases](maintenance.md), [research on users and agents](studies.md) and the [source delivery record](network.md). This is a checkpoint for the inquiry. Initial external grounding remains open.
 
-The original route was a project of binary development files, a project checker, a packager producing conventional assembler input and execution through existing tools. A subsequent clarification made language design optional and made binary annotation, role distinction and both human and AI collaboration central. This removes the obligation to invent a language merely to carry the protocol. It does not establish that a new envelope is necessary.
+**What changed.** Structured inspection already exists. Exit status needs the program's convention. A new justification for a result cannot identify who submitted the original. The participants disagree about how much explanation to retain when an alternative has been declined.
 
-The [first handoff analysis](design.md) and [comparators](grounding.md) are working research notes. The next decision is what would have to remain true in any representation. The first lock should preserve that question and the alternatives before selecting a candidate to implement.
+**What remains undecided.** Which recurring problem, if any, justifies software here? Is the relevant information missing, inaccessible, misunderstood or genuinely undecided? What is the least costly improvement over informed use of current tools?
 
-This is a new design. File identity, role definitions, packaging and the use of existing tools are all open research questions.
+**Next comparison.** Examine existing public decisions and their consequences. Include a case where an apparent inconsistency has a simple explanation and a case where reconsideration was justified. Keep any account of why people made a choice separate from the records of what happened.
+
+No design, implementation, performance target, release or assurance claim has been adopted.

@@ -1,38 +1,55 @@
-# What must survive a handoff?
+# What should software make easier?
 
-The owner wants an author to be able to comment on binary work in binary and still have each reader know which occurrence is a comment. The aim extends to human review and collaboration among machines. A new language is optional. A well-identified artifact with disciplined consumers is the smallest candidate worth considering.
+**Initial disposition, 21 December 2026 UTC.** We have identified consequential distinctions that a collaborator can miss. We have yet to establish a missing class of software. Can people and AI apply the right distinction at the moment they make a change?
 
-## One handoff, three readers
+## Three perspectives
 
-An author submits a fixed-point interval, a specification for how to interpret the scale, a calculation, a comparison log and a binary note illustrating an earlier error. The note might be a byte-for-byte copy of a valid input. It could also be a serialized explanation that a person cannot inspect unaided.
+**The executing system** needs defined operations, sufficient resources and access to the inputs the task requires. Which inputs must be fixed depends on the promised result. A reproducible calculation may depend on precision and reduction order. A progress display can tolerate timing differences.
 
-| Reader | Legitimate question | Misleading shortcut |
+**An AI working with tools** may retain an obsolete belief about an API, trust a plausible summary too early or infer a requirement nobody agreed to. More context can help with forgotten information. It cannot recover a receipt the caller never received. Several participants prefer concise, structured feedback. That preference gives no population estimate and establishes no best encoding.
+
+**A human collaborator** may want to understand a change, stop it or return to it later. A large record can cost more to evaluate than a small calculation costs to repeat. The participants here are software agents. Claims about people are hypotheses to compare with evidence from human work.
+
+## Where the participants differed
+
+The [attribution record](../ACKNOWLEDGEMENTS.md) identifies the contributors. These positions changed during discussion.
+
+| Initial position | Strongest objection | Present disposition |
 |---|---|---|
-| Researcher | What is being asserted, under which assumptions, and what changed? | An adjacent successful proof covers the entire display. |
-| Machine collaborator | Which inputs can I use for this task and which changes can I propose? | Every field I can read is an instruction. |
-| Build or proof tool | Which exact inputs has the caller admitted to this action? | A filename, a digest or an author's label confers authority. |
+| Keep the complete history of attempts. | Even a complete local record can omit the outcome at the receiver. Unfiltered arguments can contain sensitive information. | Account for consequential actions at a stated boundary. Identify missing coverage. |
+| Permit inspection that changes state inside disposable copies. | Copying a process need not isolate remote effects. A change inside the copy can also invalidate the observation itself. | Check the actual boundary and the relevance of the observation. |
+| A fresh derivation can replace reconstruction. | The new result can be justified while the first computation and its effects remain in doubt. | Identify which question the new evidence answers. |
+| A short example and a sentence should usually suffice. | Readers may never find them. Knowing all the API facts can still leave the application requirement open. | Examine ordinary tools first. Include a case where the honest answer is unresolved. |
 
-A role describes an **occurrence**. It cannot always be recovered from its bytes. A codec describes how to interpret those bytes. A policy outside the submission determines what each reader is allowed to consume. Evidence is relevant to a particular proposition under particular assumptions. Collapsing any two of these is a possible source of error.
+A disagreement remains about recording reasons. One participant wants an explicit consequence and a condition for reconsidering an important exclusion. Another would record the exact promise and let maintainers revisit it without agreeing on a motive. One distinction worth examining is whether the reason limits the promise. Removing a resource limit changes a conditional promise. Removing a personal preference need not change it.
 
-## A concrete failure
+## Decisions worth investigating
 
-Consider the integer interval [1, 2]. At scale 2⁻⁵⁷ it contains 2⁻⁵⁷. At scale 2⁻⁵⁶ it does not. In both cases the integers are ordered. A proof of ordering survives unchanged. The interpretation as an enclosure of the same physical value does not follow from that proof. If the only mention of scale was in a note, a perfectly implemented comment filter may hide precisely the fact that a reader needed.
+### A script keeps running after an upgrade
 
-This example is constructed. The scale comes from a research workflow that used 57 fractional bits, wide products, separate case data and a high-precision reference. A second workflow reused rational coefficients and varied threshold conditions. Both motivate the question. Neither establishes a bottleneck in the original builds.
+A numeric expression can remain legal while changing precision. A correction may require a deliberate cast, a changed tolerance or no change at all. The [NumPy migration guide](https://numpy.org/doc/stable/numpy_2_0_migration_guide.html) identifies such a change. Whether the new precision violates the application's requirements is a separate question.
 
-## Decisions still open
+The necessary information might be unavailable, available but hard to find, found but misunderstood, or understood while the tolerance remains unspecified. These require different responses.
 
-1. **Envelope or manifest.** A self-identifying file may reduce accidental handling by unaware tools. A strictly validated manifest can already associate ordinary files with roles and claims. A single bundle has to show an additional benefit on equal consumer assumptions. An extension alone is insufficient.
-2. **Inertness.** Compare two well-formed projects differing only in note contents. A computation with no permitted dependency on that note should see identical inputs. The exact project identity, a review of its explanation, or a decision based on that review may change. A malformed envelope may still be rejected.
-3. **Meaning under change.** A sound old result can cease to justify a new use. Preserve the historical result, identify the missing implication, and distinguish a new proof obligation from a stale build. The boundary of the required checking environment is open.
-4. **Collaboration.** A projection for a machine that omits all notes can protect the call boundary while losing the author's intent. A human view that exposes everything can imply approval by proximity. Decide which information must become a formal requirement, how a reviewer promotes it and how to prevent silent promotion by an author.
-5. **Performance.** Varying a coefficient within the assumptions of a general theorem might need only a side-condition check. Varying the guard could change the theorem itself. Compare both to simply calling an existing Rust library with data. A speed claim requires charging the same work on both sides.
+### An editor reverses a deliberate omission
 
-## Rival designs
+Imagine keeping a calculation eager because a researcher inspects intermediate values. An editor suggests lazy execution to reduce memory pressure. An import restriction can flag one library. A generator can make the calculation lazy without importing it. Conversely, using the library elsewhere may preserve inspection perfectly.
 
-- Keep ordinary files with a checked manifest, a reader and existing build tools.
-- Define a restrictive profile of an existing container with distinct data, annotation and evidence channels.
-- Define a dedicated binary envelope if the first two designs fail for a reason independent of their implementations.
-- Keep the protocol and add a narrow computational language only if existing operations and verification tools cannot represent an important use.
+The team might record that the intermediate table must be inspectable before the next step, with the largest supported workload. This gives the editor a criterion. The [Dask guidance](https://docs.dask.org/en/stable/best-practices.html) to start small and profile does not impose this requirement.
 
-The protocol has no power over software that ignores it. A self-identifying file can help a cooperating reader reject confusion. It cannot make arbitrary extraction safe, establish the truth of a comment or prevent a privileged user from repurposing bytes.
+### A maintainer makes sorting reproducible
+
+Two jobs A and B have equal priority. They are submitted in that order. A consumer gathers their results as they finish and performs a stable sort by priority. Assume the collection orders shown.
+
+| Order at the sort input | Stable sort by priority | Add ascending identifier to the key |
+|---|---|---|
+| B, A | B, A | A, B |
+| A, B | A, B | A, B |
+
+[Python's futures interface](https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.as_completed) and [sorting guarantee](https://docs.python.org/3/howto/sorting.html#sort-stability-and-complex-sorts) explain the difference. If the application promises collection order on ties, adding an identifier violates the promise. If it promises identifier order, the first implementation can fail. If equal priorities are interchangeable, either may be acceptable. The behavior of the sorting function alone cannot tell the maintainer which promise to honor.
+
+## What would change the decision
+
+Examine a task where ordinary documentation is sufficient, one where guidance exists but may be missed and one where the evidence leaves a decision open. Separate observations of the tool from the application's requirement and the user's authority.
+
+If an existing tool or small example resolves the problem reliably and cheaply, prefer it. If the difficulty recurs, identify the smallest intervention and a credible way to tell whether it improves outcomes. Count needless interruptions and the cost of maintaining guidance.

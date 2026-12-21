@@ -1,17 +1,25 @@
 # Emperor
 
-Emperor investigates how people and AI systems can exchange binary work without losing the distinction between **data, commentary, claims and evidence**.
+Emperor is an open investigation into how people and AI work together on software. We are studying Python and other scripting environments first. The choice of what to build, if anything, is open.
 
-Suppose the same bytes occur twice in a project. In one place they supply a numerical input. In another they illustrate a mistake in a comment. A person inspecting the project needs to see the difference. A build tool needs to receive only the input. A proof about the first occurrence must not grant privileges to the second.
+## An example from everyday work
 
-[Design questions](review/design.md) · [Prior work](review/grounding.md) · [Review method](review/README.md) · [Project record](review/baselines.md)
+Three programs exit with status 1. A copy finished successfully, a comparison found differences, and a test failed. A script that treats every nonzero status as a failed operation will mishandle at least one of them. All three conventions are documented.
 
-## Research scope
+[Robocopy return codes](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy) · [Git diff with `--exit-code`](https://git-scm.com/docs/git-diff) · [pytest exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html)
 
-The proposed development protocol covers projects made of multiple `.emp` files. Rust applications, Lean proofs and native mathematical computation are the first intended uses. We are comparing a self-identifying file, a standard container and a manifest over existing files. A separate programming language would have to justify its cost.
+A competent caller can handle this with a few ordinary lines of Python. That makes it a useful starting question. When does a team need more than the tools it already has?
 
-The initial investigation is open. There is no released file specification or permission to run submitted code. File recognition and handling are being designed from first principles.
+## Research record
 
-## Attribution
+- [Working needs and disagreements](review/design.md) distinguishes personal preferences from requirements and observations.
+- [What existing software provides](review/grounding.md) compares concrete interfaces and their limits.
+- [An interrupted scientific calculation](review/handoff.md) examines what a successor can tell from the same evidence.
+- [Evidence from people and software agents](review/studies.md) examines how practitioners find past work and what agents do with guidance.
+- [Source access](review/network.md) explains what the guest environments could verify.
+- [Method and scope](review/README.md) describes the review and the conditions for advancing a proposal.
+- [Research checkpoints](review/baselines.md) records the status of the investigation.
 
-Kirtus Justus. [MIT license](LICENSE). [AI acknowledgements](ACKNOWLEDGEMENTS.md).
+There is no current implementation or adopted design. Initial external research remains open.
+
+Kirtus Justus · [MIT license](LICENSE) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
