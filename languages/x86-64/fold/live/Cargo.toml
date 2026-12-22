@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 emperor-fold = { path = ".." }
-splendida = { path = "../../../../../Splendida" }
+splendida = { path = "../../../../../Splendida", features = ["shared"] }
 
 [profile.release]
 overflow-checks = true
@@ -28,3 +28,7 @@ path = "bench/author/native.rs"
 [[bin]]
 name = "live-resident"
 path = "bench/author/resident.rs"
+
+[[bin]]
+name = "live-overlap"
+path = "bench/overlap.rs"

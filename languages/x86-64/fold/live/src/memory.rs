@@ -57,7 +57,7 @@ impl Budget {
     pub(super) fn failed(&self) -> bool {
         self.release_fault.load(Ordering::Acquire)
     }
-    fn reserve(&self) -> Result<(), Error> {
+    pub(super) fn reserve(&self) -> Result<(), Error> {
         if self.failed() {
             return Err(Error::Release);
         }
@@ -76,7 +76,7 @@ impl Budget {
         }
         Ok(())
     }
-    fn refund(&self) {
+    pub(super) fn refund(&self) {
         self.used.fetch_sub(1, Ordering::AcqRel);
     }
 }

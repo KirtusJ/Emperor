@@ -13,6 +13,7 @@
 compile_error!("emperor-live requires 64-bit x86 Windows or Linux");
 
 mod catalog;
+pub mod exchange;
 mod memory;
 pub use catalog::{Catalog, Revision, Subscriber};
 #[cfg(test)]
@@ -55,6 +56,7 @@ pub enum Error {
     Poisoned,
     Capacity,
     InvalidCapacity,
+    NativeDisabled,
     Protection,
     Allocation,
     Release,
@@ -77,6 +79,23 @@ fn typed(profile: Profile, image: &[u8]) -> Result<(), Error> {
     .map_err(Error::Type)
 }
 
+// The two hosts share the final seal, binding and invocation rules.
+fn seal(claim: &Retained<'_>, budget: &Arc<Budget>) -> Result<Text, Error> {
+    let text = Text::install(claim, budget)?;
+    typed(claim.profile(), text.image())?;
+    claim
+        .bind(claim.profile(), ABI, text.image())
+        .map_err(|_| Error::Changed)?;
+    Ok(text)
+}
+
+fn invoke(claim: &Retained<'_>, text: &Text, req: stream::Request<'_>) -> Option<u64> {
+    if req.abi != ABI || req.profile != claim.profile() || !std::ptr::eq(req.image, text.image()) {
+        return None;
+    }
+    text.invoke(req.seed, req.input)
+}
+
 impl<'p> Version<'p> {
     fn build(
         generation: u64,
@@ -88,13 +107,7 @@ impl<'p> Version<'p> {
         // No mapping is requested until BOTH checks have succeeded.
         let claim = Retained::check(source.profile, ABI, source.image, table, source.certificate)
             .map_err(Error::Claim)?;
-        let text = Text::install(&claim, budget)?;
-        // Inspect the final RX bytes, including the exact length. The
-        // retained result transports only along full byte equality.
-        typed(claim.profile(), text.image())?;
-        claim
-            .bind(claim.profile(), ABI, text.image())
-            .map_err(|_| Error::Changed)?;
+        let text = seal(&claim, budget)?;
         Ok(Self {
             generation,
             claim,
@@ -107,13 +120,7 @@ impl<'p> Version<'p> {
             .map_err(|_| Error::Changed)
     }
     fn call(&self, req: stream::Request<'_>) -> Option<u64> {
-        if req.abi != ABI
-            || req.profile != self.claim.profile()
-            || !std::ptr::eq(req.image, self.text.image())
-        {
-            return None;
-        }
-        self.text.invoke(req.seed, req.input)
+        invoke(&self.claim, &self.text, req)
     }
 }
 
