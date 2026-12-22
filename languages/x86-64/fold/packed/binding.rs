@@ -61,6 +61,12 @@ impl<'a> Binding<'a> {
     pub fn evidence(&self) -> claims::Fenced<'a> {
         self.claim
     }
+    /// One stateless transition. The seed is checked against this policy,
+    /// independent of any cursor. It cannot be used to inject a prefix.
+    pub fn step(self, seed: u8, byte: u8) -> Result<(u8, bool), Failure> {
+        let v = self.call(seed, core::slice::from_ref(&byte))?;
+        Ok(((v >> 32) as u8, v as u32 != 0))
+    }
     pub fn start(self) -> Cursor<'a> {
         Cursor {
             active: self,
