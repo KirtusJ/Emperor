@@ -1,5 +1,55 @@
 use super::*;
 
+#[test]
+fn paired_columns_cover_all_local_successor_choices() {
+    // 8 dictionary positions, 25 independent low/high cell pairs apiece.
+    // Every image is replayed for all 1,280 logical (seed, byte) pairs.
+    for j in 0..8 {
+        for a in 0..5 {
+            for b in 0..5 {
+                let data = table(5, 4, |q, x| {
+                    if q == 4 || x >= 4 {
+                        4
+                    } else if q + 4 * (x as usize & 1) == j {
+                        if x < 2 {
+                            a
+                        } else {
+                            b
+                        }
+                    } else {
+                        (j + q + usize::from(x)) % 5
+                    }
+                });
+                let p = policy::Policy::read(&data).unwrap();
+                let f = factor::four_columns(&p).unwrap();
+                assert_eq!(ir::body(&f.ops).len(), 179);
+                assert!(checked(&data, &p, &f).is_some());
+            }
+        }
+    }
+}
+
+#[test]
+fn paired_columns_check_the_boundary_and_the_original_failed_case() {
+    let failed = [[1, 2, 0, 4], [2, 3, 4, 0], [3, 0, 1, 2], [4, 1, 2, 0]];
+    let raw = table(5, 4, |q, x| {
+        if x >= 4 || q == 4 {
+            4
+        } else {
+            failed[q][x as usize]
+        }
+    });
+    let found = verify(&raw);
+    assert_eq!(ir::body(&found.ops).len(), 179);
+    let z = table(5, 4, |_, _| 4);
+    let all = policy::Policy::read(&z).unwrap();
+    assert!(checked(&z, &all, &factor::four_columns(&all).unwrap()).is_some());
+    for (q, x) in [(3, 4), (4, 0), (3, 63), (1, 255)] {
+        let near = table(5, 4, |i, t| if (q, x) == (i, t) { 0 } else { 4 });
+        assert!(factor::four_columns(&policy::Policy::read(&near).unwrap()).is_none());
+    }
+}
+
 fn table(n: usize, sink: usize, f: impl Fn(usize, u8) -> usize) -> Vec<u8> {
     let mut out = b"FT01".to_vec();
     out.push(n as u8 - 1);

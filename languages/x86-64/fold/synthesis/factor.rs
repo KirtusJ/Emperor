@@ -75,6 +75,70 @@ fn assign(
 }
 
 pub fn factor(p: &Policy) -> Option<Found> {
+    tagged(p).or_else(|| four_columns(p))
+}
+
+/// Exact fallback. The 16 active cells each store two bits of successor
+/// and one live bit. A single ER01 Window handles all 256 input bytes.
+/// The whole problem is reduced to selecting one of two values per nibble.
+pub(super) fn four_columns(p: &Policy) -> Option<Found> {
+    if p.states != 5 {
+        return None;
+    }
+    let mut mask = 0u32;
+    let mut word = 0u32;
+    for (q, row) in p.cell.iter().enumerate() {
+        for (x, &(d, emit)) in row.iter().enumerate() {
+            if (q == 4 || x >= 4) && d != 4 || emit != (q != 4 && d == 4) {
+                return None;
+            }
+            if d == 4 {
+                continue;
+            }
+            mask |= 1 << (8 * x + q);
+            let index = q + 4 * (x & 1);
+            let nibble = if x < 2 {
+                d
+            } else {
+                ((d & 1) << 3) | ((d & 2) << 1)
+            };
+            word |= u32::from(nibble) << (4 * index);
+        }
+    }
+    // This tag is periodic even OUTSIDE the window: q | tag can never
+    // become 255 for a live state, including on input 63 or 255.
+    let tags = Box::new(std::array::from_fn(|x| ((x & 3) << 2) as u8));
+    let ops = vec![
+        Op::Bank(tags, 1),
+        Op::Window {
+            base: 0,
+            shift: 0,
+            mask,
+            miss: true,
+        },
+        Op::Logic(1, Y, Arg::Reg(Z)),
+        Op::Neg(X),
+        Op::Set(Y, Arg::Reg(X), 0, Z),
+        Op::Emit(Z),
+        // Select mask 3 or 12, then fold bit 3 into bit 0. Reversing
+        // the high pair at construction time makes collisions agree.
+        Op::Set(Y, Arg::Imm(7), 5, Z),
+        Op::Neg(Z),
+        Op::Logic(0, Z, Arg::Imm(15)),
+        Op::Logic(2, Z, Arg::Imm(3)),
+        Op::Replace(word),
+        Op::Logic(0, Y, Arg::Reg(Z)),
+        Op::Set(Y, Arg::Imm(7), 5, Z),
+        Op::Logic(2, Y, Arg::Reg(Z)),
+        Op::Replace(0x0032_3210),
+        Op::Logic(1, Y, Arg::Reg(X)),
+    ];
+    let mut code = [0; 16];
+    code[..5].copy_from_slice(&[0, 1, 2, 3, 255]);
+    (ir::typed(&ops) && ir::body(&ops).len() == 179).then_some(Found { ops, code })
+}
+
+fn tagged(p: &Policy) -> Option<Found> {
     if !(2..=8).contains(&p.states) {
         return None;
     }
