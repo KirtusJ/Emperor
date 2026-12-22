@@ -48,7 +48,7 @@ An early word `00742537` swapped two nibbles. This passed the type system. The i
 
 ## Reproduce
 
-Run from this directory with x86-64 Rust, a POSIX shell, Python 3 and a sibling checkout of the [pinned Splendida tree](https://github.com/KirtusJ/Splendida/tree/d76af5af876d1e7447d71d0b944a60e5afd4fa5e). On Windows use byte-preserving pipes and the corresponding executable names. The desktop program needs only the linked application and Rust libraries at build time. It runs the offline checks over fixed data, then replays each chunk through Splendida while calling a fixed local function. It never maps supplied files as code.
+Run from this directory with x86-64 Rust, a POSIX shell, Python 3 and a sibling checkout of the [pinned Splendida tree](https://github.com/KirtusJ/Splendida/tree/d76af5af876d1e7447d71d0b944a60e5afd4fa5e). On Windows use byte-preserving pipes and the corresponding executable names. The desktop program needs only the linked application and Rust libraries at build time. Review both fixtures before building. The application checks the [linked text](../../LeafBindings.md) and replays each chunk through Splendida while calling a fixed local function. It never maps supplied files as code at runtime.
 
 ```sh
 set -eu

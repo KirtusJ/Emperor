@@ -11,20 +11,18 @@ use splendida::fold::{
 use std::io::{self, Read, Write};
 
 const POLICY: &[u8] = include_bytes!("starts.ft01");
-const SYSTEM: &[u8] = include_bytes!("sysv.bin");
-const WINDOWS: &[u8] = include_bytes!("windows.bin");
 
 fn pair() -> [Checked<'static>; 2] {
     [Windows, SystemV].map(|abi| {
         let (a, raw, map): (_, _, &[u8]) = match abi {
             Windows => (
                 emperor_fold::Abi::Windows,
-                WINDOWS,
+                fixed::win::image().expect("linked Windows counter"),
                 include_bytes!("windows.sf01"),
             ),
             SystemV => (
                 emperor_fold::Abi::SystemV,
-                SYSTEM,
+                fixed::system::image().expect("linked System V counter"),
                 include_bytes!("sysv.sf01"),
             ),
         };
@@ -42,8 +40,12 @@ fn dispatch(r: Request<'_>) -> Option<u64> {
         return None;
     }
     match r.abi {
-        Windows if r.image == WINDOWS => fixed::call(true, r.input, r.seed),
-        SystemV if r.image == SYSTEM => fixed::call(false, r.input, r.seed),
+        Windows if core::ptr::eq(r.image, fixed::win::image()?) => {
+            fixed::call(true, r.input, r.seed)
+        }
+        SystemV if core::ptr::eq(r.image, fixed::system::image()?) => {
+            fixed::call(false, r.input, r.seed)
+        }
         _ => None,
     }
 }
@@ -78,9 +80,21 @@ fn main() -> io::Result<()> {
 }
 
 #[cfg(test)]
+#[path = "../leaf_request.rs"]
+mod leaf_request;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use fixed::SEEDS;
+
+    #[test]
+    fn dispatch_requires_the_linked_image() {
+        for code in pair() {
+            leaf_request::reject_copy(code, dispatch);
+        }
+    }
+
     const TAG: &[u8] = b"From ";
 
     fn step(n: usize, x: u8) -> (usize, bool) {
@@ -125,13 +139,13 @@ mod tests {
             (
                 Windows,
                 emperor_fold::Abi::Windows,
-                WINDOWS,
+                fixed::win::image().expect("linked Windows counter"),
                 include_bytes!("windows.sf01"),
             ),
             (
                 SystemV,
                 emperor_fold::Abi::SystemV,
-                SYSTEM,
+                fixed::system::image().expect("linked System V counter"),
                 include_bytes!("sysv.sf01"),
             ),
         ] {

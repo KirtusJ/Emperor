@@ -78,14 +78,14 @@ fn receiver() {
     let (abi, a, img, proof) = (
         emperor_fold::Abi::Windows,
         fold::Abi::Windows,
-        include_bytes!("windows.bin"),
+        fixed::win::image().unwrap(),
         include_bytes!("windows.sf01"),
     );
     #[cfg(target_os = "linux")]
     let (abi, a, img, proof) = (
         emperor_fold::Abi::SystemV,
         fold::Abi::SystemV,
-        include_bytes!("sysv.bin"),
+        fixed::system::image().unwrap(),
         include_bytes!("sysv.sf01"),
     );
     assert_eq!(emperor_fold::check(abi, img).unwrap().image(), img);

@@ -7,8 +7,6 @@ use splendida::fold::{self, Profile::Er01};
 use std::{fs, hint::black_box as b, time::Instant};
 
 const SPEC: &[u8] = include_bytes!("scalars.ft01");
-const WIN: &[u8] = include_bytes!("windows.bin");
-const SYS: &[u8] = include_bytes!("sysv.bin");
 const WC: &[u8] = include_bytes!("windows.sf01");
 const SC: &[u8] = include_bytes!("sysv.sf01");
 const ONE: usize = 1024 * 1024;
@@ -55,10 +53,12 @@ fn measured<T>(what: &str, n: usize, mut f: impl FnMut() -> T) {
 }
 
 fn setup() {
+    let win = fixed::win::image().unwrap();
+    let sys = fixed::system::image().unwrap();
     assert_eq!(contract::table(), SPEC);
     for (a, abi, raw, cert) in [
-        (emperor_fold::Abi::Windows, fold::Abi::Windows, WIN, WC),
-        (emperor_fold::Abi::SystemV, fold::Abi::SystemV, SYS, SC),
+        (emperor_fold::Abi::Windows, fold::Abi::Windows, win, WC),
+        (emperor_fold::Abi::SystemV, fold::Abi::SystemV, sys, SC),
     ] {
         let code = register::check(a, raw).unwrap();
         let checked = fold::check_profile(Er01, abi, raw, SPEC, cert).unwrap();
@@ -76,9 +76,9 @@ fn setup() {
         }
     }
     let (a, abi, raw, cert) = if cfg!(windows) {
-        (emperor_fold::Abi::Windows, fold::Abi::Windows, WIN, WC)
+        (emperor_fold::Abi::Windows, fold::Abi::Windows, win, WC)
     } else {
-        (emperor_fold::Abi::SystemV, fold::Abi::SystemV, SYS, SC)
+        (emperor_fold::Abi::SystemV, fold::Abi::SystemV, sys, SC)
     };
     measured("type", 8000, || register::check(a, b(raw)).unwrap());
     measured("search", 96, || {

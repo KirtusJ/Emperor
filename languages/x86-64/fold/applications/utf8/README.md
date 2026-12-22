@@ -26,7 +26,7 @@ driver compare.rs -o "$out/compare"
 printf '\360\237\220\247\340\200' | "$out/count"
 ```
 
-Expect 3 on the last command. The penguin is one scalar, then E0 and 80 each need a replacement. The assembly literals in [fixed.rs](fixed.rs) are explicitly trusted application bindings. The binary files travel through the checkers as **data**. Recheck the linked symbols whenever rebuilding. [layout.py](layout.py) supports the unstripped Windows GNU test builds.
+Expect 3 on the last command. The penguin is one scalar, then E0 and 80 each need a replacement. [The binding](fixed.rs) emits the two reviewed binary fixtures at compile time. [Link checks](../../LeafBindings.md) compare addresses, extents and bytes before the receivers check the linked slices. Recheck the linked symbols whenever rebuilding. [layout.py](layout.py) supports the unstripped Windows GNU test builds.
 
 ### Proof and model checks
 

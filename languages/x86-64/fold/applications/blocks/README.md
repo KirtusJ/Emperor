@@ -69,7 +69,7 @@ The kernel checks the formal claim on literal inputs. It does not prove that the
 
 ## Optional fixed native experiment
 
-This step calls exactly two statically linked functions from [fixed.rs](fixed.rs) in a trusted build on x86-64 Windows or Linux. Inspect those literals before building. Neither function is loaded from a file or accepted via a run-time code pointer. Both conventions can be exercised on one host. The timed native pair uses only the host's convention.
+This step calls two functions from [fixed.rs](fixed.rs) in a trusted build on x86-64 Windows or Linux. Review [windows.bin](windows.bin) and [sysv.bin](sysv.bin) before building. These fixtures supply the linked functions at compile time. The [link checks](../../LeafBindings.md) compare addresses, extents and bytes before the first call. Both conventions can be exercised on one host. The timed native pair uses only the host's convention.
 
 ```sh
 rustc --edition=2021 -O -Dwarnings -C overflow-checks=yes --test reference.rs -o "$out/reference"

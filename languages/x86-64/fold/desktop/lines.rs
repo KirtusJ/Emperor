@@ -10,6 +10,9 @@ fn main() -> io::Result<()> {
             "expected only a byte stream on standard input",
         ));
     }
+    if !counter::linked() {
+        return Err(io::Error::other("fixed counter was not linked"));
+    }
     let mut field = counter::CrlfCounter::default();
     let mut input = io::stdin().lock();
     let mut data = [0u8; 32768];

@@ -147,14 +147,14 @@ fn main() {
         (
             Abi::Windows,
             fold::Abi::Windows,
-            &include_bytes!("windows.bin")[..],
+            fixed::win::image().unwrap(),
             include_bytes!("windows.sf01"),
             fixed::windows as Scan,
         ),
         (
             Abi::SystemV,
             fold::Abi::SystemV,
-            &include_bytes!("sysv.bin")[..],
+            fixed::system::image().unwrap(),
             include_bytes!("sysv.sf01"),
             fixed::sysv as Scan,
         ),

@@ -16,7 +16,7 @@ The optional argument bounds each read (1–65,536 bytes, default 16,384). Suppl
 The reader alternates original Windows, compact System V, original System V and compact Windows bodies. Both conventions are called in process using Rust's explicit x86-64 ABIs. This order is a deliberate stress condition. It does not suggest swapping functions is faster.
 
 - The static checker screens all four images for the requested ABI. The [receiver](https://github.com/KirtusJ/Splendida/blob/ad055a511caebfafc5d9f7fd3070d49b124a8d87/docs/stream.md) separately checks the images, the selected [transition table](../blocks.ft01) and each [representation](README.md).
-- At each call the application matches the ABI, exact image and state range to a known symbol. It does not call the bytes used as evidence. Splendida translates through the common abstract state. Copying the raw number can make `/*/` appear complete.
+- At each call the application matches the ABI, [linked image address and length](../../../LeafBindings.md), and state range to a known symbol. A separate copy of the same bytes cannot select that symbol. Splendida translates through the common abstract state. Copying the raw number can make `/*/` appear complete.
 - The reader uses `Stream`. It also walks the table on each input and checks the native result before accepting the chunk. This costs a second traversal. The [timed leaf study](ATTRIBUTION.md) excludes that cost. No timing there describes this reader.
 - The [composition theorem and test](https://github.com/KirtusJ/Splendida/blob/ad055a511caebfafc5d9f7fd3070d49b124a8d87/proof/lean/tests/Switch.lean) connect any number of admitted pieces to the block rule. The Lean result is conditional on the instruction model. The Rust binding, linker and host are trusted separately.
 
@@ -38,7 +38,7 @@ driver -o "$out/stream$suf"
 python -IBSO stream_test.py "$out/stream$suf"
 ```
 
-For a local unstripped Windows GNU build, also run `python -IBSO layout.py "$out/stream.exe"` and the same command for `control.exe` **before** running them. This compares each named linked body with the corresponding file. The two-platform CI exercises builds and results, without claiming a byte comparison for other formats.
+For a local unstripped Windows GNU build, also run `python -IBSO layout.py "$out/stream.exe"` and the same command for `control.exe` **before** running them. This compares each named linked body with the corresponding file. The [five-reader check](../../../LeafBindings.md#check-a-build) also covers unstripped Linux ELF builds.
 
 ## Local observations
 

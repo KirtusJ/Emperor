@@ -16,16 +16,13 @@ use std::{
 };
 
 const POLICY: &[u8] = include_bytes!("../blocks.ft01");
-const FIRST_W: &[u8] = include_bytes!("../windows.bin");
-const FIRST_S: &[u8] = include_bytes!("../sysv.bin");
-const SHORT_W: &[u8] = include_bytes!("windows.bin");
-const SHORT_S: &[u8] = include_bytes!("sysv.bin");
 
 fn choose(
     abi: Abi,
-    img: &'static [u8],
+    linked: Option<&'static [u8]>,
     map: &'static [u8],
 ) -> Result<Checked<'static>, &'static str> {
+    let img = linked.ok_or("incorrect native link")?;
     let convention = match abi {
         Abi::SystemV => emperor::Abi::SystemV,
         Abi::Windows => emperor::Abi::Windows,
@@ -36,41 +33,48 @@ fn choose(
 
 fn set() -> Result<[Checked<'static>; 4], &'static str> {
     Ok([
-        choose(Abi::Windows, FIRST_W, include_bytes!("../windows.sf01"))?,
-        choose(Abi::SystemV, SHORT_S, include_bytes!("sysv.sf01"))?,
-        choose(Abi::SystemV, FIRST_S, include_bytes!("../sysv.sf01"))?,
-        choose(Abi::Windows, SHORT_W, include_bytes!("windows.sf01"))?,
+        choose(
+            Abi::Windows,
+            original::win::image(),
+            include_bytes!("../windows.sf01"),
+        )?,
+        choose(
+            Abi::SystemV,
+            compact::system::image(),
+            include_bytes!("sysv.sf01"),
+        )?,
+        choose(
+            Abi::SystemV,
+            original::system::image(),
+            include_bytes!("../sysv.sf01"),
+        )?,
+        choose(
+            Abi::Windows,
+            compact::win::image(),
+            include_bytes!("windows.sf01"),
+        )?,
     ])
 }
 
-/// Compare only with this build's fixed inputs. Never jump into the image.
+/// Match the checked slice by address and extent. Calls use named symbols.
 fn local(r: Request<'_>) -> Option<u64> {
     if r.profile != splendida::fold::Profile::Ef01 {
         return None;
     }
-    let n = u32::try_from(r.input.len()).ok()?;
-    let p = r.input.as_ptr();
-    let s = r.seed;
-    // SAFETY: only the four reviewed leaf symbols are reachable here.
-    // Each receives the matching ABI, in-domain seed, and a live immutable
-    // slice covering every load. Empty calls skip all input accesses.
-    // No writes, no external calls or reads beyond n. See the byte layouts.
-    unsafe {
-        match (r.abi, r.image) {
-            (Abi::Windows, FIRST_W) if original::STATES.contains(&s) => {
-                Some(original::blocks_win(p, n, s))
-            }
-            (Abi::SystemV, FIRST_S) if original::STATES.contains(&s) => {
-                Some(original::blocks_sysv(p, n, s))
-            }
-            (Abi::Windows, SHORT_W) if compact::STATES.contains(&s) => {
-                Some(compact::compact_win(p, n, s))
-            }
-            (Abi::SystemV, SHORT_S) if compact::STATES.contains(&s) => {
-                Some(compact::compact_sysv(p, n, s))
-            }
-            _ => None,
+    match r.abi {
+        Abi::Windows if core::ptr::eq(r.image, original::win::image()?) => {
+            original::win::call(r.input, r.seed)
         }
+        Abi::SystemV if core::ptr::eq(r.image, original::system::image()?) => {
+            original::system::call(r.input, r.seed)
+        }
+        Abi::Windows if core::ptr::eq(r.image, compact::win::image()?) => {
+            compact::win::call(r.input, r.seed)
+        }
+        Abi::SystemV if core::ptr::eq(r.image, compact::system::image()?) => {
+            compact::system::call(r.input, r.seed)
+        }
+        _ => None,
     }
 }
 
@@ -135,8 +139,20 @@ fn main() -> ExitCode {
 }
 
 #[cfg(test)]
+#[path = "../../leaf_request.rs"]
+mod leaf_request;
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dispatch_requires_the_linked_image() {
+        for code in set().unwrap() {
+            leaf_request::reject_copy(code, local);
+        }
+    }
+
     #[test]
     fn all_ordered_switches() {
         let codes = set().unwrap();

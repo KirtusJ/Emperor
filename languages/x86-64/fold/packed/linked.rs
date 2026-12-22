@@ -4,6 +4,8 @@
 use crate::Failure;
 use emperor_fold::{packed::Layout, Abi};
 
+include!("../leaf_symbols.rs");
+
 macro_rules! body {
     ($name:ident, $raw:ident, $abi:literal, $n:literal, $($byte:literal),+) => {
         core::arch::global_asm!(".text", ".p2align 5",
@@ -11,7 +13,8 @@ macro_rules! body {
             concat!(".global ",stringify!($raw)),
             concat!(stringify!($name),":"),
             concat!(stringify!($raw),":"),
-            $($byte),+
+            $($byte),+,
+            leaf_end!($name, $raw),
         );
         unsafe extern $abi {
             fn $name(p:*const u8,n:u32,init:u8,table:*const u8)->u64;
@@ -86,12 +89,7 @@ macro_rules! dispatch {
 pub(super) fn linked(m: Layout, a: Abi) -> Result<&'static [u8], Failure> {
     macro_rules! inspect {
         ($sym:ident,$bytes:ident) => {{
-            // SAFETY: each declaration is an exact-size, static, read-only
-            // alias at a fixed global_asm label. See module preconditions.
-            let raw = unsafe { &$bytes };
-            if raw.as_ptr() != $sym as *const () as *const u8 {
-                return Err(Failure::Link);
-            }
+            let raw = linked_alias!($sym as *const (), $bytes).ok_or(Failure::Link)?;
             Ok(raw.as_slice())
         }};
     }

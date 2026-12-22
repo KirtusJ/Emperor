@@ -1,6 +1,6 @@
 //! Stream a fixed, reviewed EF01 counter from a Rust application.
 //! No request files, executable mappings or calls through user data.
-//! The Windows and System V bodies below are literal test fixtures.
+//! The host ABI selects one fixed pair fixture at compile time.
 
 #[cfg(not(all(
     target_arch = "x86_64",
@@ -8,35 +8,32 @@
 )))]
 compile_error!("this binding is for Windows x64 and System V AMD64 Linux");
 
+include!("../static_leaf.rs");
+const SEEDS: [u8; 2] = [0, 1];
 #[cfg(target_os = "windows")]
-core::arch::global_asm!(
-    ".text",
-    ".globl ef01_fixed_pair",
-    "ef01_fixed_pair:",
-    ".byte 0x45,0x0f,0xb6,0xd0",
-    ".byte 0x31,0xc0,0x45,0x31,0xc9,0x41,0x39,0xd1,0x73,0x26",
-    ".byte 0x46,0x0f,0xb6,0x04,0x09",
-    ".byte 0x45,0x89,0xc3,0x41,0x80,0xfb,0x0a,0x41,0x0f,0x94,0xc3",
-    ".byte 0x45,0x21,0xd3,0x44,0x01,0xd8,0x41,0x80,0xf8,0x0d,0x41,0x0f,0x94,0xc2",
-    ".byte 0x41,0xff,0xc1,0x41,0x39,0xd1,0x72,0xda",
-    ".byte 0x49,0xc1,0xe2,0x20,0x4c,0x09,0xd0,0xc3",
+static_leaf!(
+    pair,
+    ef01_fixed_pair,
+    EF01_FIXED_PAIR_TEXT,
+    "C",
+    "../examples/pair-windows.bin",
+    60,
+    SEEDS
 );
 #[cfg(target_os = "linux")]
-core::arch::global_asm!(
-    ".text",
-    ".globl ef01_fixed_pair",
-    ".hidden ef01_fixed_pair",
-    ".type ef01_fixed_pair,@function",
-    "ef01_fixed_pair:",
-    ".byte 0x48,0x89,0xf9,0x44,0x0f,0xb6,0xd2,0x89,0xf2",
-    ".byte 0x31,0xc0,0x45,0x31,0xc9,0x41,0x39,0xd1,0x73,0x26",
-    ".byte 0x46,0x0f,0xb6,0x04,0x09",
-    ".byte 0x45,0x89,0xc3,0x41,0x80,0xfb,0x0a,0x41,0x0f,0x94,0xc3",
-    ".byte 0x45,0x21,0xd3,0x44,0x01,0xd8,0x41,0x80,0xf8,0x0d,0x41,0x0f,0x94,0xc2",
-    ".byte 0x41,0xff,0xc1,0x41,0x39,0xd1,0x72,0xda",
-    ".byte 0x49,0xc1,0xe2,0x20,0x4c,0x09,0xd0,0xc3",
-    ".size ef01_fixed_pair,.-ef01_fixed_pair",
+static_leaf!(
+    pair,
+    ef01_fixed_pair,
+    EF01_FIXED_PAIR_TEXT,
+    "C",
+    "../examples/pair-sysv.bin",
+    65,
+    SEEDS
 );
+
+pub fn linked() -> bool {
+    pair::image().is_some()
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[repr(u8)]
@@ -45,12 +42,6 @@ pub enum Phase {
     Idle = 0,
     AfterCr = 1,
 } // only seeds 0/1 are representable
-
-mod ffi {
-    unsafe extern "C" {
-        pub fn ef01_fixed_pair(p: *const u8, n: u32, initial: u8) -> u64;
-    }
-}
 
 pub const MAX_CHUNK: usize = u32::MAX as usize;
 
@@ -81,10 +72,7 @@ fn decode(r: u64, chunk: &[u8], seed: Phase) -> (u32, Phase) {
 
 fn call_fixed(chunk: &[u8], seed: Phase) -> (u32, Phase) {
     assert!(!chunk.is_empty() && chunk.len() <= MAX_CHUNK);
-    // SAFETY: pointer/length come from a live &[u8]; n fits u32; seed is 0 or 1;
-    // the immutable, reviewed leaf above reads only p[0..n] and the
-    // return address, preserves the required registers and never stores.
-    let r = unsafe { ffi::ef01_fixed_pair(chunk.as_ptr(), chunk.len() as u32, seed as u8) };
+    let r = pair::call(chunk, seed as u8).expect("fixed counter was not linked");
     decode(r, chunk, seed)
 }
 

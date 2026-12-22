@@ -13,17 +13,19 @@ use splendida::fold::{
 use std::io::{self, Read, Write};
 
 const TABLE: &[u8] = include_bytes!("scalars.ft01");
-const WIN: &[u8] = include_bytes!("windows.bin");
-const SYS: &[u8] = include_bytes!("sysv.bin");
 
 fn verified(abi: Abi) -> Checked<'static> {
     let (a, raw, proof): (_, _, &[u8]) = match abi {
         Windows => (
             emperor_fold::Abi::Windows,
-            WIN,
+            fixed::win::image().expect("linked Windows counter"),
             include_bytes!("windows.sf01"),
         ),
-        SystemV => (emperor_fold::Abi::SystemV, SYS, include_bytes!("sysv.sf01")),
+        SystemV => (
+            emperor_fold::Abi::SystemV,
+            fixed::system::image().expect("linked System V counter"),
+            include_bytes!("sysv.sf01"),
+        ),
     };
     emperor_fold::register::check(a, raw).expect("static profile");
     fold::check_profile(Er01, abi, raw, TABLE, proof).expect("full state agreement")
@@ -34,8 +36,12 @@ fn dispatch(req: Request<'_>) -> Option<u64> {
         return None;
     }
     match req.abi {
-        Windows if req.image == WIN => Some(fixed::windows(req.input, req.seed)),
-        SystemV if req.image == SYS => Some(fixed::sysv(req.input, req.seed)),
+        Windows if core::ptr::eq(req.image, fixed::win::image()?) => {
+            Some(fixed::windows(req.input, req.seed))
+        }
+        SystemV if core::ptr::eq(req.image, fixed::system::image()?) => {
+            Some(fixed::sysv(req.input, req.seed))
+        }
         _ => None,
     }
 }
@@ -72,9 +78,21 @@ fn main() -> io::Result<()> {
 }
 
 #[cfg(test)]
+#[path = "../leaf_request.rs"]
+mod leaf_request;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use splendida::fold::stream::Failure;
+
+    #[test]
+    fn dispatch_requires_the_linked_image() {
+        for code in [verified(Windows), verified(SystemV)] {
+            leaf_request::reject_copy(code, dispatch);
+        }
+    }
+
     fn expected(b: &[u8]) -> u64 {
         String::from_utf8_lossy(b).chars().count() as u64
     }

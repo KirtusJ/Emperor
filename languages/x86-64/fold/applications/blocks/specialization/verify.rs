@@ -66,17 +66,17 @@ fn main() {
     inspect(
         Abi::Windows,
         fold::Abi::Windows,
-        include_bytes!("windows.bin"),
+        compact::win::image().unwrap(),
         include_bytes!("windows.sf01"),
-        include_bytes!("../windows.bin"),
+        old::win::image().unwrap(),
         include_bytes!("../windows.sf01"),
     );
     inspect(
         Abi::SystemV,
         fold::Abi::SystemV,
-        include_bytes!("sysv.bin"),
+        compact::system::image().unwrap(),
         include_bytes!("sysv.sf01"),
-        include_bytes!("../sysv.bin"),
+        old::system::image().unwrap(),
         include_bytes!("../sysv.sf01"),
     );
     // An unconverted stored 2 means pending slash before and inside after.
