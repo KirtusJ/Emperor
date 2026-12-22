@@ -1,0 +1,11 @@
+reachable_pairs=21 reachable_edges=5376 valid_steps=76 first_refusals=2740
+2-byte words=65536 split_and_whole=true long_substitutions=12288 invalid=12128 legal_reference_bytes=15651 frames=8192
+round=0 paired_ns_B=31.9968 ordinary_rust_ns_B=6.4260
+round=1 paired_ns_B=34.3658 ordinary_rust_ns_B=4.4146
+round=2 paired_ns_B=35.2601 ordinary_rust_ns_B=5.6062
+round=3 paired_ns_B=32.5550 ordinary_rust_ns_B=6.0518
+round=4 paired_ns_B=33.1931 ordinary_rust_ns_B=6.2129
+round=5 paired_ns_B=31.0639 ordinary_rust_ns_B=6.9743
+round=6 paired_ns_B=29.5017 ordinary_rust_ns_B=5.3689
+round=7 paired_ns_B=29.5513 ordinary_rust_ns_B=5.2316
+round=8 paired_ns_B=30.7812 ordinary_rust_ns_B=7.8704
