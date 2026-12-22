@@ -9,7 +9,11 @@ set -eu
 work=$(mktemp -d)
 python3 -B ../witness.py
 python3 -B generate.py "$work/Trial.lean"
-(cd "$model" && lake build X86.Program && lake env lean --run "$work/Trial.lean")
+(cd "$model" && lake build X86.Program && lake env lean -DwarningAsError=true --run "$work/Trial.lean")
 ```
 
-Both calling conventions and three applications give 60 matches and six deliberately wrong ordered-list controls. The driver checks the return target, stack delta, a subset of preserved registers, count of visits to the store site, result word, destination with sentinels, input and frame fields. The translation layer, memory model and finite vectors are limitations. Code fetch, transient execution, faults from physical mappings and arbitrary variable bodies are outside this check. This is an optional differential test. The standard Emperor and Splendida build uses no x86lean dependency.
+Both calling conventions and three applications give 60 matches and six deliberately wrong ordered-list controls. The driver checks the return target, stack delta, preserved registers, count of visits to the store site, result word, destination with sentinels, input and frame fields.
+
+Each trial checks RBX, RBP, RSI, RDI and R12–R15 against distinct nonzero initial values. SysV RDI starts at the frame address. Keeping RSI and RDI unchanged on SysV is a property of these images beyond the ABI requirement. A separate Lean `#guard` runs synthetic empty scans through the same trial for each calling convention. Clearing scratch R8 must pass, and individually clearing any of the eight checked registers must fail. These model-level controls run before the generated cases.
+
+The translation layer, memory model and finite vectors are limitations. Code fetch, transient execution, faults from physical mappings and arbitrary variable bodies are outside this check. This is an optional differential test. The standard Emperor and Splendida build uses no x86lean dependency.

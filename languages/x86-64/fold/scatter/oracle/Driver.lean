@@ -19,8 +19,17 @@ def canary : Val := 3735928559
 def trial (p : Program) (store : Val) (sys : Bool) (seed : Nat) (bs : List Nat)
     (room : Nat) (indices : List Nat) (carry : Nat) : Bool := Id.run do
   let mut s : Cpu := {rip := 4096}
-  for reg in [GPR.rax,.r8,.r9,.r10,.r11,.rdx,.rcx,.rdi,.rbx,.rsi] do
+  for reg in [GPR.rax,.r8,.r9,.r10,.r11,.rdx,.rcx] do
     s := s.setReg .q reg 18446744073709551615
+  -- Distinct full-width values expose clearing, truncation and swaps.
+  -- The SysV argument below takes precedence over the RDI sentinel.
+  let sentinels : List (GPR × Val) :=
+    [(.rbx, 0xbbbbbbbbbbbbbbbb), (.rbp, 0xb0b0b0b0b0b0b0b0),
+      (.rsi, 0x5151515151515151), (.rdi, 0xd1d1d1d1d1d1d1d1),
+      (.r12, 0x1212121212121212), (.r13, 0x1313131313131313),
+      (.r14, 0x1414141414141414), (.r15, 0x1515151515151515)]
+  for (reg, value) in sentinels do
+    s := s.setReg .q reg value
   s := s.setReg .q (if sys then .rdi else .rcx) frame
   s := s.setReg .q .rsp stack
   s := s.writeMem .q stack 8192
@@ -55,3 +64,19 @@ def trial (p : Program) (store : Val) (sys : Bool) (seed : Nat) (bs : List Nat)
     let a := inputBase + BitVec.ofNat 64 i
     if t.readMem .b a != s.readMem .b a then return false
   return true
+
+-- An empty scan may clear a scratch register. Clearing any preserved
+-- register must fail the same trial, even with the right result and stack.
+private def zeroReg (r : GPR) : Program :=
+  ⟨[(4096, ⟨.mov .q (.reg .rax) (.imm 0), 7⟩),
+    (4103, ⟨.mov .q (.reg r) (.imm 0), 7⟩),
+    (4110, ⟨.ret, 1⟩)]⟩
+
+private def registerControls : Bool := Id.run do
+  for sys in [true, false] do
+    unless trial (zeroReg .r8) 0 sys 0 [] 0 [] 0 do return false
+    for reg in [GPR.rbx,.rbp,.rsi,.rdi,.r12,.r13,.r14,.r15] do
+      if trial (zeroReg reg) 0 sys 0 [] 0 [] 0 then return false
+  return true
+
+#guard registerControls

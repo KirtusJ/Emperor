@@ -3,6 +3,7 @@
 #![no_std]
 #![no_main]
 mod birds;
+mod entry_guard;
 mod packet;
 mod scan;
 mod letters {
@@ -224,8 +225,17 @@ fn number(x: u32) {
 }
 #[no_mangle]
 pub extern "C" fn render() -> ! {
-    // Single-threaded guest. Each exclusive borrow below names a distinct
-    // static array. There are no callbacks into the painting code.
+    let Some(claim) = entry_guard::claim() else {
+        exit(7);
+    };
+    render_once(claim)
+}
+
+// Keep the renderer's large stack frame behind the entry check.
+#[inline(never)]
+fn render_once(_claim: entry_guard::Claim) -> ! {
+    // SAFETY: The unique claim is consumed by this call. These eight
+    // distinct arrays have no other access sites.
     let (mesh, mask, pixels, logo, border, samples, index, data) = unsafe {
         (
             &mut *core::ptr::addr_of_mut!(MESH),

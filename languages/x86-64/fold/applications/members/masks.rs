@@ -74,17 +74,27 @@ unsafe fn classify(line: &[u8; 64]) -> Marks {
     }
 }
 
-// A separate performance control. When there is no backslash in a full
-// block, each unescaped quote toggles inside/outside and prefix parity
-// gives the phase of each colon. With an incoming escape the first byte
-// is consumed as string data. All other cases use the scalar reference.
+// Each byte adds at most one event, so the length bounds every partial sum.
+fn check_input(seed: u8, len: usize) {
+    assert!(seed < 3, "invalid member state");
+    assert!(u32::try_from(len).is_ok(), "member input exceeds u32");
+}
+
+/// A separate performance control. When there is no backslash in a full
+/// block, each unescaped quote toggles inside/outside and prefix parity
+/// gives the phase of each colon. With an incoming escape the first byte
+/// is consumed as string data. All other cases use the scalar reference.
+///
+/// # Panics
+/// Panics if the seed exceeds 2 or the input length exceeds `u32::MAX`.
 pub fn hybrid(w: Wide, mut s: u8, input: &[u8]) -> (u8, u32) {
+    check_input(s, input.len());
     let mut count = 0;
     let (lines, end) = input.as_chunks::<64>();
     for line in lines {
         let m = w.marks(line);
         if m.slashes != 0 {
-            let (next, n) = scalar(s, line);
+            let (next, n) = scalar_valid(s, line);
             s = next;
             count += n;
             continue;
@@ -101,12 +111,22 @@ pub fn hybrid(w: Wide, mut s: u8, input: &[u8]) -> (u8, u32) {
         count += (m.colons & use_bits & !inside).count_ones();
         s = (inside >> 63) as u8;
     }
-    let (next, n) = scalar(s, end);
+    let (next, n) = scalar_valid(s, end);
     (next, count + n)
 }
 
+/// Reference scan for the performance controls.
+///
+/// # Panics
+/// Panics if the seed exceeds 2 or the input length exceeds `u32::MAX`.
+pub fn scalar(s: u8, input: &[u8]) -> (u8, u32) {
+    check_input(s, input.len());
+    scalar_valid(s, input)
+}
+
+// Both callers check the whole slice once, including empty input.
 #[inline(never)]
-pub fn scalar(mut s: u8, input: &[u8]) -> (u8, u32) {
+fn scalar_valid(mut s: u8, input: &[u8]) -> (u8, u32) {
     let mut n = 0;
     for &b in input {
         match s {
@@ -131,6 +151,22 @@ pub fn scalar(mut s: u8, input: &[u8]) -> (u8, u32) {
 #[cfg(test)]
 mod test {
     use super::*;
+    #[test]
+    fn invalid_state_before_scan() {
+        for s in [3, u8::MAX] {
+            assert!(std::panic::catch_unwind(|| scalar(s, &[])).is_err());
+            if let Some(w) = Wide::detect() {
+                assert!(std::panic::catch_unwind(|| hybrid(w, s, &[])).is_err());
+                assert!(std::panic::catch_unwind(|| hybrid(w, s, &[58; 64])).is_err());
+            }
+        }
+    }
+    #[test]
+    fn count_bound_without_allocating_the_slice() {
+        let limit = u32::MAX as usize;
+        check_input(2, limit);
+        assert!(std::panic::catch_unwind(|| check_input(0, limit + 1)).is_err());
+    }
     #[test]
     fn lanes_and_sign_bits() {
         let wide = Wide::detect();
@@ -164,6 +200,7 @@ mod test {
         check(&[edge.as_slice(), &[92, 34, 58]].concat(), 0, (0, 1));
         check(&[34, 92], 0, (2, 0));
         check(&[58; 64], 0, (0, 64));
+        check(&[58; 159], 0, (0, 159));
         check(&[58; 64], 1, (1, 0));
         check(&[58; 64], 2, (1, 0));
         check(&[92, 34, 58], 0, (1, 0));

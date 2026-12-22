@@ -20,6 +20,18 @@ python3 -BO design/relief/build.py /path/to/pcp-os /path/to/LibreBodoni-Regular.
 
 [build.py](build.py) checks the font digest, copies original outline points and builds `emperor.elf` and `splendida.elf` in its own `build` directory. The compiler accepted the upstream guest library with two warnings about the pointer signatures of `memset` and `memcpy`. The application build used warnings as errors. The ELF files are guest applications. Loading one as a host executable is unsupported.
 
+## Single entry
+
+The [entry guard](src/entry_guard.rs) admits one renderer per loaded guest image. An unexpected second call exits with status 7 before borrowing any of the eight work arrays. The claim never resets. To test just the guard from the repository root, use a temporary host executable.
+
+```sh
+work=$(mktemp -d)
+rustc --edition=2021 -Dwarnings --test design/relief/src/entry_guard.rs -o "$work/entry-guard"
+"$work/entry-guard"
+```
+
+The host test checks two competing claims and a later refusal. It runs no rendering code. The recorded captures below predate the guard.
+
 ## Capturing the guest files
 
 The following step requires an existing PCP-OS native-application guest with a 1920 × 1080 display and serial logging. This repository does not ship a VM image. The observed setup was a disposable QEMU Q35 guest with software emulation, UEFI, 640 MiB of RAM, networking off and a temporary copy of the boot disk. Load one ELF per boot as a native program through the PCP-OS launcher. Confirm the reported application digest against the file you built.
