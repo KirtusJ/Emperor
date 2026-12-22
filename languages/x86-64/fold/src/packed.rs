@@ -10,6 +10,8 @@
 //! }
 //! ```
 
+pub mod additive;
+
 use crate::{Abi, Outcome, TooLong};
 
 pub const MAX_IMAGE: usize = 66;

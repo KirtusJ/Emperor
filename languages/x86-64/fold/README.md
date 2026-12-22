@@ -12,6 +12,8 @@ A program reads one immutable byte at a time, carries a byte of state and counts
 
 For [P32 and P64](packed/README.md), the FT01 policy supplies the behavior. An untrusted generator derives a layout for a fixed loop. The binding checks both the code and the table passed as a fourth argument. Each layout fixes the loop, restricts the carry to three bits and changes the authorized reads. The [reader](packed/reader.rs) checks the policy and the actual linked bytes before processing input. [GB01](packed/grouped/README.md) reuses a P64 claim for an optional BMI2 loop with explicit CPU detection. Current linked readers require P32F, P64F or GB01F with the [load fences and host conditions](packed/README.md#table-loads-and-host-policy). Earlier timings describe the original, unfenced instructions.
 
+The [additive evaluator](packed/ADDITIVE.md) checks when the final state and event count can be recovered from independent byte weights. The alternative host path requires an explicit result-only contract.
+
 ## Try a file
 
 The Rust tools need no third-party crates. Use the commands below from this directory in a POSIX shell. Use a byte-preserving redirect when running the command elsewhere. The scanner accepts a raw file on standard input. It never runs those bytes.
