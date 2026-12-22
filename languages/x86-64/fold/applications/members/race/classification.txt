@@ -1,0 +1,170 @@
+2369 48ba5555555555555555
+237f 49b83333333333333333
+23a0 48ba0f0f0f0f0f0f0f0f
+23ad 48ba0101010101010101
+ba000 7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+ba010 80808080808080808080808080808080
+ba020 80402010080402018040201008040201
+ba030 08040201000000000804020100000000
+ba040 0000ff0000000000000000ff00000000
+ba050 000000000000ff0000000000000000ff
+ba060 ffffffffffffffff00ff000000000000
+ba070 00000000ff0000000000000000ff0000
+ba100 223a5c
+
+2070 movdqu xmm2, xmmword ptr [r14]
+2075 movdqu xmm0, xmmword ptr [r14 + 0x10]
+207b movdqu xmm3, xmmword ptr [r14 + 0x20]
+2081 movdqu xmm1, xmmword ptr [r14 + 0x30]
+2087 movdqa xmm5, xmm3
+208b movdqa xmm4, xmmword ptr [rsp + 0x190]
+2094 pxor xmm5, xmm4
+2098 movdqa xmm9, xmm2
+209d pxor xmm9, xmm4
+20a2 movdqa xmm7, xmm1
+20a6 pxor xmm7, xmm4
+20aa movdqa xmm8, xmm0
+20af pxor xmm8, xmm4
+20b4 movdqa xmm6, xmm8
+20b9 pand xmm6, xmm14
+20be movdqa xmm4, xmm7
+20c2 pand xmm4, xmm14
+20c7 paddq xmm6, xmm14
+20cc por xmm6, xmm8
+20d1 movdqa xmm8, xmm9
+20d6 pand xmm8, xmm14
+20db paddq xmm4, xmm14
+20e0 por xmm4, xmm7
+20e4 movdqa xmm7, xmm5
+20e8 pand xmm7, xmm14
+20ed paddq xmm7, xmm14
+20f2 paddq xmm8, xmm14
+20f7 por xmm8, xmm9
+20fc por xmm7, xmm5
+2100 movdqa xmm9, xmm0
+2105 movdqa xmm13, xmmword ptr [rsp + 0x180]
+210f pxor xmm9, xmm13
+2114 movdqa xmm5, xmm9
+2119 pand xmm5, xmm14
+211e paddq xmm5, xmm14
+2123 por xmm5, xmm9
+2128 movdqa xmm9, xmm1
+212d pxor xmm9, xmm13
+2132 pand xmm5, xmm6
+2136 movdqa xmm6, xmm9
+213b pand xmm6, xmm14
+2140 paddq xmm6, xmm14
+2145 por xmm6, xmm9
+214a movdqa xmm10, xmm2
+214f pxor xmm10, xmm13
+2154 pand xmm6, xmm4
+2158 movdqa xmm9, xmm10
+215d pand xmm9, xmm14
+2162 paddq xmm9, xmm14
+2167 por xmm9, xmm10
+216c movdqa xmm4, xmm3
+2170 pxor xmm4, xmm13
+2175 pand xmm9, xmm8
+217a movdqa xmm8, xmm4
+217f pand xmm8, xmm14
+2184 paddq xmm8, xmm14
+2189 por xmm8, xmm4
+218e pand xmm8, xmm7
+2193 movdqa xmm7, xmmword ptr [rsp + 0x170]
+219c pxor xmm3, xmm7
+21a0 movdqa xmm4, xmm3
+21a4 pand xmm4, xmm14
+21a9 paddq xmm4, xmm14
+21ae por xmm4, xmm3
+21b2 pxor xmm2, xmm7
+21b6 pand xmm4, xmm8
+21bb movdqa xmm3, xmm2
+21bf pand xmm3, xmm14
+21c4 paddq xmm3, xmm14
+21c9 por xmm3, xmm2
+21cd pxor xmm1, xmm7
+21d1 pand xmm3, xmm9
+21d6 movdqa xmm2, xmm1
+21da pand xmm2, xmm14
+21df paddq xmm2, xmm14
+21e4 por xmm2, xmm1
+21e8 pxor xmm0, xmm7
+21ec pand xmm2, xmm6
+21f0 movdqa xmm8, xmmword ptr [rip + 0xb7e37]
+21f9 movdqa xmm7, xmmword ptr [rip + 0xb7e1f]
+2201 movdqa xmm1, xmm0
+2205 pand xmm1, xmm14
+220a paddq xmm1, xmm14
+220f por xmm1, xmm0
+2213 pand xmm1, xmm5
+2217 movdqa xmm0, xmmword ptr [rip + 0xb7df1]
+221f pandn xmm1, xmm0
+2223 pandn xmm2, xmm0
+2227 pandn xmm3, xmm0
+222b pandn xmm4, xmm0
+222f movdqa xmm0, xmm1
+2233 psrlq xmm0, 0x7
+2238 psrlq xmm1, 0x27
+223d pmuludq xmm1, xmm7
+2241 movdqa xmm5, xmm0
+2245 pmuludq xmm5, xmm8
+224a paddq xmm5, xmm1
+224e movdqa xmm1, xmm2
+2252 psrlq xmm1, 0x7
+2257 psllq xmm5, 0x20
+225c pmuludq xmm0, xmm7
+2260 paddq xmm0, xmm5
+2264 psrlq xmm2, 0x27
+2269 pmuludq xmm2, xmm7
+226d movdqa xmm5, xmm1
+2271 pmuludq xmm5, xmm8
+2276 paddq xmm5, xmm2
+227a movdqa xmm2, xmm3
+227e psrlq xmm2, 0x7
+2283 psllq xmm5, 0x20
+2288 pmuludq xmm1, xmm7
+228c paddq xmm1, xmm5
+2290 psrlq xmm3, 0x27
+2295 pmuludq xmm3, xmm7
+2299 movdqa xmm5, xmm2
+229d pmuludq xmm5, xmm8
+22a2 paddq xmm5, xmm3
+22a6 movdqa xmm3, xmm4
+22aa psrlq xmm3, 0x7
+22af psllq xmm5, 0x20
+22b4 pmuludq xmm2, xmm7
+22b8 paddq xmm2, xmm5
+22bc psrlq xmm4, 0x27
+22c1 pmuludq xmm4, xmm7
+22c5 movdqa xmm5, xmm3
+22c9 pmuludq xmm5, xmm8
+22ce paddq xmm5, xmm4
+22d2 psllq xmm5, 0x20
+22d7 pmuludq xmm3, xmm7
+22db movapd xmm7, xmmword ptr [rip + 0xb7d8d]
+22e3 paddq xmm3, xmm5
+22e7 movdqa xmm4, xmm3
+22eb psrlq xmm4, 0x18
+22f0 psrlq xmm3, 0x10
+22f5 movsd xmm3, xmm4
+22f9 movdqa xmm4, xmm2
+22fd psrlq xmm4, 0x38
+2302 psrlq xmm2, 0x30
+2307 movsd xmm2, xmm4
+230b andpd xmm3, xmm7
+230f andpd xmm2, xmm11
+2314 orpd xmm2, xmm3
+2318 movdqa xmm3, xmm1
+231c psrlq xmm3, 0x8
+2321 shufpd xmm3, xmm1, 0x2
+2326 movdqa xmm1, xmm0
+232a psrlq xmm1, 0x28
+232f psrlq xmm0, 0x20
+2334 movsd xmm0, xmm1
+2338 andpd xmm3, xmm12
+233d andpd xmm0, xmm15
+2342 orpd xmm0, xmm3
+2346 orpd xmm0, xmm2
+234a pshufd xmm1, xmm0, 0xee
+234f por xmm1, xmm0
+2353 movq rax, xmm1

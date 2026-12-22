@@ -37,6 +37,8 @@ The checked observations are **state and count**. Offsets, the reduced bytes as 
 
 The [earlier study](../Blocks.md) compared the cost of shortening with direct execution. The new test holds the producer fixed and changes the rechecker. Prior timings serve as context only.
 
+The [Windows build inspection](Release.md) records the reloads and error paths in one particular build. The [trace replay](replay.py) exercises the arithmetic without running that executable. [Triplet.preserve](https://github.com/KirtusJ/Splendida/blob/bb5a3b0bcb70692c9f97ce25a8a306aa4b28ff4b/proof/lean/Splendida/Triplet.lean) connects full-block classifiers to the count and state invariant in the Lean model. CI pins that proof extension. Its Rust sources are unchanged from the measured version.
+
 ## Paired measurements
 
 Intel Core i5-10210U, Windows x86-64, GNU Rust 1.100.1, Clang 15.0.1, 22 December 2026. Each cell gives first run / repeat. Times are median nanoseconds per **original** byte. The rightmost column is the median of 16 within-round ratios, so dividing the two displayed medians can give a different answer.
