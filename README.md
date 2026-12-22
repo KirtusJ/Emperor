@@ -10,6 +10,10 @@ Emperor is a protocol for developing and reviewing binary programs, with machine
 
 [Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida checker and proofs](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
 
+## Updating a running program
+
+When two scanners encode the same pending byte differently, a replacement can lose an event. The [optional live host](languages/x86-64/fold/live/README.md) checks new instructions, carries the logical state across a change, and lets a reader refuse a policy that would change earlier events. The [AI revision measurements](languages/x86-64/fold/live/bench/README.md) compare native updates with rebuilding Rust or C and with keeping a checked data interpreter resident. The latter is the default.
+
 ## A well-typed program can be wrong
 
 A reader is meant to count carriage-return and line-feed pairs. On `0D 0D 0A` it should report one. [Both versions pass the type check](languages/x86-64/fold/README.md#why-a-type-check-is-useful-and-insufficient). One clears the state on the second carriage return and reports zero. Checking the state transition exposes the error before either program needs to run.

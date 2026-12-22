@@ -1,5 +1,7 @@
 # Typed byte-slice programs
 
+[Replace a running implementation](live/README.md) · [Compare revision costs with Rust and C](live/bench/README.md)
+
 [Generate an ER01 program](synthesis/README.md) · [Measure alternatives](synthesis/Measurements.md) · [Wire checked operations together](circuit/README.md) · [Bind the actual function](LeafBindings.md)
 
 A program reads one immutable byte at a time, carries a byte of state and counts events. For the variable-body profiles the function body is its source. [EF01](SPEC.md) is a static, target-specific profile of Emperor. It admits different straight-line bodies inside one checked traversal. The [cost study](STUDY.md) specifies how to assess reuse. The [comparative results](COST.md) include failed attempts, case timings and a Rust control.

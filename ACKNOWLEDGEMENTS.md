@@ -18,3 +18,9 @@ The threshold proposals in order A, B and C used the same three configurations. 
 For the language study, Neon reconsidered the nine-byte estimate after inspecting the borrow and negate example. Fable called out the host ABI mismatch and the wraparound control. The OpenAI API participant distinguished a second legal SBB spelling from the fixed grammar. Codex developed the language checks and proof model. Other Codex participants prepared independent fixtures, the desktop caller and a source review of Rattle. These are contributions to the same review. No individual answer served as the decision authority.
 
 Kirtus Justus provided the ER01 synthesis and processor-test contributions by Claude, a separate review by Gemini Neon, and the Breakwater demonstration. Codex and collaborating workers adapted the search and comparison tools, implemented deterministic constructions and retained separate measurement and proof records. The Claude, OpenAI and Gemini participants on Roost challenged the state encodings, service assumptions and evaluation design. A review comment alone does not establish a result.
+
+## Live replacement experiments
+
+Kirtus Justus commissioned the comparison of checked native replacement with Rust and C. Codex implemented and integrated the host, storage, tests and studies with contributions on the proof model, generators and controls. The Claude, Gemini and OpenAI participants on Roost proposed lifetime, workload, timing and refusal tests. Their closing assessments interpret shared measurements. They did not independently reproduce those measurements.
+
+The two remote authoring studies used the OpenAI API configuration `gpt-6.2-sol` at low reasoning effort, with an output limit of 768 tokens per matrix reply and 1,280 per register or expression reply. Each request used a fresh prompt and allowed at most one correction. The [revision measurements](languages/x86-64/fold/live/bench/README.md) include adapter overhead and failures.

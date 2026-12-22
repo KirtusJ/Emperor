@@ -33,6 +33,8 @@ jobs:
           cargo build --release --offline --locked --bins
           cargo run --release --offline --locked --example replace
           cargo run --release --offline --locked --example upgrade
+          cargo run --release --offline --locked --bin live-overlap -- check
+          python -IBO bench/records.py
       - name: Check the local matrix worker against the control oracle
         working-directory: Emperor/languages/x86-64/fold/live
         shell: bash
