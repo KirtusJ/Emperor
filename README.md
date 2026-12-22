@@ -37,6 +37,8 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Check behavior across multiple instruction sequences | [Language grammar, limitations and comparison](languages/x86-64/README.md) |
 | Choose an argument register and check a compiler's output | [Unsigned predicates, compiler coverage and least witnesses](languages/x86-64/two-abi/census/README.md) |
 | Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
+| Turn a policy into checked machine code | [ER01 synthesis](languages/x86-64/fold/synthesis/README.md) · [First-fault construction](languages/x86-64/fold/synthesis/Columns.md) · [Comparison with Rust and C](languages/x86-64/fold/synthesis/Measurements.md) |
+| Combine many state updates per event | [Checked routing, common operations and when caching loses](languages/x86-64/fold/circuit/README.md) |
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
 | Return matching byte offsets to a caller | [Checked writes, short buffers and parallel indexing](languages/x86-64/fold/scatter/README.md) · [Worker costs](languages/x86-64/fold/scatter/Threads.md) |
 | Compare two checkers with an actual processor | [The unsigned equality control](languages/x86-64/fold/TESTING.md#testing-unsigned-equality-against-the-processor) |
@@ -48,7 +50,7 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Count member occurrences in previously validated JSON | [Command, indexed replay and literal application proof](languages/x86-64/fold/applications/members/README.md) |
 | Check a counter that needs more than eight states | [Escape handling and the ten-state lower bound](languages/x86-64/fold/applications/frames/README.md) |
 | Track partial input across read boundaries | [Four-state application, verification costs and timings](languages/x86-64/fold/applications/blocks/RESULTS.md) |
-| Connect an editor to a proof assistant | [Rust caller with a binary request and reply](bindings/rust/README.md) |
+| Connect an editor to a proof assistant | [Rust caller with in-process verification and an immutable snapshot](bindings/rust/README.md) |
 | Separate a length proof from a safe copy | [Diagnostic record and measured costs](examples/record/README.md) |
 | Investigate a complete bootable artifact | [512-byte interactive monitor for QEMU](os/README.md) |
 | Check every path in a small abstract model | [Monitor invariant, proof and trace comparison](os/invariant/README.md) |
@@ -64,7 +66,7 @@ The protocol also supports ordinary binary data and a receiver's own exact refer
 
 A successful comparison, a passing test, a theorem under a model, and permission to deploy answer different questions. The project provides no general x86 verification, sandbox, operating-system protection or assurance for safety-critical use.
 
-Two optional [Lean jobs](.github/workflows/lean.yml) check the [application inventory](tests/lean.py) with warnings as errors and replay six writer examples in an [independent instruction model](languages/x86-64/fold/scatter/oracle/README.md). These use different pinned toolchains. A warning gate catches admitted proofs that trigger warnings. It does not audit arbitrary axioms or establish correspondence with every physical processor.
+Two optional [Lean jobs](.github/workflows/lean.yml) check the [application inventory](tests/lean.py) with warnings as errors and replay six writer examples in an [independent instruction model](languages/x86-64/fold/scatter/oracle/README.md). These use different pinned toolchains. The application job also [checks transitive axiom dependencies](tests/Axioms.lean) of eligible declarations in its inventory. The independent x86 job has a separate scope. See the [coverage and remaining assumptions](review/verification.md) before relying on any result.
 
 [Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [Emperor Lang artwork](design/README.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
 

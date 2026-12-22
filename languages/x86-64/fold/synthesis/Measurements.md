@@ -108,6 +108,11 @@ We also reran the original submitted search with seed 1 at its default
 settings. Ten of twelve additional tasks finished inside 300 seconds
 each and gave identical code and maps for both ABIs. The blank-lines and
 null-words runs timed out before publishing any files. Earlier candidates
-mentioned in diagnostics do not count as successful runs.
+mentioned in diagnostics do not count as successful runs. With the
+same seed and parameters and a separate 540-second limit, the two
+retries completed in about 422 and 319 seconds respectively. Both
+matched the submitted code and maps for both calling conventions and
+passed both standalone receivers. Thus all twelve artifacts reproduced
+on this host, with two requiring longer deadlines.
 The timing of the search is a development cost, separate from the cost
 of checking or invoking a result.

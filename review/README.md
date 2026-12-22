@@ -1,5 +1,7 @@
 # Method and scope
 
+[What each verifier checks and what remains assumed](verification.md)
+
 Kirtus Justus commissioned an Adversarial Claim Review of Emperor. The inquiry begins with a practical question. Where do current tools and working habits fail people, AI collaborators and the systems executing their work?
 
 The investigation starts without an assumed product, language, format, implementation, programming style or compatibility obligation. Python and other scripting environments are central. A helpful outcome could be a documented practice, a refinement to an existing tool or evidence that a proposed improvement has no useful role.
