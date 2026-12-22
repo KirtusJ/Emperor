@@ -37,6 +37,18 @@ fn open(cap: usize) -> Slot<'static> {
 }
 
 #[test]
+fn explicit_shutdown_observes_the_last_mapping() {
+    assert_eq!(open(2).close(), Ok(()));
+    assert_eq!(Catalog::from(open(2)).close(), Ok(()));
+    let slot = open(2);
+    memory::fail_once(Error::Release);
+    assert_eq!(slot.close(), Err(Error::Release));
+    let catalog = Catalog::from(open(2));
+    memory::fail_once(Error::Release);
+    assert_eq!(catalog.close(), Err(Error::Release));
+}
+
+#[test]
 fn failed_preparation_refunds_capacity_and_preserves_a_pending_pair() {
     for failure in [Error::Allocation, Error::Protection, Error::Changed] {
         let slot = open(2);

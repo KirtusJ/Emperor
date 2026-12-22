@@ -132,6 +132,15 @@ struct Store<'p> {
 }
 
 impl<'p> Store<'p> {
+    fn close(self) -> Result<(), Error> {
+        let budget = Arc::clone(&self.budget);
+        drop(self);
+        if budget.failed() || budget.live() != 0 {
+            Err(Error::Release)
+        } else {
+            Ok(())
+        }
+    }
     fn snapshot(&self) -> Result<Arc<Version<'p>>, Error> {
         let g = self.current.read().map_err(|_| Error::Poisoned)?;
         Ok(Arc::clone(&g))
@@ -156,6 +165,12 @@ impl<'p> Store<'p> {
 }
 
 impl<'p> Slot<'p> {
+    /// Consume the slot and check release of the final version. A leaked
+    /// handle, including a forgotten prepared version, also fails this check.
+    pub fn close(self) -> Result<(), Error> {
+        self.store.close()
+    }
+
     /// Opt into the platform-specific, trusted-process experiment.
     ///
     /// # Safety

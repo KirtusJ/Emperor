@@ -20,3 +20,11 @@ path = "bench/worker.rs"
 [[bin]]
 name = "live-matrix"
 path = "bench/matrix_worker.rs"
+
+[[bin]]
+name = "live-author"
+path = "bench/author/native.rs"
+
+[[bin]]
+name = "live-resident"
+path = "bench/author/resident.rs"

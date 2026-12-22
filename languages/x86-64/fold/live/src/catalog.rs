@@ -19,6 +19,11 @@ impl<'p> From<Slot<'p>> for Catalog<'p> {
 }
 
 impl<'p> Catalog<'p> {
+    /// Consume the catalog and require that all reservations were returned.
+    pub fn close(self) -> Result<(), Error> {
+        self.store.close()
+    }
+
     pub fn generation(&self) -> Result<u64, Error> {
         self.store.generation()
     }
