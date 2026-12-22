@@ -22,7 +22,7 @@ inductive Op where
   | jump (rel : Nat)
 
 -- Narrower than the survey decoder. Only the forms used here are required.
-def fetch : List Nat → Option (Nat × Op)
+private def decodeForm : List Nat → Option (Nat × Op)
   | 0xbb :: 0 :: 0x7e :: _ => some (3, .bxPage)
   | 0xb7 :: 0x7e :: _ => some (2, .bxPage)
   | 0xbb :: 7 :: 0 :: _ => some (3, .console)
@@ -51,6 +51,12 @@ def fetch : List Nat → Option (Nat × Op)
   | 0x2f :: _ => some (1, .same)
   | _ => none
 
+-- Instance data uses Nat. Check all bytes consumed by this instruction,
+-- including immediate values and both bytes of a near call displacement.
+def fetch (code : List Nat) : Option (Nat × Op) := do
+  let (width, op) ← decodeForm code
+  if (code.take width).all (fun b => b < 256) then some (width, op) else none
+
 -- A linear partition of the code, separate from paths through that code.
 def layout : Nat → Nat → List Nat → Option (List Nat)
   | _, _, [] => some []
@@ -69,7 +75,7 @@ def table (code : List Nat) : List Nat :=
 def relative (pc delta radix : Nat) : Nat :=
   if delta < radix / 2 then pc + delta else pc + delta - radix
 
-def action (s : State) (next : Nat) (op : Op) : Outcome State :=
+def action (sites : List Nat) (s : State) (next : Nat) (op : Op) : Outcome State :=
   let t := {s with pc := next}
   let saved := {t with stack := s.stack / 256}
   let service := {t with ah := 0, bx := 0}
@@ -89,16 +95,56 @@ def action (s : State) (next : Nat) (op : Op) : Outcome State :=
     if 10 ≤ dest then .one {saved with pc := dest} else .error
   | .waitKey => if s.ah = 1 ∧ s.stack = 0 then .one service else .error
   | .display => if s.ah = 2 ∧ s.bx = 2 then .one service else .error
-  | .call d => .one {s with pc := relative next d 65536, stack := s.stack * 256 + next}
+  | .call d =>
+    -- The callee may never return. Check the saved continuation now.
+    if next ∈ sites then
+      .one {s with pc := relative next d 65536, stack := s.stack * 256 + next}
+    else .error
   | .jump d => .one {s with pc := relative next d 256}
   | .branch d => .both t {s with pc := relative next d 256}
 
 def step (code : List Nat) (s : State) : Outcome State :=
-  if s.pc ∈ table code ∧ s.stack < 256^5 then
+  let sites := table code
+  if s.pc ∈ sites ∧ s.stack < 256^5 then
     match fetch (code.drop s.pc) with
     | none => .error
-    | some (width, op) => action s (s.pc + width) op
+    | some (width, op) =>
+      let result := action sites s (s.pc + width) op
+      -- Reject an invalid target or a sixth word on the offending step.
+      if (targets result).all (fun t => decide (t.pc ∈ sites ∧ t.stack < 256^5)) then
+        result
+      else .error
   else .error
+
+-- These local properties hold for any input to the model. They do not
+-- require the particular candidate or the identity of the checked sector.
+theorem fetchBytes {code : List Nat} {width : Nat} {op : Op}
+    (h : fetch code = some (width, op)) : ∀ b ∈ code.take width, b < 256 := by
+  cases got : decodeForm code with
+  | none => simp [fetch, got] at h
+  | some pair =>
+    rcases pair with ⟨n, raw⟩
+    simp [fetch, got] at h
+    exact h.2.1 ▸ h.1
+
+theorem savedSite {sites : List Nat} {s : State} {next d : Nat}
+    (ok : action sites s next (.call d) ≠ .error) : next ∈ sites := by
+  by_cases h : next ∈ sites
+  · exact h
+  · exact False.elim (ok (by simp [action, h]))
+
+theorem validSuccessor {code : List Nat} {s t : State} (h : Edge (step code) s t) :
+    t.pc ∈ table code ∧ t.stack < 256^5 := by
+  unfold Edge step at h
+  dsimp only at h
+  split at h
+  · split at h
+    · simp [targets] at h
+    · split at h
+      · rename_i ok
+        exact of_decide_eq_true ((List.all_eq_true.mp ok) t h)
+      · simp [targets] at h
+  · simp [targets] at h
 
 set_option maxRecDepth 12000
 set_option maxHeartbeats 2000000
@@ -162,6 +208,17 @@ theorem page {s : State} (h : Reached s) (access : pageSite s = true)
 example : check (step (image.set 0x47 0x7c)) initial candidate = false := by decide +kernel
 example : check (step (image.set 0x55 0x7f)) initial candidate = false := by decide +kernel
 example : check (step image) initial candidate.tail = false := by decide +kernel
+
+example : fetch [0xc6, 7, 256] = none := by rfl
+example : fetch [0x74, 256] = none := by rfl
+example : fetch [0xe8, 256, 0] = none := by rfl
+example : fetch [0xe8, 0, 256] = none := by rfl
+example : fetch [0xb0, 255, 256] = some (2, .same) := by rfl
+
+-- A final call to itself has a valid target and no valid continuation.
+example : step (entry ++ List.replicate 170 0x2f ++ [0xe8, 0xfd, 0xff])
+    {initial with pc := 180} = .error := by rfl
+example : step image {initial with pc := 0x18, stack := 256^4} = .error := by rfl
 
 #print axioms Monitor.closed
 #print axioms Monitor.bounds

@@ -4,6 +4,7 @@
 
 use std::ffi::{c_char, c_void, CString};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+mod trace_limit;
 type Ptr = *mut c_void;
 type Trans = extern "C" fn(Ptr, Ptr);
 type Store = extern "C" fn(u32, u32, u64, Ptr);
@@ -44,11 +45,15 @@ extern "C" fn translate(tb: Ptr, _: Ptr) {
 extern "C" fn observe(_: u32, info: u32, addr: u64, pc: Ptr) {
     let pc = pc as usize;
     if !LIVE.load(Relaxed) {
-        if pc != 0x7c0d || addr != 0x7e00 { return; }
+        if pc != 0x7c0d || addr != 0x7e00 {
+            return;
+        }
         LIVE.store(true, Relaxed);
     }
     // Limit the amount of diagnostic output even with a runaway guest.
-    if RECORDS.fetch_add(1, Relaxed) >= 200_000 { return; }
+    if !trace_limit::reserve(&RECORDS) {
+        return;
+    }
     unsafe {
         let shift = qemu_plugin_mem_size_shift(info);
         if let Ok(s) = CString::new(format!("{pc:x} {addr:x} {shift}\n")) {

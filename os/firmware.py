@@ -39,26 +39,28 @@ def stage(aux, bios, video, size, apic=False, preload=True):
     """Only these firmware pairs, two floppy geometries and our known sector."""
     require(bios in (SEA, BOCHS) and video in (VGA, SEAVGA), "pair")
     require(size in (512, FLOPPY), "floppy size")
-    root = Path(os.environ["QEMU_ROM"])
+    folder = os.environ.get("QEMU_ROM")
+    require(folder, "QEMU_ROM is required")
+    root = Path(folder)
     system = pinned(aux if bios == BOCHS else root, bios)
     option = pinned(aux if video == VGA else root, video)
     support = {name: pinned(root, name) for name in ("linuxboot.bin", "linuxboot_dma.bin", "kvmvapic.bin")}
-    m = Machine()
-    for name, data in support.items():
-        (m.base / name).write_bytes(data)
-    (m.base / "main.rom").write_bytes(system)
-    (m.base / SEAVGA).write_bytes(option)
-    (m.base / "vgabios.bin").write_bytes(option)
-    (m.base / "pbos.bin").write_bytes(m.image.ljust(size, b"\0"))
-    a = m.args
-    a[a.index("-L")+1] = str(m.base)
-    a[a.index("VGA")] = "isa-vga"
-    a.extend(["-bios", "main.rom"])
-    if preload:
-        a.extend(["-device", "loader,file=vgabios.bin,addr=0xc0000,force-raw=on"])
-    if not apic:
-        a[a.index("qemu64")] = "qemu64,-apic"
-    return m
+    with Machine().staging() as m:
+        for name, data in support.items():
+            (m.base / name).write_bytes(data)
+        (m.base / "main.rom").write_bytes(system)
+        (m.base / SEAVGA).write_bytes(option)
+        (m.base / "vgabios.bin").write_bytes(option)
+        (m.base / "pbos.bin").write_bytes(m.image.ljust(size, b"\0"))
+        a = m.args
+        a[a.index("-L")+1] = str(m.base)
+        a[a.index("VGA")] = "isa-vga"
+        a.extend(["-bios", "main.rom"])
+        if preload:
+            a.extend(["-device", "loader,file=vgabios.bin,addr=0xc0000,force-raw=on"])
+        if not apic:
+            a[a.index("qemu64")] = "qemu64,-apic"
+        return m
 
 
 def vectors(data):

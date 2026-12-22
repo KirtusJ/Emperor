@@ -14,6 +14,14 @@ We then fixed those five windows for a **separate, platform-specific** snapshot 
 
 ## Reproduction
 
+The [record counter](trace_limit.rs) stops incrementing at 200,000 slots. To check it independently from the emulator in the `os` directory, use a fresh output directory and run the following.
+
+```sh
+mkdir out-trace
+rustc --edition=2021 -Dwarnings -Coverflow-checks=yes --test trace_limit.rs -o out-trace/limit
+out-trace/limit
+```
+
 Use a trusted QEMU 11.1.0 build with TCG plugins enabled. This diagnostic runs locally compiled native code in the host emulator. Build the plugin yourself from reviewed source and never point the test at a received library. The declarations are for [plugin API 7](https://github.com/qemu/qemu/blob/v11.1.0/include/plugins/qemu-plugin.h). The header inspected had SHA-256 `335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9`.
 
 The following commands use PowerShell in the os directory, Rust 1.100.1 for the Windows GNU target and its rust-lld on PATH. They target the name `qemu-system-x86_64.exe`. A first attempt relying on automatic import library generation failed when the packaged dlltool could not launch its assembler. The explicit import library worked.

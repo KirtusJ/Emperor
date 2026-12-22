@@ -66,6 +66,16 @@ fn controls() {
         println!("control {pos:02x}: {old:02x}->{value:02x} {outcome:?}");
     }
     assert_eq!(classify(&IMAGE[..SIZE], &mut []), Capacity);
+    // The same inert control as in Monitor.lean. The last instruction
+    // calls its own site and has no valid continuation to save.
+    let mut terminal = [0x2f; SIZE];
+    terminal[..10].copy_from_slice(&IMAGE[..10]);
+    terminal[180..].copy_from_slice(&[0xe8, 0xfd, 0xff]);
+    let program = Program::parse(&terminal).unwrap();
+    let mut last = START;
+    last.pc = 180;
+    assert_eq!(program.instruction(last.pc), Some((3, Op::Call(-3))));
+    assert!(matches!(program.step(last), Err(monitor::Fault::Target)));
     for n in 0..=IMAGE.len() {
         if n != SIZE {
             assert_eq!(classify(&IMAGE[..n], &mut scratch), Outside);

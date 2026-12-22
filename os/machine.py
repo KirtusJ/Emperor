@@ -1,10 +1,12 @@
 """Local QEMU session for one reviewed, read-only floppy. No host disk or network."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 from queue import Empty, Queue
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import threading
 import time
@@ -15,12 +17,14 @@ from receipt import require, sector
 def command(path):
     exe = os.environ.get("QEMU", "qemu-system-x86_64")
     firmware = os.environ.get("QEMU_ROM")
+    # -drive uses a comma-separated option list even with separate argv.
+    image = str(path).replace(",", ",,")
     return [shutil.which(exe) or exe, *(["-L", firmware] if firmware else []),
             "-machine", "pc,accel=tcg", "-cpu", "qemu64", "-m", "32M",
             "-nodefaults", "-no-user-config", "-no-reboot", "-nic", "none",
             "-monitor", "none", "-serial", "none", "-parallel", "none", "-device", "VGA",
             "-boot", "order=a,strict=on",
-            "-drive", f"if=floppy,format=raw,file={path},readonly=on"]
+            "-drive", f"if=floppy,format=raw,file={image},readonly=on"]
 
 
 class Machine:
@@ -33,14 +37,38 @@ class Machine:
         self.image = self.contents()
         self.work = TemporaryDirectory()
         self.base = Path(self.work.name)
-        (self.base / "pbos.bin").write_bytes(self.image)
-        self.log = (self.base / "log").open("wb")
-        self.args = command("pbos.bin") + ["-display", "none", "-qmp", "stdio"]
+        with self.staging():
+            (self.base / "pbos.bin").write_bytes(self.image)
+            self.args = command("pbos.bin") + ["-display", "none", "-qmp", "stdio"]
+
+    @contextmanager
+    def staging(self):
+        """Release the temporary directory if preparation fails before entry."""
+        try:
+            yield self
+        except BaseException:
+            self.close()
+            raise
+
+    def stage_plugin(self, source, name):
+        """Copy one locally built observation plugin under a fixed basename."""
+        with self.staging():
+            log = {"trace": "writes.txt", "frames": "frame.txt"}[name]
+            suffix = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
+            target = name + suffix
+            shutil.copyfile(source, self.base / target)
+            self.args.extend(["-plugin", "file=./" + target, "-d", "plugin", "-D", log])
 
     def ingest(self):
-        for line in self.p.stdout:
-            self.results.put(json.loads(line))
-        self.results.put(None)
+        try:
+            for line in self.p.stdout:
+                obj = json.loads(line)
+                require(isinstance(obj, dict), "expected a QMP object")
+                self.results.put(obj)
+        except Exception as exc:
+            self.results.put(exc)
+        finally:
+            self.results.put(None)
 
     def message(self):
         while True:
@@ -48,8 +76,11 @@ class Machine:
                 obj = self.results.get(timeout=5)
             except Empty as exc:
                 raise RuntimeError("QEMU timeout") from exc
+            if isinstance(obj, Exception):
+                raise RuntimeError("QMP reader failed") from obj
             if obj is None:
-                raise RuntimeError((self.base / "log").read_text(errors="replace")[-600:])
+                tail = (self.base / "log").read_text(errors="replace")[-600:]
+                raise RuntimeError("QEMU closed the QMP stream " + tail)
             if "event" not in obj:
                 return obj
 
@@ -62,34 +93,33 @@ class Machine:
         return result["return"]
 
     def __enter__(self):
-        try:
-            self.p = subprocess.Popen(self.args, cwd=self.base, stdin=subprocess.PIPE,
-                                      stdout=subprocess.PIPE, stderr=self.log,
-                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        with self.staging():
+            with (self.base / "log").open("wb") as log:
+                self.p = subprocess.Popen(self.args, cwd=self.base, stdin=subprocess.PIPE,
+                                          stdout=subprocess.PIPE, stderr=log,
+                                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             self.reader = threading.Thread(target=self.ingest, daemon=True)
             self.reader.start()
             self.version = self.message()["QMP"]["version"]
             self.qmp("qmp_capabilities")
             return self
-        except BaseException:
-            self.close()
-            raise
 
     def close(self):
-        if hasattr(self, "p"):
-            if self.p.poll() is None:
-                self.p.terminate()
-                try:
-                    self.p.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    self.p.kill()
-                    self.p.wait(timeout=5)
-            if hasattr(self, "reader"):
-                self.reader.join(timeout=3)
-            self.p.stdin.close()
-            self.p.stdout.close()
-        self.log.close()
-        self.work.cleanup()
+        try:
+            if hasattr(self, "p"):
+                if self.p.poll() is None:
+                    self.p.terminate()
+                    try:
+                        self.p.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        self.p.kill()
+                        self.p.wait(timeout=5)
+                if hasattr(self, "reader") and self.reader.ident is not None:
+                    self.reader.join(timeout=3)
+                self.p.stdin.close()
+                self.p.stdout.close()
+        finally:
+            self.work.cleanup()
 
     def __exit__(self, *exc):
         self.close()

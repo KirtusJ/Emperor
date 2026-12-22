@@ -14,7 +14,7 @@ The [observer](frames.rs) runs inside the host emulator. Use a trusted local QEM
 
 The tested configuration was Windows x86-64, Rust 1.100.1 GNU and its rust-lld, QEMU 11.1.0 (v11.1.0-12130-ge470268ff4 with plugins enabled), SeaBIOS 1.16.3, one virtual CPU and TCG. The plugin assumes the [API 7 declarations](https://github.com/qemu/qemu/blob/v11.1.0/include/plugins/qemu-plugin.h) and the [GLib array](https://docs.gtk.org/glib/struct.Array.html) and [byte array](https://docs.gtk.org/glib/struct.ByteArray.html) interfaces. The checked header digest appears in the [earlier store investigation](../TRACE.md). The register handles come from the CPU initialization callback. Only opaque handles are retained when freeing the array. This code does not support multiple CPUs.
 
-Select the emulator and ROMs as in [the boot instructions](../README.md). From the repository root with PowerShell, use these import libraries for this particular distribution.
+Select the emulator and ROMs as in [the boot instructions](../README.md). The [host code](../machine.py) stages the plugin with a `.dll` suffix on Windows, `.dylib` on macOS and `.so` elsewhere. The filename checks use inert files and do not establish compatibility with other QEMU builds. From the repository root with PowerShell, use these import libraries for this particular distribution.
 
 ```powershell
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))

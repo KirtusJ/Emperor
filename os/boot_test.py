@@ -23,13 +23,13 @@ def snapshot():
 
 
 def stage(kind, roms):
-    machine = kind()
-    for name in ROMS:
-        (machine.base / name).write_bytes(roms[name])
-    machine.args[machine.args.index("-L") + 1] = str(machine.base)
-    machine.args[machine.args.index("VGA")] = "VGA,romfile=" + SEAVGA
-    machine.args += ["-bios", SEA]
-    return machine
+    with kind().staging() as machine:
+        for name in ROMS:
+            (machine.base / name).write_bytes(roms[name])
+        machine.args[machine.args.index("-L") + 1] = str(machine.base)
+        machine.args[machine.args.index("VGA")] = "VGA,romfile=" + SEAVGA
+        machine.args += ["-bios", SEA]
+        return machine
 
 
 def differences(before, after, start, end):

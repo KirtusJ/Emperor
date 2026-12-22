@@ -61,12 +61,18 @@ sh regenerate.sh
 python -BS receipt.py
 python -BS change_test.py
 python -B decode.py
+python -BO decode_test.py
+python -IBSO host_test.py
 python -B emulate.py
 lean Page.lean
 # Set QEMU_ROM to the directory containing the five pinned files first.
 python -BSO boot_inputs_test.py
 python -BSO boot_test.py
 ```
+
+The [decoder controls](decode_test.py) keep the checked sector on disk unchanged. The decoder requires the ten startup bytes, rejects legacy prefixes using both the encoding and Capstone details, and checks all four explicit byte accesses through BX. It excludes segment overrides even on loads. These checks supplement the exact receipt.
+
+The [host controls](host_test.py) use temporary files and simulated QMP streams. They check image argument quoting, ROM preflight, cleanup on failure, plugin filenames, event handling and malformed responses. They do not start QEMU.
 
 The last command takes about a minute on the test host. Set `QEMU` if the executable is outside your PATH. The boot test requires `QEMU_ROM`. It snapshots the five SeaBIOS inputs from [the firmware study](Firmware.md) and uses the exact digests in [firmware.py](firmware.py). It stages the checked bytes for both the control and monitor. An absent or different firmware set returns status 2 before boot. A failure after preflight remains a failed test.
 

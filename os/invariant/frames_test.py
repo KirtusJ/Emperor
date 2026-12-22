@@ -1,6 +1,5 @@
 """Test only a self-built host plugin and the single reviewed floppy. See Frames.md."""
 import re
-import shutil
 import struct
 import sys
 import time
@@ -105,8 +104,7 @@ def negative(rows, ivt, check=examine):
 
 
 def measure(plugin, with_plugin, check):
-    shutil.copyfile(plugin, with_plugin.base / "frames.dll")
-    with_plugin.args.extend(["-plugin", "file=./frames.dll", "-d", "plugin", "-D", "frame.txt"])
+    with_plugin.stage_plugin(plugin, "frames")
     with with_plugin as m:
         ivt = vectors(m.ready())
         for letter in "A/=":

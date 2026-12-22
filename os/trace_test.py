@@ -1,7 +1,6 @@
 """Optional instrumented reproduction. Build your own trusted trace library first."""
 import collections
 from pathlib import Path
-import shutil
 import sys
 import time
 
@@ -41,10 +40,7 @@ def analyze(lines):
 
 def run(plugin):
     vm = Machine()
-    suffix = ".dll" if sys.platform == "win32" else ".so"
-    name = "trace" + suffix
-    shutil.copyfile(plugin, vm.base / name)
-    vm.args.extend(["-plugin", "file=./" + name, "-d", "plugin", "-D", "writes.txt"])
+    vm.stage_plugin(plugin, "trace")
     with vm:
         vm.ready()
         for c in "00:41.42.00://=FF:AA.BB.FF://=":
