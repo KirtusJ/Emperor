@@ -1,0 +1,49 @@
+name: Checked native replacement
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: Emperor
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KirtusJ/Splendida
+          ref: bebcf8bfeb044d113fe7bd2fd92fb334efa8acad
+          path: Splendida
+          persist-credentials: false
+      - name: Check publication, migration and pinned native calls
+        working-directory: Emperor/languages/x86-64/fold/live
+        env:
+          RUSTFLAGS: -Dwarnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --release --offline --locked --all-targets
+          cargo test --release --offline --locked --bin live-pair all_pairs -- --ignored
+          cargo build --release --offline --locked --bins
+          cargo run --release --offline --locked --example replace
+          cargo run --release --offline --locked --example upgrade
+      - name: Check the local matrix worker against the control oracle
+        working-directory: Emperor/languages/x86-64/fold/live
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -IB - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("bench/controls").resolve()))
+          import matrix_check
+          worker = Path("target/release/live-matrix" + (".exe" if os.name == "nt" else "")).resolve()
+          matrix_check.exercise(worker, False)
+          matrix_check.malformed(worker)
+          PY
