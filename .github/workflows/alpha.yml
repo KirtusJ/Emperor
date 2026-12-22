@@ -28,8 +28,8 @@ jobs:
       - name: Cross-check the binary language with GNU tools
         run: |
           python3 -IBSO languages/x86-64/replay.py
-          rustc --edition 2021 --test -Dwarnings bindings/rust/desktop.rs -o "$RUNNER_TEMP/desktop"
-          "$RUNNER_TEMP/desktop"
-          rustc --edition 2021 -Dwarnings bindings/rust/example.rs -o "$RUNNER_TEMP/example"
+          python3 -IBSO os/host_test.py
+          rustc --edition=2021 --test -Dwarnings os/trace_limit.rs -o "$RUNNER_TEMP/trace-limit"
+          "$RUNNER_TEMP/trace-limit" --test-threads=1
           rustc --edition 2021 -O -Dwarnings languages/x86-64/processor.rs -o "$RUNNER_TEMP/control"
           "$RUNNER_TEMP/control"

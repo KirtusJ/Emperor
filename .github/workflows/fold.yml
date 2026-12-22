@@ -8,7 +8,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: bb5a3b0bcb70692c9f97ce25a8a306aa4b28ff4b
+          ref: 7720bd4151c94b357fc2b9bb569107aa9d58eff6
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -50,6 +50,10 @@ jobs:
           python -IBSO stream_test.py "$out/stream$suf"
           cd ../../utf8
           counter() { build --extern emperor_fold="$out/libemperor_fold.rlib" --extern splendida="$out/libsplendida.rlib" "$@"; }
+          counter --test "$GITHUB_WORKSPACE/bindings/rust/desktop.rs" -o "$out/desktop$suf"
+          "$out/desktop$suf"
+          counter "$GITHUB_WORKSPACE/bindings/rust/example.rs" -o "$out/example$suf"
+          "$out/example$suf"
           counter --test count.rs -o "$out/scalar-tests$suf"
           counter count.rs -o "$out/count$suf"
           counter compare.rs -o "$out/compare$suf"
@@ -117,6 +121,12 @@ jobs:
           "$out/binding-test$suf"
           counter --crate-name emperor_linked --crate-type rlib binding.rs -o "$out/libemperor_linked.rlib"
           counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" reader.rs -o "$out/reader$suf"
+          counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" --test reader.rs -o "$out/reader-test$suf"
+          "$out/reader-test$suf"
+          python -IBSO ../tests/leaf_layout.py --self-test
+          if [[ "$RUNNER_OS" == Linux ]] || rustc -vV | grep -q '^host: .*windows-gnu$'; then
+            python -IBSO ../tests/leaf_layout.py "../target/lines$suf" "$out/stream$suf" "$out/count$suf" "$out/mail$suf" "$out/reader$suf"
+          fi
           python -IBSO bridge.py "../target/release/emperor-packed$suf" "$packed" "$out/reader$suf"
           counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" measure.rs -o "$out/packed-times$suf"
           python -IBSO analyze.py
@@ -154,3 +164,10 @@ jobs:
           python -IBSO processes.py "../target/release/emperor-scatter$suf" "$sb/splendida-fold$suf" "$sb/splendida-scatter$suf" "$out/locations$suf"
           python -IBSO timing.py samples/room.csv
           python -IBSO timing.py samples/matched.csv frame
+          cd ../synthesis
+          counter main.rs -o "$out/synthesize$suf"
+          counter --test main.rs -o "$out/synth-tests$suf"
+          "$out/synth-tests$suf" --test-threads=1
+          python -IBSO contract.py "$out/synthesize$suf"
+          python -IBSO replay.py "../target/release/emperor-fold$suf" "$sb/splendida-fold$suf"
+          counter ../cross/random.rs -o "$out/random-emitter$suf"

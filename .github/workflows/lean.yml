@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: bb5a3b0bcb70692c9f97ce25a8a306aa4b28ff4b
+          ref: 7720bd4151c94b357fc2b9bb569107aa9d58eff6
           path: support
           persist-credentials: false
       - name: Install the pinned Lean release
@@ -68,6 +68,8 @@ jobs:
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check --no-index --no-deps --only-binary=:all: --target "$RUNNER_TEMP/python" \
             'https://files.pythonhosted.org/packages/d1/39/17747862222bb062e86b501f1f148d5ff589b77908b080d30f7f085cbfb7/capstone-5.0.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl#sha256=273fd8d747d2e35c88f91450be51a603ecfaafb00d96d9f315dcb8689c86193e'
+          PYTHONPATH="$RUNNER_TEMP/python" python3 -BSO os/decode_test.py
+          PYTHONPATH="$RUNNER_TEMP/python" python3 -BSO languages/x86-64/fold/scatter/witness.py
           PYTHONPATH="$RUNNER_TEMP/python" python3 -BS languages/x86-64/fold/scatter/oracle/generate.py "$RUNNER_TEMP/Trial.lean"
           cd support
           lake build X86.Program
