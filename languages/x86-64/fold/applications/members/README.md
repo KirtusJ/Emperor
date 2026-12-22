@@ -1,8 +1,10 @@
 # Counting member occurrences in a JSON document
 
-[Run](#run) · [Proof](Proof.lean) · [Measurements](STUDY.md) · [64-byte experiment](Blocks.md) · [Table](members.ft01) · [Windows](windows.bin) · [System V](sysv.bin)
+[Run](#run) · [Proof](Proof.lean) · [Measurements](STUDY.md) · [64-byte experiment](Blocks.md) · [Rechecked stream and C, C++ and Rust comparisons](race/README.md) · [Table](members.ft01) · [Windows](windows.bin) · [System V](sysv.bin)
 
 Given a well-formed UTF-8 JSON document, this reader counts **every object member at every depth**, including objects inside arrays. It counts a repeated name twice. It ignores colons in quoted strings. Use it for corpus statistics on data whose validity is established independently.
+
+For a streaming **state and count** pair without treating an unfinished string as a parse failure, see the [checked reduction CLI](race/README.md#run-the-counter). The following examples use the original command.
 
 **The reader does not validate JSON.** It reports an unfinished string as an error, but a bare colon succeeds with a count of one. A successful count cannot establish validity, distinct field names or the size of an object after a parser discards duplicate names. [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) describes both member syntax and the interoperability issue.
 

@@ -6,7 +6,10 @@ use splendida::fold::{
     seams::{Cuts, Error as CutError},
     Table, Transition,
 };
-use std::thread;
+use std::{
+    panic::{catch_unwind, AssertUnwindSafe},
+    thread,
+};
 
 pub const MAX_WORKERS: usize = 32;
 
@@ -32,6 +35,19 @@ pub enum Error {
 pub enum Audit {
     Structural,
     Replay,
+}
+
+// Replay does additional work for every byte. See Threads.md for the timing
+// controls. The budget affects scheduling only, never the logical split.
+const STRUCTURAL_BYTES: usize = 24 * 1024;
+const REPLAY_BYTES: usize = 16 * 1024;
+
+fn group_size(n: usize, pieces: usize, audit: Audit) -> usize {
+    let budget = match audit {
+        Audit::Structural => STRUCTURAL_BYTES,
+        Audit::Replay => REPLAY_BYTES,
+    };
+    pieces.div_ceil((n / budget).max(1))
 }
 
 pub struct Parallel<'a> {
@@ -73,6 +89,8 @@ impl<'a> Parallel<'a> {
     }
     /// Needs input.len() u32 scratch elements. Even a dense input fits in one
     /// native pass. On return only the indicated scratch prefix is a result.
+    /// `workers` bounds concurrency including the caller. Preserve one piece
+    /// per requested worker up to input.len(), even when several run inline.
     pub fn collect(
         &self,
         input: &[u8],
@@ -121,18 +139,16 @@ impl<'a> Parallel<'a> {
             });
         }
         let w = n.min(workers);
-        let mut pieces = [Piece::default(); MAX_WORKERS];
+        let pieces = &mut [Piece::default(); MAX_WORKERS][..w];
         let (q, r) = (n / w, n % w);
-        thread::scope(|scope| {
-            let mut jobs = Vec::new();
-            jobs.try_reserve_exact(w).map_err(|_| Error::Launch)?;
-            let mut unused = &mut scratch[..];
+        // Consecutive intervals. cut(w) = n and cut(k+1)-cut(k) is q or q+1.
+        let cut = |k: usize| k * q + k.min(r);
+        let run = |start: usize, group: &mut [Piece], storage: &mut [u32]| {
+            let mut unused = storage;
             let mut status = Ok(());
-            for (k, piece) in pieces[..w].iter_mut().enumerate() {
-                // These two formulas divide [0,n) into consecutive intervals.
-                // base+len = (k+1)*q + min(k+1,r) <= n.
-                let base = k * q + k.min(r);
-                let len = q + usize::from(k < r);
+            for (k, piece) in (start..).zip(group) {
+                let base = cut(k);
+                let len = cut(k + 1) - base;
                 let chunk = &input[base..base + len];
                 let (slots, next) = unused.split_at_mut(len);
                 unused = next;
@@ -167,25 +183,53 @@ impl<'a> Parallel<'a> {
                     *piece = Piece { base, len, used };
                     Ok(())
                 };
-                match thread::Builder::new()
-                    .stack_size(1024 * 1024)
-                    .spawn_scoped(scope, worker)
-                {
-                    Ok(h) => jobs.push(h),
-                    Err(_) => {
-                        status = Err(Error::Launch);
-                        break;
-                    }
-                }
-            }
-            // Join in logical order, including successful spawns before an error.
-            for h in jobs {
-                let result = h.join().unwrap_or(Err(Error::Panicked));
+                // Each piece owns disjoint slots. Discard the entire batch on
+                // failure, but still check later pieces, including after unwind.
+                let result = catch_unwind(AssertUnwindSafe(worker)).unwrap_or(Err(Error::Panicked));
                 status = status.and(result);
             }
             status
-        })?;
-        let count = compact(&pieces[..w], scratch)?;
+        };
+        let size = group_size(n, w, audit);
+        if size == w {
+            run(0, pieces, scratch)?;
+        } else {
+            thread::scope(|scope| {
+                let mut jobs = Vec::new();
+                jobs.try_reserve_exact(w.div_ceil(size) - 1)
+                    .map_err(|_| Error::Launch)?;
+                let mut pending = &mut pieces[..];
+                let mut unused = &mut scratch[..];
+                let mut status = Ok(());
+                let run = &run;
+                let mut start = 0;
+                while pending.len() > size {
+                    let (group, rest) = pending.split_at_mut(size);
+                    pending = rest;
+                    let (slots, rest) = unused.split_at_mut(cut(start + size) - cut(start));
+                    unused = rest;
+                    match thread::Builder::new()
+                        .stack_size(1024 * 1024)
+                        .spawn_scoped(scope, move || run(start, group, slots))
+                    {
+                        Ok(h) => jobs.push(h),
+                        Err(_) => {
+                            status = Err(Error::Launch);
+                            break;
+                        }
+                    }
+                    start += size;
+                }
+                // Run the last group here while earlier groups are active.
+                // Join every launch in source order, retaining the first error.
+                let last = status.and_then(|()| run(start, pending, unused));
+                for h in jobs {
+                    status = status.and(h.join().unwrap_or(Err(Error::Panicked)));
+                }
+                status.and(last)
+            })?;
+        }
+        let count = compact(pieces, scratch)?;
         Ok(Outcome {
             state: self.cuts.after(input),
             count,

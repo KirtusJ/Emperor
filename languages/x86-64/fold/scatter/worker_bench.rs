@@ -1,5 +1,6 @@
 //! Cost of collecting offsets in preallocated storage, excluding setup and printing.
 //! This executable is a measurement aid. It accepts no data or machine code.
+//! See Threads.md for the optional same-process comparison with an earlier adapter.
 use emperor_index::{Abi, Decision, Index, Outcome, Task};
 use emperor_parallel::{Audit, Parallel};
 use std::{hint::black_box as keep, time::Instant};
@@ -39,6 +40,7 @@ fn specialized<const K: u8, const ORDER: bool>(data: &[u8], out: &mut [u32]) -> 
     })
 }
 
+#[cfg(not(paired))]
 const PATHS: [(&str, usize, Audit); 9] = [
     ("rust", 0, Audit::Structural),
     ("ordered", 0, Audit::Structural),
@@ -59,7 +61,15 @@ fn case<const K: u8>(label: &str, task: Task) {
     };
     let code = Index::bind(task, abi).unwrap();
     let pool = Parallel::bind(&code, 0).unwrap();
-    for n in [64usize, 16 * 1024, 256 * 1024, 4 * 1024 * 1024] {
+    #[cfg(paired)]
+    let original = emperor_before::Parallel::bind(&code, 0).unwrap();
+    #[cfg(paired)]
+    let sizes = [
+        64usize, 16384, 32767, 32768, 49151, 49152, 65535, 65536, 98304, 262144, 4194304,
+    ];
+    #[cfg(not(paired))]
+    let sizes = [64usize, 16 * 1024, 256 * 1024, 4 * 1024 * 1024];
+    for n in sizes {
         let mut g = 93913u32;
         let data: Vec<_> = (0..n)
             .map(|i| {
@@ -79,6 +89,62 @@ fn case<const K: u8>(label: &str, task: Task) {
         let reference = specialized::<K, false>(&data, &mut expected);
         let mut scratch = vec![0; n];
         let mut out = vec![0; n];
+        #[cfg(paired)]
+        for round in 0..=10 {
+            for workers in [1, 2, 4, 8, 32] {
+                for audit in [Audit::Structural, Audit::Replay] {
+                    let prior_audit = match audit {
+                        Audit::Structural => emperor_before::Audit::Structural,
+                        Audit::Replay => emperor_before::Audit::Replay,
+                    };
+                    let mut measure = |before: bool| {
+                        scratch.fill(0);
+                        out.fill(u32::MAX);
+                        let start = Instant::now();
+                        let answer = if before {
+                            keep(&original)
+                                .positions(
+                                    keep(&data),
+                                    workers,
+                                    prior_audit,
+                                    keep(&mut scratch),
+                                    keep(&mut out),
+                                )
+                                .unwrap()
+                        } else {
+                            keep(&pool)
+                                .positions(
+                                    keep(&data),
+                                    workers,
+                                    audit,
+                                    keep(&mut scratch),
+                                    keep(&mut out),
+                                )
+                                .unwrap()
+                        };
+                        let elapsed = start.elapsed().as_nanos();
+                        assert_eq!(answer, reference);
+                        assert_eq!(out, expected);
+                        elapsed
+                    };
+                    let before_first = round % 2 == 0;
+                    let first = measure(before_first);
+                    let second = measure(!before_first);
+                    if round != 0 {
+                        let (before, after) = if before_first {
+                            (first, second)
+                        } else {
+                            (second, first)
+                        };
+                        println!(
+                            "{label},{n},{workers},{audit:?},{round},{before_first},{before},{after},{}",
+                            reference.packed()
+                        );
+                    }
+                }
+            }
+        }
+        #[cfg(not(paired))]
         for round in 0..=PATHS.len() {
             for order in 0..PATHS.len() {
                 let path = (round + order) % PATHS.len();
@@ -114,6 +180,9 @@ fn case<const K: u8>(label: &str, task: Task) {
     }
 }
 fn main() {
+    #[cfg(paired)]
+    println!("case,size,workers,audit,round,before_first,before_ns,after_ns,result");
+    #[cfg(not(paired))]
     println!("case,size,round,order,path,calls,ns,result");
     case::<0>("lines", Task::Lines);
     case::<1>("gzip", Task::Gzip);

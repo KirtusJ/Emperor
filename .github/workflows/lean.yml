@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 3a8ac9daa874eeea330b6314bc44caceccec1fe3
+          ref: 509993cf8542f13bcb55e02d35ac595431868243
           path: support
           persist-credentials: false
       - name: Install the pinned Lean release

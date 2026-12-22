@@ -2,7 +2,7 @@
 
 EW01 takes a [typed EF01 fold](../README.md) and writes the zero-based offset of each emitted event. The same variable body decides both the count and the positions. The host provides disjoint input and output slices. If there is insufficient space, the function reports the full requirement without committing any output from that call. Each call can resume from the state returned by its predecessor.
 
-[Machine layout](Layout.md) · [Receiver](../src/scatter.rs) · [Fixed bindings](index.rs) · [Costs](Measurements.md) · [Independent model](oracle/README.md) · [Proof transfer](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/scatter.rs)
+[Machine layout](Layout.md) · [Receiver](../src/scatter.rs) · [Fixed bindings](index.rs) · [Costs](Measurements.md) · [Thread grouping](Threads.md) · [Independent model](oracle/README.md) · [Proof transfer](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/scatter.rs)
 
 ## Run the indexer
 
@@ -42,7 +42,7 @@ viewer --test parallel.rs -o "$out/work-tests"
 "$out/work-tests" --test-threads=1
 ```
 
-With `--jobs N` (decimal 1 to 32), the reader waits for a full 1 MiB batch or EOF. This mode is for finite input. It changes latency, scratch usage and the number of threads. Start with the default for short messages. On one machine four workers were faster than direct native indexing on the three 256 KiB fixtures and slower on all three 16 KiB fixtures. See [measurement conditions and tradeoffs](Measurements.md).
+With `--jobs N` (decimal 1 to 32), the reader waits for a full 1 MiB batch or EOF. This mode is for finite input. It changes latency, scratch usage and the maximum number of threads. N bounds logical pieces. [Thread grouping](Threads.md) lets one worker handle adjacent pieces and keeps work on the caller when the batch is small. The [earlier measurements](Measurements.md) used a separate thread per piece. Start with the default for short messages.
 
 The [host adapter](parallel.rs) accepts only bound programs. At construction [Splendida](https://github.com/KirtusJ/Splendida/blob/3a8ac9daa874eeea330b6314bc44caceccec1fe3/src/fold/seams.rs) checks whether each nonempty prefix's final byte suffices to determine its state. For every possible last byte compare the starting transition with the rows reached in one step. Equality of successors suffices by induction. Failure gives two prefixes with the same last byte but different states. Event bits may differ. This is why a split between `1f` and `8b` works, even though the event at `8b` needs context. A policy that requires more history can still run serially. The library binds a specific start at a time. The CLI uses at most two bindings, one per possible incoming state of the listed tasks.
 

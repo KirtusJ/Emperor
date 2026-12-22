@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 3a8ac9daa874eeea330b6314bc44caceccec1fe3
+          ref: 509993cf8542f13bcb55e02d35ac595431868243
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -78,6 +78,22 @@ jobs:
           counter --cfg member_blocks blocks.rs -o "$out/blocks$suf"
           python -IBSO analysis.py
           python -IBSO analysis.py block-repeat.csv
+          counter --cfg member_blocks --test count.rs -o "$out/count-test$suf"
+          "$out/count-test$suf"
+          counter --cfg member_blocks count.rs -o "$out/stream-count$suf"
+          python -IBSO race/stream.py "$out/stream-count$suf"
+          python -IBSO race/check.py race/timing-first.csv
+          python -IBSO race/check.py race/timing-repeat.csv
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            clang -O3 -ffreestanding -Wall -Wextra -Werror -std=c11 -c race/scalar.c -o "$out/scalar.o"
+            clang -O3 -ffreestanding -Wall -Wextra -Werror -std=c++17 -fno-exceptions -fno-rtti -mavx2 -mpopcnt -c race/wide.cpp -o "$out/wide.o"
+            counter --cfg member_blocks -C link-arg="$out/scalar.o" -C link-arg="$out/wide.o" race/trial.rs -o "$out/trial"
+            if grep -qw avx2 /proc/cpuinfo && grep -qw popcnt /proc/cpuinfo; then
+              "$out/trial" --stress
+            else
+              echo '::notice::C++ stress control needs AVX2 and POPCNT. Only the link was checked.'
+            fi
+          fi
           counter --test members.rs -o "$out/member-tests$suf"
           counter members.rs -o "$out/members$suf"
           counter study.rs -o "$out/member-study$suf"

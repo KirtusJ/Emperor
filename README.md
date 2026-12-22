@@ -38,8 +38,9 @@ A successful check exits silently with status 0. Repeat with 11. That claim fail
 | Choose an argument register and check a compiler's output | [Unsigned predicates, compiler coverage and least witnesses](languages/x86-64/two-abi/census/README.md) |
 | Distinguish return values from other processor effects | [Register, scratch and continuation measurements](languages/x86-64/two-abi/processor/README.md) |
 | Check a complete byte traversal before use | [Static types and checked loop edges](languages/x86-64/fold/SPEC.md) |
-| Return matching byte offsets to a caller | [Checked writes, short buffers and parallel indexing](languages/x86-64/fold/scatter/README.md) |
+| Return matching byte offsets to a caller | [Checked writes, short buffers and parallel indexing](languages/x86-64/fold/scatter/README.md) · [Worker costs](languages/x86-64/fold/scatter/Threads.md) |
 | Compare two checkers with an actual processor | [The unsigned equality control](languages/x86-64/fold/TESTING.md#testing-unsigned-equality-against-the-processor) |
+| Compare a rechecked stream against Rust, C and C++ | [Counter, stress suite and paired results](languages/x86-64/fold/applications/members/race/README.md) |
 | Test when whole runs of input can be shortened | [64-byte reduction experiment](languages/x86-64/fold/applications/members/Blocks.md) |
 | Use an immutable lookup table with a fixed native loop | [Packed layout, proof and desktop reader](languages/x86-64/fold/packed/README.md) |
 | Find a record by ordinal in a Git path list | [Typed query and separate result verifier](languages/x86-64/fold/packed/positions/README.md) |

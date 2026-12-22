@@ -215,8 +215,8 @@ fn independent_callers_share_only_immutable_facts() {
         for k in 0..6 {
             let p = &plan;
             s.spawn(move || {
-                for n in 1..=5 {
-                    let data = [139, 31].repeat(n * 61 + k);
+                for pairs in [61, 122, 183, 244, 305, 2 * REPLAY_BYTES] {
+                    let data = [139, 31].repeat(pairs + k);
                     let mut scratch = vec![0; data.len()];
                     let r = p.collect(&data, 4, Audit::Replay, &mut scratch).unwrap();
                     assert_eq!(r.state, 1);
@@ -228,4 +228,115 @@ fn independent_callers_share_only_immutable_facts() {
             });
         }
     });
+}
+
+#[test]
+fn scheduling_preserves_each_logical_piece_and_uses_the_caller() {
+    use std::{collections::HashSet, sync::Mutex};
+    let index = Index::bind(Task::Gzip, Abi::Windows).unwrap();
+    let plan = Parallel::bind(&index, 1).unwrap();
+    let b = REPLAY_BYTES;
+    for (n, workers, audit, threads) in [
+        (1, 32, Audit::Replay, 1),
+        (2 * b - 1, 7, Audit::Replay, 1),
+        (2 * b, 7, Audit::Replay, 2),
+        (2 * b + 1, 7, Audit::Replay, 2),
+        (2 * STRUCTURAL_BYTES - 1, 7, Audit::Structural, 1),
+        (2 * STRUCTURAL_BYTES, 7, Audit::Structural, 2),
+        (2 * STRUCTURAL_BYTES + 1, 7, Audit::Structural, 2),
+        (3 * b + 1, 4, Audit::Replay, 2),
+        (3 * b + 1, 7, Audit::Replay, 3),
+        (8 * b, 1, Audit::Replay, 1),
+        (32 * b + 1, 32, Audit::Replay, 32),
+    ] {
+        let data = (0..n).map(|i| [139, 31][i % 2]).collect::<Vec<_>>();
+        let w = n.min(workers);
+        let mut scratch = vec![42; n + 2];
+        let seen = Mutex::new(vec![None; w]);
+        let answer = plan
+            .gather(
+                &data,
+                workers,
+                audit,
+                &mut scratch[1..],
+                |k, seed, chunk, slots| {
+                    let base = k * (n / w) + k.min(n % w);
+                    let len = n / w + usize::from(k < n % w);
+                    assert_eq!(seed, u8::from(base % 2 == 0));
+                    assert_eq!(chunk.as_ptr(), data[base..].as_ptr());
+                    assert_eq!((chunk.len(), slots.len()), (len, len));
+                    assert!(slots.iter().all(|x| *x == u32::MAX));
+                    assert!(seen.lock().unwrap()[k]
+                        .replace(thread::current().id())
+                        .is_none());
+                    index.positions(seed, chunk, slots).map_err(Error::Native)
+                },
+            )
+            .unwrap();
+        let ids: Vec<_> = seen
+            .into_inner()
+            .unwrap()
+            .into_iter()
+            .map(Option::unwrap)
+            .collect();
+        assert_eq!(ids[w - 1], thread::current().id());
+        assert_eq!(ids.iter().collect::<HashSet<_>>().len(), threads);
+        assert_eq!(answer.state, u8::from(n % 2 == 0));
+        assert_eq!(answer.count as usize, n.div_ceil(2));
+        assert_eq!((scratch[0], scratch[n + 1]), (42, 42));
+        for (i, &x) in scratch[1..=answer.count as usize].iter().enumerate() {
+            assert_eq!(x as usize, 2 * i);
+        }
+    }
+}
+
+#[test]
+fn grouped_failures_keep_source_order_and_do_not_publish() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let index = Index::bind(Task::Lines, Abi::SystemV).unwrap();
+    let plan = Parallel::bind(&index, 0).unwrap();
+    // Two spawned groups (0..3, 3..6) and the caller (6..8).
+    let n = 3 * REPLAY_BYTES + 1;
+    let input = vec![b'x'; n];
+    let mut scratch = vec![0; n];
+    for (bad, expected) in [
+        (1, Error::Position),
+        (4, Error::Suffix),
+        (6, Error::Replay),
+        (1, Error::Panicked),
+        (6, Error::Panicked),
+    ] {
+        if expected == Error::Panicked && !cfg!(panic = "unwind") {
+            continue;
+        }
+        let visits = [const { AtomicUsize::new(0) }; 8];
+        let ready = plan.gather(
+            &input,
+            8,
+            Audit::Replay,
+            &mut scratch,
+            |k, seed, data, slots| {
+                visits[k].fetch_add(1, Ordering::Relaxed);
+                let answer = index.positions(seed, data, slots).unwrap();
+                if k == bad {
+                    match expected {
+                        Error::Panicked => panic!("piece failed"),
+                        Error::Suffix => slots[0] = 0,
+                        Error::Replay => {
+                            slots[0] = 0;
+                            return Ok(Decision::Written(Outcome { state: 0, count: 1 }));
+                        }
+                        _ => return Err(Error::Position),
+                    }
+                } else if k > bad {
+                    return Err(Error::Count);
+                }
+                Ok(answer)
+            },
+        );
+        let mut out = [17; 3];
+        assert_eq!(publish(ready, &scratch, &mut out), Err(expected));
+        assert_eq!(out, [17; 3]);
+        assert!(visits.iter().all(|n| n.load(Ordering::Relaxed) == 1));
+    }
 }
