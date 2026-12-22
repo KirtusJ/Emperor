@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 7720bd4151c94b357fc2b9bb569107aa9d58eff6
+          ref: 3308da36d0a61936a42b1e9d6bcde926e40e100f
           path: support
           persist-credentials: false
       - name: Switch fixed images between reads
@@ -171,3 +171,13 @@ jobs:
           python -IBSO contract.py "$out/synthesize$suf"
           python -IBSO replay.py "../target/release/emperor-fold$suf" "$sb/splendida-fold$suf"
           counter ../cross/random.rs -o "$out/random-emitter$suf"
+          python -IBSO columns.py "$out/synthesize$suf" "../target/release/emperor-fold$suf" "$sb/splendida-fold$suf"
+          python -IBSO report.py measurements/wall1.csv measurements/wall2.csv
+          cd ../circuit
+          runhost() { counter -L "dependency=$out" --extern emperor_linked="$out/libemperor_linked.rlib" "$@"; }
+          runhost --test test.rs -o "$out/route-test$suf"
+          "$out/route-test$suf"
+          runhost locality.rs -o "$out/locality$suf"
+          "$out/locality$suf"
+          runhost breakwater.rs -o "$out/bw-replay$suf"
+          python -IBSO report.py

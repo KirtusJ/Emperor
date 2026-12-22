@@ -31,5 +31,7 @@ jobs:
           python3 -IBSO os/host_test.py
           rustc --edition=2021 --test -Dwarnings os/trace_limit.rs -o "$RUNNER_TEMP/trace-limit"
           "$RUNNER_TEMP/trace-limit" --test-threads=1
+          rustc --edition=2021 -Dwarnings --test design/relief/src/entry_guard.rs -o "$RUNNER_TEMP/entry-guard"
+          "$RUNNER_TEMP/entry-guard"
           rustc --edition 2021 -O -Dwarnings languages/x86-64/processor.rs -o "$RUNNER_TEMP/control"
           "$RUNNER_TEMP/control"

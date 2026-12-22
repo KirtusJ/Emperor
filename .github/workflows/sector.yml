@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: KirtusJ/Splendida
-          ref: 7720bd4151c94b357fc2b9bb569107aa9d58eff6
+          ref: 3308da36d0a61936a42b1e9d6bcde926e40e100f
           persist-credentials: false
           path: peer
       - name: Check the monitor model and literal evidence
