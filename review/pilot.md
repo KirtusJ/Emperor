@@ -4,7 +4,7 @@ We compared the [submitted study](https://github.com/KirtusJ/Emperor/issues/1#is
 
 ## Decisions in the archive
 
-The supplied `Emperor-Astra-Pilot.zip` had SHA-256 `902f200ac3f807daff8c81e0e09791b64489ff7c92de296824fbe4798cdf13c7`. The archive is external. [verify_counts.py](verify_counts.py) reads the named fixtures without extracting or running them. It implements expected actions from the tasks and checks the corresponding bytes. With that copy, run `python -IBSO review/verify_counts.py /path/to/Emperor-Astra-Pilot.zip`.
+The supplied `Emperor-Astra-Pilot.zip` had SHA-256 `902f200ac3f807daff8c81e0e09791b64489ff7c92de296824fbe4798cdf13c7`. The archive is external. [verify_counts.py](verify_counts.py) reads a bounded snapshot, requires the exact size and SHA-256 above before parsing the directory, and reads each named fixture with an output cap. It accepts only this previously recorded packet. It never extracts or runs fixtures. It implements expected actions from the tasks and checks the corresponding bytes. With that copy, run `python -IBSO review/verify_counts.py /path/to/Emperor-Astra-Pilot.zip`.
 
 | Task group | Edit | Hold | Unchanged |
 |---|---:|---:|---:|

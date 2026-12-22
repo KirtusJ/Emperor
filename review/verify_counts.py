@@ -4,7 +4,9 @@ import struct
 import sys
 from collections import Counter
 from hashlib import sha256
-from zipfile import ZipFile
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 
 def require(condition, subject):
@@ -56,12 +58,29 @@ def expected(job, src):
     return "EDIT", bytes(out)
 
 
-with ZipFile(sys.argv[1]) as z:
+# This audit is about one recorded packet. Bind precisely those bytes
+# before parsing a directory or trusting any member metadata.
+PACKET = "902f200ac3f807daff8c81e0e09791b64489ff7c92de296824fbe4798cdf13c7"
+if len(sys.argv) != 2:
+    raise SystemExit("expected the original pilot archive")
+path = Path(sys.argv[1])
+require(path.is_file(), "regular archive required")
+with path.open("rb") as stream:
+    raw = stream.read(145310)
+require(len(raw) == 145309 and sha256(raw).hexdigest() == PACKET, "unexpected pilot bytes")
+with ZipFile(BytesIO(raw)) as z:
     entries = z.infolist()
+    require(0 < len(entries) <= 2048, "inventory")
     require(len({i.filename.casefold() for i in entries}) == len(entries), "duplicate path")
     receivers = [i for i in entries if re.match(r"r\d+/", i.filename) and not i.is_dir()]
-    require(len(receivers) <= 1000 and max(i.file_size for i in receivers) <= 8192, "size")
-    data = {i.filename: z.read(i) for i in receivers}
+    require(0 < len(receivers) <= 1000, "receiver count")
+    data = {}
+    for i in receivers:
+        require(i.compress_type in (ZIP_STORED, ZIP_DEFLATED) and i.file_size <= 8192, "member")
+        with z.open(i) as stream:
+            blob = stream.read(8193)
+        require(len(blob) == i.file_size and len(blob) <= 8192, "member size")
+        data[i.filename] = blob
 
 inputs, outputs, records = {}, {}, set()
 summary, statements = {}, set()
