@@ -1,12 +1,12 @@
 //! Emit or type inert grouped instruction bytes. No permissions, no calls.
 #![forbid(unsafe_code)]
+mod regular;
 use emperor_fold::{
     grouped::{self, Block},
     Abi,
 };
 use std::{
     env,
-    fs::File,
     io::{self, IsTerminal, Read, Write},
     process::ExitCode,
 };
@@ -18,6 +18,11 @@ fn run() -> io::Result<u8> {
         Some("check") => false,
         _ => return Ok(3),
     };
+    let mut it = it.peekable();
+    let fenced = it.peek().is_some_and(|x| x == "--fenced");
+    if fenced {
+        it.next();
+    }
     let abi = match it.next().as_deref().and_then(|s| s.to_str()) {
         Some("sysv") => Abi::SystemV,
         Some("windows") => Abi::Windows,
@@ -37,7 +42,12 @@ fn run() -> io::Result<u8> {
         if it.next().is_some() || out.is_terminal() {
             return Ok(3);
         }
-        out.write_all(grouped::encode(abi, block).as_bytes())?;
+        let encode = if fenced {
+            grouped::encode_fenced
+        } else {
+            grouped::encode
+        };
+        out.write_all(encode(abi, block).as_bytes())?;
         out.flush()?;
         return Ok(0);
     }
@@ -46,16 +56,18 @@ fn run() -> io::Result<u8> {
     if it.next().is_some() || input.is_terminal() {
         return Ok(3);
     }
-    let f = File::open(code)?;
-    if !f.metadata()?.is_file() {
-        return Ok(3);
-    }
+    let f = regular::open(code)?;
     let mut image = Vec::new();
     let mut data = Vec::new();
-    f.take(grouped::MAX_IMAGE as u64 + 1)
+    f.take(grouped::MAX_FENCED as u64 + 1)
         .read_to_end(&mut image)?;
     input.lock().take(2049).read_to_end(&mut data)?;
-    match grouped::check(abi, block, &image, &data) {
+    let accept = if fenced {
+        grouped::check_fenced
+    } else {
+        grouped::check
+    };
+    match accept(abi, block, &image, &data) {
         Ok(_) => Ok(0),
         Err(e) => {
             writeln!(io::stderr().lock(), "{e:?}")?;

@@ -1,9 +1,9 @@
 //! Build or check an inert EW01 image. No submitted code ever runs.
 #![forbid(unsafe_code)]
+mod regular;
 use emperor_fold::{check, scatter, Abi, MAX_IMAGE};
 use std::{
     env,
-    fs::File,
     io::{self, IsTerminal, Read, Write},
     process::ExitCode,
 };
@@ -37,10 +37,7 @@ fn run() -> io::Result<u8> {
     {
         return Ok(3);
     }
-    let file = File::open(name)?;
-    if !file.metadata()?.is_file() {
-        return Ok(3);
-    }
+    let file = regular::open(name)?;
     let input = get(file, MAX_IMAGE)?;
     let src = match check(abi, &input) {
         Ok(x) => x,
