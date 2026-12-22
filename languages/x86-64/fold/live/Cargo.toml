@@ -1,0 +1,22 @@
+[package]
+name = "emperor-live"
+version = "0.1.0"
+edition = "2021"
+description = "Opt-in x86-64 host for checked byte-counter replacement"
+license = "MIT"
+publish = false
+
+[dependencies]
+emperor-fold = { path = ".." }
+splendida = { path = "../../../../../Splendida" }
+
+[profile.release]
+overflow-checks = true
+
+[[bin]]
+name = "live-pair"
+path = "bench/worker.rs"
+
+[[bin]]
+name = "live-matrix"
+path = "bench/matrix_worker.rs"
