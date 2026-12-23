@@ -16,7 +16,7 @@ December 23, 2026. Commissioned by Kirtus Justus, carried out by Claude. Subject
 |---|---|---|---|---|
 | E1 | EH02, README and `check.rs` | "At most 32,000 bytes of instructions between two steps" is false | Medium | Corrected here. Humboldt's own page and Steelman still say it |
 | E2 | EH02, what the host has to do | Three duties were missing | Low | Added |
-| E3 | EH02, README | Three statements were too strong or not exact | Low | Corrected |
+| E3 | EH02, README | Four statements were too strong or not exact | Low | Corrected |
 | E4 | EH02, `test.py` | Six rules could be taken out without any test failing | Medium | Tests added |
 | M1 | `fold/src/body.rs:50` | Nothing tests that SETcc may not write to memory | Medium | Test proposed |
 | M2 | `fold/src/body.rs:133`, `:134` | Nothing tests that OR and XOR with a byte make a byte | Medium | Test proposed |
@@ -39,7 +39,7 @@ What holds instead: after n steps at most (n + 1) × 32,016 bytes have run in al
 
 The host also has to catch an instruction the processor does not have (`popcnt` before about 2008), has to expect that POWER is called on a full stack, and must give r14, r15, rsp and the upper halves of rcx and rbx back as the rules want them. The gates of Humboldt on Linux and Windows do all three. A power was called 90 times around the last bytes of the stack, on Linux and with the Windows command in Wine. Each call worked or ended as a fault of the program.
 
-The highest byte an address can reach is 6 GiB + 13 and not 6 GiB, since an access has up to 16 bytes. SETcc writes the lowest byte of rcx or rbx and not 32 bits, which keeps the rule. A wrongly guessed conditional jump cannot form an address outside the range, but the page said that about every guess of the processor. Nothing was shown about guessed returns.
+The highest byte an address can reach is 6 GiB + 13 and not 6 GiB, since an access has up to 16 bytes. SETcc writes the lowest byte of rcx or rbx and not 32 bits, which keeps the rule. A wrongly guessed conditional jump cannot form an address outside the range, but the page said that about every guess of the processor. Nothing was shown about guessed returns. And the offset the receiver names is one where a rule is broken, not always the first.
 
 ### E4: rules without a test
 
@@ -75,7 +75,7 @@ M6 is a matter of order. The bytes of these encoders are compared with stored fi
 | Emperor against Splendida | 3,000 random programs, 24,452 that both refuse, 1,640,400 changed ones, and the full table of 65,536 steps for each accepted one | No difference |
 | Boot monitor | 40,000 random keys, while the firmware leaves anything in every register it may change | No difference |
 | EH02, instructions | Every accepted form on the processor, then again with other values in rsp, r14 and r15 | No difference |
-| EH02, jumps and ways | 6,000 random programs, judged a second time by looking back from the end. 3,039 of them also by Humboldt's own receiver | The same verdicts |
+| EH02, jumps and ways | 6,000 random programs, judged a second time by looking back from the end. Another 3,000, and the 39 written by hand, also by Humboldt's own receiver | The same verdicts |
 | Documents | All 872 links. The commands in 55 documents, as far as they do not need Lean, a download or a file of your own | No broken link, no command that does not fit its version |
 
 The comparisons of the typed loops and of EH02 were also given planted mistakes. They noticed 40 of 40 and 20 of 20.
