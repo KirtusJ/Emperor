@@ -9,7 +9,7 @@ EH02 is a profile for programs of any shape and any size. A receiver decides fro
 
 It says **nothing about what the program computes**. The [threshold](../README.md) and [traversal](../fold/README.md) profiles prove more about less: they fix the shape of one kind of function and compare it with a policy. EH02 is for the other case, where there are too many programs to have a policy for each, and where the question is only what a program can touch.
 
-[Humboldt](https://github.com/KirtusJ/Humboldt) uses it for everything it runs, and [Humboldt OS](https://github.com/KirtusJ/Humboldt/tree/main/os) for its kernel, its drivers and all of its programs. The receiver there is a Humboldt program of 1,432 bytes and gives the same verdicts as [`check.rs`](check.rs).
+[Humboldt](https://github.com/KirtusJ/Humboldt) uses it for everything it runs, and [Humboldt OS](https://github.com/KirtusJ/Humboldt-OS) for its kernel, its drivers and all of its programs. The receiver there is a Humboldt program of 1,432 bytes and gives the same verdicts as [`check.rs`](check.rs).
 
 ## Check a program
 
