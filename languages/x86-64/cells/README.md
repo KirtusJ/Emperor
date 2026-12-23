@@ -4,7 +4,7 @@ EH02 is a profile for programs of any shape and any size. A receiver decides fro
 
 1. reads and writes only the memory it is given,
 2. runs only its own instructions, from their beginnings,
-3. ends after a number of steps its caller sets, and runs at most 32,000 bytes of instructions between two of them,
+3. ends after a number of steps its caller sets, and has run at most (n + 1) × 32,016 bytes of instructions after n of them,
 4. reaches the outside only through two exits its caller controls.
 
 It says **nothing about what the program computes**. The [threshold](../README.md) and [traversal](../fold/README.md) profiles prove more about less: they fix the shape of one kind of function and compare it with a policy. EH02 is for the other case, where there are too many programs to have a policy for each, and where the question is only what a program can touch.
@@ -18,7 +18,7 @@ rustc --edition 2021 -O check.rs -o check
 ./check < sum.bin
 ```
 
-Status 0 means accepted. Status 1 means not accepted, and the first offset that breaks a rule is named. Status 2 means trouble with the input. No function here loads or runs a program.
+Status 0 means accepted. Status 1 means not accepted, and an offset where a rule is broken is named: that of the first instruction the profile does not have, or else of the first jump or way that is not allowed. Status 2 means trouble with the input. No function here loads or runs a program.
 
 [`sum.bin`](sum.bin) has 51 bytes and adds the numbers of a list:
 
@@ -42,11 +42,15 @@ Nothing in it checks that the list is as long as rdx says. It does not have to. 
 
 Every rule concerns one instruction, or one jump and the place it lands. There is no analysis of values.
 
-**Registers.** r15 is the start of the memory and only allowed inside addresses. rsp is only used by calls and returns. r14 holds the steps left and changes only by counting. Every write to rcx and rbx has 32 bits, which clears the upper half. The other eleven are free.
+**Registers.** r15 is the start of the memory and only allowed inside addresses. rsp is only used by calls and returns. r14 holds the steps left and changes only by counting. Every write to rcx and rbx has 32 bits, which clears the upper half, or changes only the lowest byte. The other eleven are free.
 
-**Addresses.** Always `[r15 + i + d]`, where i is rcx, rbx or nothing, and d one signed byte or a number from 0 to 2^31 - 1. So an address lies between 128 bytes before the memory and 6 GiB behind its start, whatever was computed before. A wrong branch, or one the processor only guessed, cannot form another.
+**Addresses.** Always `[r15 + i + d]`, where i is rcx, rbx or nothing, and d one signed byte or a number from 0 to 2^31 - 1. So an address lies between 128 bytes before the memory and 6 GiB behind its start, whatever was computed before. The largest one is 6 GiB - 2, and an access there can have 16 bytes, so the last byte is 6 GiB + 13.
 
-**Counting.** `49 83 ee kk 0f 82 dd dd dd dd` takes k from 1 to 127 steps and leaves to STOP when none are left. `40 b8` and a number of four bytes may stand before it. A jump backward and a call must land on such a place. Between two of them code runs forward only, and the receiver adds up the longest way over every jump. More than 32,000 bytes are refused.
+This does not rest on any comparison. So a conditional jump that the processor guesses wrongly does not lead out of this range either. This says nothing about other guesses, such as where a return leads, and nothing about what can be learned from the time something takes.
+
+**Counting.** `49 83 ee kk 0f 82 dd dd dd dd` takes k from 1 to 127 steps and leaves to STOP when none are left. `40 b8` and a number of four bytes may stand before it. A jump backward and a call must land on such a place. A way starts at the beginning or behind such a place. It runs forward only, over every jump, and a call belongs to it, but not what is called: that begins with a count and has ways of its own. The receiver adds up the longest way to every instruction. More than 32,000 bytes are refused.
+
+So each count allows one more way of at most 32,000 bytes, and the count itself has up to 16. That gives the limit for n steps above. It is **not** a limit for the time between two counts. When many calls return one after the other, each still runs the rest of its way. With 1 MiB of stack that can be 131,000 calls and 4 GB of instructions, half a second to ten seconds on one machine. A host that has to interrupt sooner needs a clock, or a smaller stack.
 
 **Jumps.** `jmp`, conditional jumps and calls have a distance of 32 bits. A jump forward lands on the start of an instruction. The program ends with a jump or a return. Two exits lie before the first instruction:
 
@@ -68,14 +72,24 @@ Every rule concerns one instruction, or one jump and the place it lands. There i
 
 ## What the host has to do
 
-Reserve the range of an address without access and open the parts the program uses. Set r14, and clear the upper halves of rcx and rbx. Give calls a stack of their own with protection at its end. Catch the faults of memory and division. Keep the code and all writable memory apart. Then ask the receiver, and enter the exact bytes it accepted.
+Reserve the whole range of an address without access, 128 bytes before and 6 GiB + 14 behind the start, and open the parts the program uses. Set r14, and clear the upper halves of rcx and rbx. Give calls a stack of their own with protection at its end. Catch the faults of memory and division, and the one of an instruction the processor does not have: `f3 0f b8` (popcnt) is missing before about 2008. `f3 0f bc` (tzcnt) runs everywhere, but without BMI1 it leaves another result for 0. Keep the code and all writable memory apart. Then ask the receiver, and enter the exact bytes it accepted.
+
+POWER is entered on the stack of the program, which can be full. When it returns, r15, rsp and the upper halves of rcx and rbx have to be as the rules want them, and r14 must not have grown.
 
 The verdict is worth no more than this list. A host that maps something else into the range hands it to the program.
 
 ## Checks
 
-`python3 -BI test.py` needs `rustc` and [Unicorn](https://pypi.org/project/unicorn/). Five programs have to be accepted and 28 that break one rule each have to be refused. Then every byte of `sum.bin` is changed into every other value: 13,005 programs, of which 2,428 are still accepted. Each of these ran six times from random registers in Unicorn. All 14,568 runs ended, and none touched anything outside its cell and its stack.
+`python3 -BI test.py` needs `rustc` and [Unicorn](https://pypi.org/project/unicorn/), and Linux on x86-64 for the fourth part. It takes three minutes.
+
+| | |
+|---|---|
+| Rules | Seven programs have to be accepted, and 32 that break one rule each have to be refused. So do all jumps but sixteen, and counts of anything but 1 to 127 |
+| Jumps and ways | 6,000 programs of random jumps, calls and counts are judged a second time by another method, which looks back from the end. 2,299 are accepted by both, 3,701 by neither |
+| Changes | Every byte of `sum.bin` becomes every other value: 13,005 programs, of which 2,428 are still accepted. Each runs six times from random registers in Unicorn. All 14,568 runs ended, and none touched anything outside its cell and its stack |
+| The processor | [`processor.rs`](processor.rs) first makes sure that the accepted forms of an instruction are the known 48,283. Then each runs alone from random registers. The processor confirms the length, that rsp, r14 and r15 stay, that rcx and rbx keep 32 bits, and that every address lies in the range. Then it runs again with other values in rsp, r14 and r15, and the program can see no difference |
+| The tests | 20 faults are put into the receiver, one at a time. Each is noticed |
 
 In Humboldt's own tests this receiver and the one written in Humboldt agree on 89,653,248 combinations of prefix, operation and operands and on 5,000,000 altered programs. Capstone confirms the 143,303 forms they accept.
 
-Both receivers, the rules and the tests have one author. A misunderstanding they share would not show up here. The rules are stricter than those of their predecessor EH01, since a [review](https://github.com/KirtusJ/Humboldt/blob/main/acr/04_Reviews.md) showed code there that ran five million additions without a step.
+Both receivers, the rules and the tests have one author. A misunderstanding they share about the processor would show up in the fourth part, on the processors it has run on (one Intel, and those of GitHub). Another one would not. The rules are stricter than those of their predecessor EH01, since a [review](https://github.com/KirtusJ/Humboldt/blob/main/acr/04_Reviews.md) showed code there that ran five million additions without a step.

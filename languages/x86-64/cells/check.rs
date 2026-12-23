@@ -5,6 +5,7 @@
 //!
 //! What acceptance means: the code reads and writes only the memory it was
 //! given, stays inside itself, and stops after a number of steps its caller sets.
+//! After n steps it has run at most (n + 1) * 32,016 bytes of instructions.
 #![forbid(unsafe_code)]
 
 /// Where the two exits lie, as offsets from the first byte of the code.
@@ -20,7 +21,8 @@ const RSP: u8 = 4;
 const R14: u8 = 14;
 const R15: u8 = 15;
 
-/// The most bytes of code that can run without counting a step.
+/// The most bytes of code on a way without a count. A call belongs to the way, and what it calls has ways of its own.
+/// So this is no limit for the time between two counts: when many calls return one after the other, each runs its rest.
 pub const LONGEST: u16 = 32_000;
 
 /// Registers a program may read. RSP and R15 are addresses, and R14 counts the steps left.
@@ -33,7 +35,7 @@ fn dst(r: u8, wide: bool) -> bool {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Kind {
+pub enum Kind {
     Plain,
     /// Counts steps and leaves when none are left. A loop has to pass one.
     Charge,
@@ -43,7 +45,7 @@ enum Kind {
 
 /// Length and kind of the instruction at the start of `c`, or nothing if the profile does not have it.
 /// A target is where the instruction may jump, relative to its end.
-fn decode(c: &[u8]) -> Option<(usize, Kind, Option<(i64, bool)>)> {
+pub fn decode(c: &[u8]) -> Option<(usize, Kind, Option<(i64, bool)>)> {
     let imm = |i: usize| Some(i32::from_le_bytes([*c.get(i)?, *c.get(i + 1)?, *c.get(i + 2)?, *c.get(i + 3)?]));
     match *c {
         [0xc3, ..] => return Some((1, Kind::End, None)),
@@ -126,7 +128,7 @@ fn decode(c: &[u8]) -> Option<(usize, Kind, Option<(i64, bool)>)> {
     }
 }
 
-/// Accept the code, or name the offset of the first thing that is not allowed.
+/// Accept the code, or name an offset where a rule is broken. Instructions are looked at first, jumps and ways after that.
 /// `marks` needs one element for each byte of code.
 pub fn receive(code: &[u8], marks: &mut [u16]) -> Result<(), usize> {
     // For the start of an instruction the longest way by jumps forward to it, in bytes since steps were counted, and
