@@ -1,0 +1,20 @@
+name: Programs in cells
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cells:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the receiver and run what it accepts in an emulator
+        working-directory: languages/x86-64/cells
+        run: |
+          set -euo pipefail
+          rustc --edition 2021 -Dwarnings -O check.rs -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check" < sum.bin
+          python3 -m pip install --quiet unicorn==2.1.4
+          python3 -BI test.py
