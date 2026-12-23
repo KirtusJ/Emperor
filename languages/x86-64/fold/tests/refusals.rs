@@ -146,3 +146,71 @@ fn a_fenced_image_has_one_length() {
         }
     }
 }
+
+/// The limits of ER01: eight cuts in a bank, and 6 to 192 bytes in a body.
+#[test]
+fn the_limits_of_a_bank_and_a_body() {
+    let bank = |cuts: u8| {
+        let mut v = vec![0x41, 0xbb, 0, 0, 0, 0];
+        for cut in 1..=cuts {
+            v.extend([0x41, 0x80, 0xf8, cut, 0x48, 0xb9, 1, 2, 3, 4, 5, 6, 7, 8]);
+            v.extend([0x4c, 0x0f, 0x43, 0xd9]);
+        }
+        v.extend([0x44, 0x89, 0xc1, 0xc1, 0xe1, 2, 0x49, 0xd3, 0xeb]);
+        v.extend([0x41, 0x83, 0xe3, 15]);
+        v
+    };
+    let say = |body: &[u8]| {
+        let image = images(body)[1].clone();
+        register::check(Abi::Windows, &image)
+            .err()
+            .map(|e| e.reason)
+    };
+    let end = [&IS_TEN[..], &EMIT].concat();
+    assert_eq!(say(&[bank(8), end.clone()].concat()), None);
+    // Nine cuts still fit into the body.
+    let nine = [bank(9), end.clone()].concat();
+    assert_eq!(nine.len(), 192);
+    assert_eq!(say(&nine), Some(Reason::Instruction));
+
+    // The smallest body: r8 = r8 ^ r8, eax += r8.
+    let none = [0x45, 0x31, 0xc0, 0x44, 0x01, 0xc0];
+    assert_eq!(verdict(&none), None);
+    assert_eq!(verdict(&none[1..]), Some(Reason::Length));
+
+    let copy = [0x45, 0x89, 0xc0]; // r8 = r8
+    let or = [0x41, 0x80, 0xc8, 0]; // r8 |= 0
+    let filled =
+        |threes: usize, fours: usize| [copy.repeat(threes), or.repeat(fours), end.clone()].concat();
+    assert_eq!((filled(59, 1).len(), say(&filled(59, 1))), (192, None));
+    let long = filled(58, 2);
+    assert_eq!((long.len(), say(&long)), (193, Some(Reason::Length)));
+}
+
+/// Where ER01 says a frame is wrong, for a change of any of its bytes.
+#[test]
+fn a_frame_error_has_its_place() {
+    let body = [&IS_TEN[..], &EMIT].concat();
+    let good = images(&body)[1].clone();
+    let (start, end) = (21, 21 + body.len());
+    for at in (0..start).chain(end..good.len()) {
+        let mut bad = good.clone();
+        bad[at] ^= 1;
+        let e = register::check(Abi::Windows, &bad).unwrap_err();
+        let expected = match at {
+            0..=6 => (0, Reason::Entry),
+            13..=16 => (13, Reason::Displacement),
+            7..=20 => (7, Reason::Control),
+            _ if at < end + 7 => (end, Reason::Control),
+            _ if at < end + 11 => (end + 7, Reason::Displacement),
+            _ => (good.len() - 8, Reason::Exit),
+        };
+        assert_eq!((e.offset, e.reason), expected, "byte {at}");
+    }
+    for short in [&good[..0], &good[..good.len() - body.len() + 5]] {
+        let e = register::check(Abi::Windows, short).unwrap_err();
+        assert_eq!((e.offset, e.reason), (0, Reason::Length));
+        let e = check(Abi::Windows, &short[..short.len().min(40)]).unwrap_err();
+        assert_eq!((e.offset, e.reason), (0, Reason::Length));
+    }
+}

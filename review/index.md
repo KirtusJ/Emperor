@@ -27,6 +27,7 @@
 ## Verification and adoption
 
 - [Instruction and processor boundaries](proof-boundaries.md) separates arithmetic claims from their use by callers. The [register and memory experiment](../languages/x86-64/two-abi/processor/README.md) includes a write that final snapshots miss.
+- [Audit before building further](audit/README.md) runs what the receivers accept on the processor, corrects one promise of [programs in cells](../languages/x86-64/cells/README.md) and lists refusals without a test.
 - [Compiler corpus](../languages/x86-64/two-abi/census/README.md) counts missing coverage, duplicate outputs and least witnesses across both argument registers. It includes an optional per-judgment proof replay.
 - [Static traversal types](../languages/x86-64/fold/SPEC.md) restrict register use and accumulation. [Reusable verification](../languages/x86-64/fold/applications/blocks/RESULTS.md) measures the cost of applying the frozen rules to a new four-state task.
 - [Interrupt frames](../os/invariant/Frames.md) specifies what the boot monitor and an interrupt handler must each preserve.
