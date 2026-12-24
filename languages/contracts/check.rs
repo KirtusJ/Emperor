@@ -63,6 +63,8 @@ pub enum Op {
     Times(Reg, Lin, Lin, u32),
     /// r := the place of a bit that is set in x modulo 2^w. If none is: w, or anything
     Find(Reg, Lin, u32, bool),
+    /// r := a number below w if x modulo 2^w is not 0, and otherwise anything
+    Top(Reg, Lin, u32),
     /// r := `size` bytes, extended with zeros, or with the sign to 32 or 64 bits
     Load(Reg, Lin, u32, u32),
     Store(Lin, u32, Option<Lin>),
@@ -834,6 +836,16 @@ impl<'a, H: Helper> Checker<'a, H> {
                     },
                 };
                 let most = v.unwrap_or(if defined { w as i128 } else { (1 << 64) - 1 }); // x86: for 0 all 64 bits stay as they were
+                let v = self.s.fresh(0, most);
+                let v = self.sum(v)?;
+                self.put(r, v)?;
+            }
+            Op::Top(r, x, w) => {
+                let x = self.lin(&x)?;
+                let most = match self.exact(&x, w, false)? {
+                    Some(x) if self.h.bits(&self.s, &x).is_some() => { let a = self.sum(x.shift(-1))?; self.show(&a)?; w as i128 - 1 }
+                    _ => FULL,
+                };
                 let v = self.s.fresh(0, most);
                 let v = self.sum(v)?;
                 self.put(r, v)?;

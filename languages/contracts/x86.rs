@@ -442,7 +442,9 @@ pub fn decode(b: &[u8], start: usize, out: &mut Vec<Op>) -> Option<usize> {
             let v = source(&c, m, word, rex, out)?;
             if g == RSP { return None }
             // Without the newer instructions the same bytes mean the older ones, which leave the result open for zero.
-            match o2 { 0xb8 => out.extend([Op::Needs(V2), Op::Any(g, word as u64)]), 0xbd if rep == 0xf3 => out.extend([Op::Needs(V3), Op::Any(g, word as u64)]), _ => out.push(Op::Find(g, v, word, false)) }
+            match o2 { 0xb8 => out.extend([Op::Needs(V2), Op::Any(g, word as u64)]), 
+                // On a processor that does not know lzcnt the same bytes are bsr, which counts from the other end. What is true of both counts.
+                0xbd if rep == 0xf3 => out.extend([Op::Needs(V3), Op::Top(g, v, word)]), _ => out.push(Op::Find(g, v, word, false)) }
             out.push(Op::NoFlags);
             end(c)
         }
