@@ -812,7 +812,7 @@ impl<'a, H: Helper> Checker<'a, H> {
                         _ => None,
                     },
                 };
-                let most = v.unwrap_or(if defined { w as i128 } else { (1 << w) - 1 });
+                let most = v.unwrap_or(if defined { w as i128 } else { (1 << 64) - 1 }); // x86: for 0 all 64 bits stay as they were
                 let v = self.s.fresh(0, most);
                 let v = self.sum(v)?;
                 self.put(r, v)?;
