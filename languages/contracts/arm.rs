@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 /// and the lower halves of v8 to v15 to the caller.
 pub static MACHINE: Machine = Machine {
     stack: 31, kept: &[19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39], inputs: &[0, 1, 2, 3, 4, 5, 6, 7], output: 0,
-    pushed: 0, red: 0, entry: 0, step: 4, link: Some(30), level: 16, fill: 0, decode,
+    pushed: 0, red: 0, entry: 0, step: 4, call: 4, link: Some(30), level: 16, fill: 0, decode,
 };
 /// Beyond ARMv8.0: single instructions for shared memory, CRC-32, AES with carry-less products, SHA-1 and SHA-256.
 pub const LSE: u32 = 1;

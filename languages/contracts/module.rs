@@ -188,12 +188,18 @@ impl Module {
 /// The helper that has written down everything before.
 pub struct Stored<'a>(pub Reader<'a>);
 impl Stored<'_> {
-    fn may<T>(&mut self, f: impl Fn(&mut Reader) -> Option<T>) -> Option<T> { if self.0.byte()? == 1 { f(&mut self.0) } else { None } }
+    /// No answer is 0, an answer is 1 and what it says. A file with anything else is no module: it is read past its end, so it
+    /// can not come out even. An answer that cannot be read is not the same as none.
+    fn may<T>(&mut self, f: impl Fn(&mut Reader) -> Option<T>) -> Option<T> {
+        let v = match self.0.byte()? { 0 => return None, 1 => f(&mut self.0), _ => None };
+        if v.is_none() { self.0.at = usize::MAX }
+        v
+    }
 }
 impl Helper for Stored<'_> {
     fn reason(&mut self, _: &State, _: &Sum) -> Option<Proof> { self.may(|r| r.proof()) }
     fn wrap(&mut self, _: &State, _: &Sum, _: u32, _: bool) -> Option<Sum> { self.may(|r| r.sum()) }
-    fn differ(&mut self, _: &State, _: &Sum, _: u32, _: bool) -> Option<(Sum, bool)> { self.may(|r| Some((r.sum()?, r.byte()? == 1))) }
+    fn differ(&mut self, _: &State, _: &Sum, _: u32, _: bool) -> Option<(Sum, bool)> { self.may(|r| Some((r.sum()?, match r.byte()? { 0 => false, 1 => true, _ => return None }))) }
     fn memory(&mut self, _: &State, _: &Sum, _: u32, _: bool) -> Option<(usize, Sum)> { self.may(|r| Some((r.size()?, r.sum()?))) }
     fn bits(&mut self, _: &State, _: &Sum) -> Option<u32> { self.may(|r| Some(r.byte()? as u32)) }
     fn table(&mut self, _: &State, _: &Sum, _: u32) -> Option<(usize, usize)> { self.may(|r| Some((r.size()?, r.size()?))) }

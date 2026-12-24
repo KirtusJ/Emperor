@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 
 /// System V: arguments in rdi, rsi, rdx, rcx, r8, r9.
 pub static MACHINE: Machine = Machine {
-    stack: 4, kept: &[3, 5, 12, 13, 14, 15], inputs: &[7, 6, 2, 1, 8, 9], output: 0, pushed: 8, red: 128, entry: 8, step: 1, link: None, level: 1, fill: 0xcc, decode,
+    stack: 4, kept: &[3, 5, 12, 13, 14, 15], inputs: &[7, 6, 2, 1, 8, 9], output: 0, pushed: 8, red: 128, entry: 8, step: 1, call: 5, link: None, level: 1, fill: 0xcc, decode,
 };
 /// What a processor needs beyond the first x86-64: the levels v2 and v3, AES and carry-less products, SHA.
 pub const V2: u32 = 1;

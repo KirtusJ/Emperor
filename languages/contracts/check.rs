@@ -108,6 +108,8 @@ pub struct Machine {
     pub entry: i64,
     /// Where an instruction can start
     pub step: usize,
+    /// The length of the one instruction whose distance a loader fills in: a near call or jump. A call may be no other.
+    pub call: usize,
     /// The register a call leaves the address to return to in
     pub link: Option<Reg>,
     /// What the stack pointer has to be a multiple of at any time
@@ -281,7 +283,9 @@ pub fn frame(m: &Machine, c: &Contract, b: &Body) -> Option<Frame> {
     });
     let bytes = |k: &Kind| match k { Kind::Memory { bytes, .. } => number(bytes, false), _ => true };
     if inputs > 64 || c.free > 64 || !c.inputs.iter().all(bytes) || !c.needs.iter().all(|x| number(x, false)) || !c.gives.iter().all(|x| number(x, true)) { return None }
-    if let Some(Kind::Memory { .. } | Kind::Number(0..=7 | 9..=15 | 17..=31 | 33..=63 | 65.., _)) = c.output { return None }
+    if let Some(Kind::Memory { .. } | Kind::Number(0..=7 | 9..=15 | 17..=31 | 33..=63 | 65.., _) | Kind::Fraction(0..=3 | 5..=7 | 9..)) = c.output { return None }
+    // What a function gives is shown for a number that comes back. Without one nobody would look, so nothing may be promised.
+    if !c.gives.is_empty() && !matches!(c.output, Some(Kind::Number(..))) { return None }
     if let Some(Kind::Same(i)) = c.output { if !matches!(c.inputs.get(i as usize), Some(Kind::Memory { .. })) { return None } }
     let mut s = State { regs: vec![None; REGS], slots: Vec::new(), facts: Vec::new(), names: 0, flags: None, plain: None, bit: None, also: None, products: Vec::new(), parts: Vec::new() };
     let stack = s.fresh(0, FULL)?;
@@ -297,11 +301,13 @@ pub fn frame(m: &Machine, c: &Contract, b: &Body) -> Option<Frame> {
         round = Some((x.t[0].0, at - (1 << k) + 16 - (at + m.entry & 15)));
     }
     let mut at = 0;
+    let mut floats = 0;
     let mut names = Vec::new();
     for k in &c.inputs {
         let mut place = || { let r = m.inputs.get(at).copied(); at += 1; r };
         match k {
-            Kind::Fraction(_) => names.push(Sum::number(0)),
+            // A fraction is 4 or 8 bytes and rides in its own register, of which there are only so many.
+            Kind::Fraction(4 | 8) => { floats += 1; if floats > 8 { return None } names.push(Sum::number(0)) }
             &Kind::Number(w @ (8 | 16 | 32 | 64), signed) => {
                 let low = if signed { -(1 << (w - 1)) } else { 0 };
                 let x = s.fresh(low, low + (1 << w) - 1)?;
@@ -657,13 +663,28 @@ impl<'a, H: Helper> Checker<'a, H> {
     /// `pushed`: what the call itself puts on the stack.
     fn call(&mut self, pushed: i64) -> Done<()> {
         let Some(&(_, f)) = self.body.calls.iter().find(|c| c.0 == self.at) else { return self.no(Why::CallUnknown) };
+        // A loader fills in the distance of a near call or jump, writing over just those bytes. A shorter jump (a 2-byte
+        // `eb` on x86-64) where a call belongs would leave the checked bytes behind it for the loader to overwrite. The
+        // instruction at the call must be exactly the near call or jump the loader patches, so decode it again and measure.
+        if (self.m.decode)(&self.body.code, self.at, &mut alloc::vec![]) != Some(self.m.call) { return self.no(Why::CallUnknown) }
         self.called += 1;
         // Only functions before this one, so nothing calls itself.
         if f >= self.which { return self.no(Why::CallOrder) }
         let g = &self.all[f];
         let sp = self.stack()?;
         if (sp - pushed) & 15 != 0 { return self.no(Why::Stack) }
-        let deep = match &g.body { Some(b) => { if self.body.ends && !b.ends { return self.no(Why::NotEnding) } b.stack } None => 4096 };
+        let deep = match &g.body {
+            Some(b) => {
+                if self.body.ends && !b.ends { return self.no(Why::NotEnding) }
+                // What the callee's instructions need, the caller needs too, so whoever reads its features is not misled.
+                self.features |= b.features;
+                if self.features & !self.body.features != 0 { return self.no(Why::Feature) }
+                b.stack
+            }
+            // Nobody has looked at a function that is given. So nothing that calls one is said to end. How much of the stack
+            // it may use has no place in the file: it is 4096 bytes for all.
+            None => { if self.body.ends { return self.no(Why::NotEnding) } 4096 }
+        };
         if deep - sp + pushed > self.body.stack { return self.no(Why::Stack) }
         let c = &g.contract;
         let mut at = 0;
@@ -1002,6 +1023,9 @@ impl<'a, H: Helper> Checker<'a, H> {
             self.h.at(self.at);
             ops.clear();
             let n = match (self.m.decode)(code, self.at, &mut ops) { Some(n) if n > 0 && self.at + n <= code.len() => n, _ => return self.no(Why::Instruction) };
+            // A landing is the start of an instruction, so none may reach across it. Else a jump or return could end the
+            // way past the next landing, and the padding before that landing would be read backwards, and the slice panic.
+            if self.at + n > next { return self.no(Why::Landings) }
             for op in &ops {
                 if !self.step(op)? { return Ok(self.at + n) }
             }
