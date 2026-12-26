@@ -1,5 +1,7 @@
 # Rendering the two project emblems
 
+This workshop draws the original birds. For the crowned Emperor artwork, see the [publication step](../README.md).
+
 This optional workshop contains the artwork source for [Emperor Lang](../README.md) and Scarlett, the mascot of [Splendida](https://github.com/KirtusJ/Splendida). It is separate from the language, the proof assistant and their build dependencies.
 
 ## Image formation
