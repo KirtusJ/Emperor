@@ -122,7 +122,7 @@ for i in range(len(good)): assert not accepted(good[:i]) or good[:i][-1:] == b'\
 print(f'{len(good) * 255} changes of one byte: {kept} still accepted, run {runs} times.', ', '.join(f'{v} {k}' for k, v in ends.items())); assert kept > 1000
 def processor(d, *a):
     if LINUX: r = subprocess.run([d + '/processor', *a], capture_output=True, text=True); assert r.returncode == 0, r; return r.stdout.strip()
-processor(own, '2', 'any'); print(processor(own, '3'))
+processor(own, '3', 'any'); print(processor(own, '3'))
 # ---- Would these tests notice a mistake in the receiver?
 faults = [('!(wide && (r == RCX || r == RBX))', '!(wide && r == RCX)'), ('r != RSP && r != R14 && r != R15', 'r != RSP && r != R14'), ('0x0f | 0x1f | 0x27)', '0x0f | 0x1f | 0x27 | 0x2f)'), ('rex & 1 == 0 || !matches', '!matches'),
           (' || m >> 6 == 2 && imm(at + 2)? < 0', ''), ("(0, false, 0xc1) => plain(end + 1,", "(0, false, 0xc1) => plain(end,"), ('0x44 => 3, 0x84 => 6', '0x44 => 3, 0x84 => 5'), ('free(base) &&', ''), ('(0, false, 0x89) => plain(end, free(r)),', '(0, false, 0x89) => plain(end, true),'), ('(0x66, true, 0x6e) => plain(end, !wide && free(b))', '(0x66, true, 0x6e) => plain(end, !wide)'), ('matches!(g, 0 | 1 | 4..=6)', 'matches!(g, 0 | 1 | 3..=6)'),
@@ -131,7 +131,7 @@ faults = [('!(wide && (r == RCX || r == RBX))', '!(wide && r == RCX)'), ('r != R
 by = {}
 for i, (old, new) in enumerate(faults):
     assert rust.count(old) == 1, old; d = build(f'fault{i}', rust.replace(old, new)); found = None
-    for name, test in (('rules', lambda: rules(d)), ('ways', lambda: ways(d, 3000)), ('processor', lambda: processor(d, '2', 'any'))):
+    for name, test in (('rules', lambda: rules(d)), ('ways', lambda: ways(d, 3000)), ('processor', lambda: processor(d, '3', 'any'))):
         try: test()
         except AssertionError: found = name; break
     if found is None and LINUX: sys.exit(f'nothing notices this fault: {old} -> {new}')
