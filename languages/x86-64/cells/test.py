@@ -29,7 +29,7 @@ wrong = {
     'a count that leads elsewhere': h('4983ee01 0f82') + le(-48 - 10) + h('c3'), 'a count that goes on without steps': h('4983ee01 0f82') + le(0) + h('c3'), 'a count that starts again without steps': h('4983ee01 0f82') + le(-10) + h('c3'), 'a count of nothing': h('4983ee00 0f82') + le(-64 - 10) + h('c3'), 'a way that is too long': h('4801c0') * 10667 + h('c3'),
     'a long way and then a short one to the same place': h('4801c0') * 6667 + h('0f84') + le(8) + h('c3') + h('0f84') + le(1) + h('c3') + h('4801c0') * 4000 + h('c3'), 'a jump at the very end of the longest way': h('4801c0') * 10665 + b'\xe9' + le(1) + h('c3') + h('4801c0c3'), 'a system call': h('0f05c3'), 'an interrupt': h('cd80c3'), 'a jump to a register': h('ffe0'), 'memory from another register': h('488b440800c3'), 'memory from rsp': h('488b442400c3'), 'a second register that is not rcx or rbx': h('498b441700c3'),
     'a segment': h('6448 8b0425 00000000 c3'), 'below the cell': h('498b840f 00ffffff c3'), 'a push': h('50c3'), 'rsp is changed': h('4889c4c3'), 'r15 is changed': h('4989c7c3'), 'r14 is changed': h('4989c6c3'), 'r14 is read': h('4c89f0c3'), 'r15 is read': h('4c89f8c3'),
-    'rcx gets 64 bits': h('4889c1c3'), 'rbx gets 64 bits': h('48bb') + bytes(8) + h('c3'), 'bytes behind the end': h('c3cc')}
+    'rcx gets 64 bits': h('4889c1c3'), 'rbx gets 64 bits': h('48bb') + bytes(8) + h('c3'), 'bytes behind the end': h('c3cc'), 'an instruction that is not in the list': h('4883d801c3')}
 def rules(d):
     for name, b in right.items(): assert accepted(b, d), name
     for name, b in wrong.items(): assert not accepted(b, d), name

@@ -86,7 +86,7 @@ The verdict is worth no more than this list. A host that maps something else int
 
 | | |
 |---|---|
-| Rules | Seven programs have to be accepted, and 32 that break one rule each have to be refused. So do all jumps but sixteen, and counts of anything but 1 to 127 |
+| Rules | Seven programs have to be accepted, and 33 that break one rule each have to be refused. So do all jumps but sixteen, and counts of anything but 1 to 127 |
 | Jumps and ways | 6,000 programs of random jumps, calls and counts are judged a second time by another method, which looks back from the end. 2,299 are accepted by both, 3,701 by neither |
 | Changes | Every byte of `sum.bin` becomes every other value: 13,005 programs, of which 2,428 are still accepted. Each runs six times from random registers in Unicorn. All 14,568 runs ended, and none touched anything outside its cell and its stack |
 | The processor | [`processor.rs`](processor.rs) first makes sure that the accepted forms of an instruction are the known 48,309. Then each runs alone from random registers. The processor confirms the length, that rsp, r14 and r15 stay, that rcx and rbx keep 32 bits, and that every address lies in the range. Then it runs again with other values in rsp, r14 and r15, and the program can see no difference |
