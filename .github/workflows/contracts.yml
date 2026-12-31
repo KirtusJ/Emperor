@@ -1,0 +1,20 @@
+name: Functions with a contract
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check both examples, every changed bit, and run in an emulator what is still accepted after a change
+        working-directory: languages/contracts
+        run: |
+          set -euo pipefail
+          sha256sum -c files.sha256
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet unicorn==2.1.4
+          "$RUNNER_TEMP/python/bin/python" -BI test.py
