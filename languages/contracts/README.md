@@ -10,7 +10,7 @@ CN01 is a profile for single functions of any shape, written by any tool, with a
 
 It says **nothing about whether the answer is right**. The [threshold](../x86-64/README.md) and [traversal](../x86-64/fold/README.md) profiles prove that for the few shapes they know. This profile knows no shapes. It is for functions that are too many and too different for that, and where the question is whether they can do harm.
 
-[Canary](https://github.com/KirtusJ/Canary) is the language that rests on it.
+[Canary](https://github.com/KirtusJ/Canary) is the language that rests on it. Its version 0.1 uses CN01. Version 0.2, an alpha, writes modules of another form, CN02, whose rules are [in Canary](https://github.com/KirtusJ/Canary/tree/main/rules).
 
 ## What kind of language this is
 

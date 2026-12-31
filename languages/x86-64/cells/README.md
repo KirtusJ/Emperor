@@ -9,7 +9,7 @@ EH02 is a profile for programs of any shape and any size. A receiver decides fro
 
 It says **nothing about what the program computes**. The [threshold](../README.md) and [traversal](../fold/README.md) profiles prove more about less: they fix the shape of one kind of function and compare it with a policy. EH02 is for the other case, where there are too many programs to have a policy for each, and where the question is only what a program can touch.
 
-[Humboldt](https://github.com/KirtusJ/Humboldt) uses it for everything it runs, and [Humboldt OS](https://github.com/KirtusJ/Humboldt-OS) for its kernel, its drivers and all of its programs. The receiver there is a Humboldt program of 1,432 bytes and gives the same verdicts as [`check.rs`](check.rs).
+[Humboldt](https://github.com/KirtusJ/Humboldt) uses it for everything it runs, and [Humboldt OS](https://github.com/KirtusJ/Humboldt-OS) for its kernel, its drivers and all of its programs. The receiver there is a Humboldt program of 1,429 bytes and gives the same verdicts as [`check.rs`](check.rs).
 
 ## Check a program
 
@@ -65,10 +65,12 @@ So each count allows one more way of at most 32,000 bytes, and the count itself 
 |---|---|
 | two registers | `01 09 21 29 31 39 85 89`, `0f 40-4f af b6 b7`, `f3 0f b8 bc` |
 | register and number | `81 83` /0 /1 /4 /5 /6 /7, `c7` /0, `b8-bf`, `c1` /1 /4 /5 /7 |
-| one register | `d3` /1 /4 /5 /7, `f7` /2 /3 /6 /7, `0f 90-9f`, `0f c8-cf`, `99` |
+| one register | `d3` /1 /4 /5 /7, `f7` /2 /3 /4 /6 /7, `0f 90-9f`, `0f c8-cf`, `99` |
 | memory | `8b 89 88`, `66 89`, `0f b6 b7`, `c6` /0, `80` /7, `f3 0f 6f 7f` |
 | address only | `8d` with an index byte. It touches no memory |
 | vectors | `66 0f 74 ef 6e 70 d7` |
+
+`f7` /4 is `mul` with a register, rax times that register without a sign. Humboldt has used it since version 0.4 for the upper half of a product, and this profile has it since 31 December 2026. It changes rax, rdx and the flags, which are free, cannot fault, and needs no rule of its own.
 
 ## What the host has to do
 
@@ -87,9 +89,9 @@ The verdict is worth no more than this list. A host that maps something else int
 | Rules | Seven programs have to be accepted, and 32 that break one rule each have to be refused. So do all jumps but sixteen, and counts of anything but 1 to 127 |
 | Jumps and ways | 6,000 programs of random jumps, calls and counts are judged a second time by another method, which looks back from the end. 2,299 are accepted by both, 3,701 by neither |
 | Changes | Every byte of `sum.bin` becomes every other value: 13,005 programs, of which 2,428 are still accepted. Each runs six times from random registers in Unicorn. All 14,568 runs ended, and none touched anything outside its cell and its stack |
-| The processor | [`processor.rs`](processor.rs) first makes sure that the accepted forms of an instruction are the known 48,283. Then each runs alone from random registers. The processor confirms the length, that rsp, r14 and r15 stay, that rcx and rbx keep 32 bits, and that every address lies in the range. Then it runs again with other values in rsp, r14 and r15, and the program can see no difference |
+| The processor | [`processor.rs`](processor.rs) first makes sure that the accepted forms of an instruction are the known 48,309. Then each runs alone from random registers. The processor confirms the length, that rsp, r14 and r15 stay, that rcx and rbx keep 32 bits, and that every address lies in the range. Then it runs again with other values in rsp, r14 and r15, and the program can see no difference |
 | The tests | 20 faults are put into the receiver, one at a time. Each is noticed |
 
-In Humboldt's own tests this receiver and the one written in Humboldt agree on 89,653,248 combinations of prefix, operation and operands and on 5,000,000 altered programs. Capstone confirms the 143,303 forms they accept.
+In Humboldt's own tests this receiver and the one written in Humboldt agree on 89,653,248 combinations of prefix, operation and operands and on 5,000,000 altered programs. Capstone confirms the 143,355 forms they accept.
 
 Both receivers, the rules and the tests have one author. A misunderstanding they share about the processor would show up in the fourth part, on the processors it has run on (one Intel, and those of GitHub). Another one would not. The rules are stricter than those of their predecessor EH01, since a [review](https://github.com/KirtusJ/Humboldt/blob/main/acr/04_Reviews.md) showed code there that ran five million additions without a step.

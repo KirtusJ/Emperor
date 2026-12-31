@@ -45,7 +45,7 @@ extern "C" {
     fn _exit(status: i32) -> !;
 }
 /// The accepted forms: how many, and all their bytes as one number (FNV-1a). Whoever changes the rules changes this too.
-const EXPECTED: (usize, u64) = (48_283, 0x668c_6b01_0e8c_0ff0);
+const EXPECTED: (usize, u64) = (48_309, 0xe2ca_0cae_17b4_b27e);
 
 const ILLEGAL: i32 = 4;
 const TRAP: i32 = 5;

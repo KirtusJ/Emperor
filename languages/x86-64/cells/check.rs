@@ -91,7 +91,8 @@ pub fn decode(c: &[u8]) -> Option<(usize, Kind, Option<(i64, bool)>)> {
             (0, false, 0xc7) => plain(end + 4, digit && g == 0 && dst(b, wide)),
             (0, false, 0xc1) => plain(end + 1, digit && matches!(g, 1 | 4 | 5 | 7) && dst(b, wide)),
             (0, false, 0xd3) => plain(end, digit && matches!(g, 1 | 4 | 5 | 7) && dst(b, wide)),
-            (0, false, 0xf7) => plain(end, digit && if g >= 6 { free(b) } else { matches!(g, 2 | 3) && dst(b, wide) }),
+            // not and neg change b. mul, div and idiv read it, and rax and rdx with it, and change those two.
+            (0, false, 0xf7) => plain(end, digit && if matches!(g, 4 | 6 | 7) { free(b) } else { matches!(g, 2 | 3) && dst(b, wide) }),
             (0, true, 0x40..=0x4f | 0xaf | 0xb6 | 0xb7) => plain(end, dst(r, wide) && free(b)),
             (0, true, 0x90..=0x9f) => plain(end, digit && g == 0 && !wide && free(b)),
             (0xf3, true, 0xb8 | 0xbc) => plain(end, dst(r, wide) && free(b)),
