@@ -70,4 +70,4 @@ Two optional [Lean jobs](.github/workflows/lean.yml) check the [application inve
 
 [Baseline decisions](review/baselines.md) · [Research index](review/index.md) · [Emperor Lang artwork](design/README.md) · [AI acknowledgements](ACKNOWLEDGEMENTS.md)
 
-Kirtus Justus · [MIT license](LICENSE)
+Kirtus Justus · [The Emperor family](https://github.com/KirtusJ/Emperor-Family) · [MIT license](LICENSE)
