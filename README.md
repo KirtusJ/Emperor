@@ -8,7 +8,7 @@
 
 Emperor is a protocol for developing and reviewing binary programs, with machine-first languages for specific targets. The x86-64 profiles check restricted machine instructions. For variable-body programs the **instruction bytes are the source**. In the [table profiles](languages/x86-64/fold/packed/README.md), an FT01 policy supplies the behavior. The fixed code and derived data have to pass independent checks. An application can supply the bytes directly, ask for a precise property and retain the exact buffer that passed. No text assembler or compiler runs on the program during that exchange.
 
-[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida checker and proofs](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
+[Protocol](protocol/README.md) · [x86-64 language](languages/x86-64/README.md) · [Typed loops](languages/x86-64/fold/README.md) · [Unicode example](languages/x86-64/fold/applications/utf8/README.md) · [Functions with a contract](languages/contracts/README.md) · [Desktop integration](bindings/rust/README.md) · [Splendida checker and proofs](https://github.com/KirtusJ/Splendida) · [Review record](review/README.md)
 
 ## A well-typed program can be wrong
 
